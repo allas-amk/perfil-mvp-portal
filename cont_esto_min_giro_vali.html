@@ -1,0 +1,2620 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Controle de Estoque Mínimo, Giro e Validade — Alerta de Capital Parado
+    </title>
+    <style>
+      /* ==========================================================================
+       DESIGN TOKENS & VARIÁVEIS DE TEMA (100% OFFLINE / SEM DEPENDÊNCIAS)
+       ========================================================================== */
+      :root {
+        --bg-page: #f4f6f9;
+        --bg-card: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+
+        /* Paleta Contábil & Gestão de Capital de Giro */
+        --brand-primary: #1e3a8a;
+        --brand-hover: #1d4ed8;
+        --brand-accent: #0f766e;
+
+        --ok-bg: #dcfce7;
+        --ok-text: #166534;
+        --ok-border: #86efac;
+
+        --warn-bg: #fef3c7;
+        --warn-text: #92400e;
+        --warn-border: #fcd34d;
+
+        --stagnant-bg: #f3e8ff;
+        --stagnant-text: #6b21a8;
+        --stagnant-border: #d8b4fe;
+
+        --danger-bg: #fee2e2;
+        --danger-text: #991b1b;
+        --danger-border: #fca5a5;
+
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          Cantarell, sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        padding-bottom: 3rem;
+      }
+
+      /* Proteção absoluta contra estouro horizontal em Grid/Flex no mobile */
+      .container,
+      .topbar-grid,
+      .toolbar,
+      .kpi-grid,
+      .kpi-card,
+      .diagnostic-grid,
+      .workspace-grid,
+      .card,
+      .filters-bar,
+      .form-grid-2,
+      .form-group,
+      .table-wrapper,
+      .table-footer-summary,
+      .canvas-container {
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      /* ==========================================================================
+       CABEÇALHO E BARRA DE AÇÕES (MOBILE-FIRST)
+       ========================================================================== */
+      .topbar {
+        background: linear-gradient(
+          135deg,
+          #0f172a 0%,
+          #1e3a8a 60%,
+          #0f766e 100%
+        );
+        color: #ffffff;
+        padding: 1.15rem 0;
+        box-shadow: var(--shadow-md);
+        width: 100%;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1260px;
+        margin: 0 auto;
+        padding: 0 0.85rem;
+      }
+
+      @media (min-width: 640px) {
+        .container {
+          padding: 0 1.25rem;
+        }
+        .topbar {
+          padding: 1.5rem 0;
+        }
+      }
+
+      .topbar-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      @media (min-width: 860px) {
+        .topbar-grid {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+        }
+      }
+
+      .brand-title {
+        font-size: clamp(1.1rem, 4.3vw, 1.42rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        line-height: 1.25;
+      }
+
+      .brand-badge {
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.18rem 0.5rem;
+        border-radius: 999px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .brand-subtitle {
+        font-size: 0.83rem;
+        color: #cbd5e1;
+        margin-top: 0.25rem;
+      }
+
+      .business-box {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.35rem;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.55rem 0.75rem;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        width: 100%;
+      }
+
+      @media (min-width: 540px) {
+        .business-box {
+          flex-direction: row;
+          align-items: center;
+          width: auto;
+        }
+      }
+
+      .business-box label {
+        font-size: 0.78rem;
+        color: #cbd5e1;
+        white-space: nowrap;
+      }
+
+      .business-box input {
+        background: rgba(255, 255, 255, 0.96);
+        border: none;
+        border-radius: 6px;
+        padding: 0.45rem 0.65rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        width: 100%;
+        min-width: 0;
+      }
+
+      @media (min-width: 540px) {
+        .business-box input {
+          min-width: 220px;
+        }
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+        margin-top: 1rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+      }
+
+      .toolbar .btn-span-full {
+        grid-column: 1 / -1;
+      }
+
+      @media (min-width: 768px) {
+        .toolbar {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+        }
+        .toolbar .btn-span-full {
+          grid-column: auto;
+        }
+      }
+
+      /* ==========================================================================
+       BOTÕES E CONTROLES
+       ========================================================================== */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.32rem;
+        padding: 0.55rem 0.7rem;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.15s ease;
+        text-decoration: none;
+        text-align: center;
+        line-height: 1.25;
+        min-width: 0;
+        max-width: 100%;
+        word-break: break-word;
+      }
+
+      @media (min-width: 640px) {
+        .btn {
+          padding: 0.55rem 0.9rem;
+          font-size: 0.84rem;
+        }
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn-light {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+
+      .btn-light:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+
+      .btn-primary {
+        background: var(--brand-primary);
+        color: #ffffff;
+        width: 100%;
+      }
+
+      .btn-primary:hover {
+        background: var(--brand-hover);
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border-color);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+
+      /* Botões Compactos das Ações Rápidas da Tabela/Cards */
+      .action-group {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.3rem;
+      }
+
+      .btn-qty {
+        padding: 0.3rem 0.52rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        border-radius: 6px;
+        min-width: 32px;
+      }
+
+      .btn-qty-out {
+        background: #fffbeb;
+        color: #b45309;
+        border-color: #fde68a;
+      }
+
+      .btn-qty-out:hover {
+        background: #fef3c7;
+      }
+
+      .btn-qty-in {
+        background: #f0fdf4;
+        color: #15803d;
+        border-color: #bbf7d0;
+      }
+
+      .btn-qty-in:hover {
+        background: #dcfce7;
+      }
+
+      .btn-edit-sm {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+        padding: 0.3rem 0.52rem;
+        font-size: 0.75rem;
+        border-radius: 6px;
+      }
+
+      .btn-edit-sm:hover {
+        background: #dbeafe;
+      }
+
+      .btn-del-sm {
+        background: #fef2f2;
+        color: #dc2626;
+        border-color: #fecaca;
+        padding: 0.3rem 0.52rem;
+        font-size: 0.75rem;
+        border-radius: 6px;
+      }
+
+      .btn-del-sm:hover {
+        background: #fee2e2;
+      }
+
+      /* ==========================================================================
+       CARDS DE KPIs FINANCEIROS E OPERACIONAIS
+       ========================================================================== */
+      .section-gap {
+        margin-top: 1.15rem;
+      }
+
+      @media (min-width: 640px) {
+        .section-gap {
+          margin-top: 1.5rem;
+        }
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 500px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 0.9rem;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 1rem;
+        }
+      }
+
+      .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1rem 1.05rem;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .kpi-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--brand-primary);
+      }
+
+      .kpi-card.kpi-capital::before {
+        background: #1e3a8a;
+      }
+      .kpi-card.kpi-revenue::before {
+        background: #0f766e;
+      }
+      .kpi-card.kpi-stagnant::before {
+        background: #7e22ce;
+      }
+      .kpi-card.kpi-alerts::before {
+        background: #dc2626;
+      }
+
+      .kpi-label {
+        font-size: 0.73rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .kpi-value {
+        font-size: clamp(1.22rem, 4.6vw, 1.48rem);
+        font-weight: 800;
+        margin: 0.28rem 0 0.14rem;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+
+      .kpi-hint {
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+      }
+
+      /* ==========================================================================
+       DIAGNÓSTICO CONTÁBIL DE CAPITAL DE GIRO + GRÁFICO CANVAS
+       ========================================================================== */
+      .diagnostic-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+      }
+
+      @media (min-width: 920px) {
+        .diagnostic-grid {
+          grid-template-columns: 1.35fr 1fr;
+          gap: 1rem;
+        }
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        box-shadow: var(--shadow-sm);
+        width: 100%;
+      }
+
+      @media (min-width: 640px) {
+        .card {
+          padding: 1.25rem;
+        }
+      }
+
+      .card-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.85rem;
+        gap: 0.45rem;
+      }
+
+      .card-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .alert-banner {
+        border-radius: var(--radius-md);
+        padding: 0.9rem 1rem;
+        border-left: 5px solid;
+        transition: all 0.2s ease;
+      }
+
+      .alert-banner.status-ok {
+        background: #f0fdf4;
+        border-color: #16a34a;
+        color: #14532d;
+      }
+
+      .alert-banner.status-warn {
+        background: #fffbeb;
+        border-color: #d97706;
+        color: #78350f;
+      }
+
+      .alert-banner.status-danger {
+        background: #fef2f2;
+        border-color: #dc2626;
+        color: #7f1d1d;
+      }
+
+      .alert-banner.status-neutral {
+        background: #f8fafc;
+        border-color: #64748b;
+        color: #334155;
+      }
+
+      .alert-title {
+        font-weight: 700;
+        font-size: 0.94rem;
+        margin-bottom: 0.3rem;
+      }
+
+      .alert-desc {
+        font-size: 0.84rem;
+        line-height: 1.5;
+      }
+
+      .recommendation-list {
+        margin-top: 0.65rem;
+        padding-left: 1.15rem;
+        font-size: 0.82rem;
+      }
+
+      .recommendation-list li {
+        margin-bottom: 0.25rem;
+      }
+
+      .metric-pills {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        margin-top: 0.8rem;
+      }
+
+      @media (min-width: 560px) {
+        .metric-pills {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+      }
+
+      .pill {
+        font-size: 0.76rem;
+        font-weight: 600;
+        padding: 0.32rem 0.6rem;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+      }
+
+      .canvas-container {
+        width: 100%;
+        max-width: 100%;
+        position: relative;
+        height: 215px;
+      }
+
+      .canvas-container canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* ==========================================================================
+       WORKSPACE: FORMULÁRIO DE PRODUTO + LISTA DE ESTOQUE
+       ========================================================================== */
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        align-items: start;
+      }
+
+      @media (min-width: 1020px) {
+        .workspace-grid {
+          grid-template-columns: 355px 1fr;
+          gap: 1.25rem;
+        }
+      }
+
+      .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.7rem;
+      }
+
+      @media (min-width: 440px) {
+        .form-grid-2 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .form-group {
+        margin-bottom: 0.8rem;
+        width: 100%;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.26rem;
+      }
+
+      .form-hint {
+        display: block;
+        font-size: 0.71rem;
+        color: var(--text-muted);
+        margin-top: 0.18rem;
+      }
+
+      .form-control {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0.58rem 0.68rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.89rem;
+        color: var(--text-primary);
+        background: #ffffff;
+        transition: border-color 0.15s;
+      }
+
+      .form-control:focus {
+        outline: none;
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+      }
+
+      .form-actions-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-top: 0.35rem;
+      }
+
+      /* Barra de Filtros */
+      .filters-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        margin-bottom: 0.9rem;
+        width: 100%;
+      }
+
+      @media (min-width: 680px) {
+        .filters-bar {
+          grid-template-columns: 1fr 165px 190px;
+          gap: 0.6rem;
+        }
+      }
+
+      /* ==========================================================================
+       TABELA HÍBRIDA RESPONSIVA -> CARTÕES COMPACTOS NO MOBILE (< 768px)
+       ========================================================================== */
+      .table-wrapper {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.84rem;
+        text-align: left;
+      }
+
+      @media (max-width: 767px) {
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody {
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+
+        tbody tr {
+          background: #ffffff;
+          border: 1px solid var(--border-color);
+          border-radius: var(--radius-md);
+          padding: 0.82rem 0.85rem;
+          box-shadow: var(--shadow-sm);
+        }
+
+        tbody tr.row-critical {
+          border-left: 4px solid #dc2626;
+        }
+
+        tbody tr.row-warn {
+          border-left: 4px solid #d97706;
+        }
+
+        tbody tr.row-stagnant {
+          border-left: 4px solid #7e22ce;
+        }
+
+        tbody tr.empty-row {
+          padding: 0;
+          border: none;
+          box-shadow: none;
+        }
+
+        tbody td {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 0.75rem;
+          padding: 0.32rem 0;
+          border-bottom: 1px dashed #e2e8f0;
+          text-align: right;
+          word-break: break-word;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          font-size: 0.71rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.03em;
+          color: var(--text-muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+
+        tbody td:last-child {
+          border-bottom: none;
+          padding-top: 0.6rem;
+          padding-bottom: 0;
+          justify-content: flex-end;
+        }
+
+        tbody td:last-child::before {
+          display: none;
+        }
+
+        tbody tr.empty-row td {
+          display: block;
+          text-align: center;
+          border: none;
+        }
+
+        tbody tr.empty-row td::before {
+          display: none;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .table-wrapper {
+          overflow-x: auto;
+          border: 1px solid var(--border-color);
+          border-radius: var(--radius-md);
+        }
+
+        thead {
+          background: var(--bg-subtle);
+          border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+          padding: 0.72rem 0.65rem;
+          font-size: 0.71rem;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: var(--text-muted);
+          font-weight: 700;
+          white-space: nowrap;
+        }
+
+        td {
+          padding: 0.7rem 0.65rem;
+          border-bottom: 1px solid var(--border-color);
+          vertical-align: middle;
+        }
+
+        tbody tr:hover {
+          background: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+          border-bottom: none;
+        }
+
+        .text-right {
+          text-align: right;
+        }
+      }
+
+      /* Badges Semânticos de Status */
+      .badge-stack {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        justify-content: flex-end;
+      }
+
+      @media (min-width: 768px) {
+        .badge-stack {
+          justify-content: flex-start;
+        }
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.18rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        white-space: nowrap;
+        border: 1px solid transparent;
+      }
+
+      .badge-ok {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+        border-color: var(--ok-border);
+      }
+
+      .badge-warn {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+        border-color: var(--warn-border);
+      }
+
+      .badge-stagnant {
+        background: var(--stagnant-bg);
+        color: var(--stagnant-text);
+        border-color: var(--stagnant-border);
+      }
+
+      .badge-danger {
+        background: var(--danger-bg);
+        color: var(--danger-text);
+        border-color: var(--danger-border);
+      }
+
+      .badge-neutral {
+        background: #f1f5f9;
+        color: #475569;
+        border-color: #cbd5e1;
+      }
+
+      .font-mono {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 2rem 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.88rem;
+      }
+
+      .table-footer-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        margin-top: 0.85rem;
+        padding: 0.75rem 0.9rem;
+        background: var(--bg-subtle);
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        font-size: 0.83rem;
+      }
+
+      @media (min-width: 640px) {
+        .table-footer-summary {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+        }
+      }
+
+      /* ==========================================================================
+       TOAST & MODAL DE CONFIRMAÇÃO CUSTOMIZADO
+       ========================================================================== */
+      .toast-container {
+        position: fixed;
+        bottom: 1rem;
+        left: 0.85rem;
+        right: 0.85rem;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.5rem;
+        pointer-events: none;
+      }
+
+      .toast {
+        background: #0f172a;
+        color: #ffffff;
+        padding: 0.72rem 0.95rem;
+        border-radius: 8px;
+        font-size: 0.84rem;
+        font-weight: 500;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+        border-left: 4px solid #38bdf8;
+        max-width: 100%;
+        pointer-events: auto;
+        animation: slideIn 0.2s ease;
+      }
+
+      .toast.error {
+        border-left-color: #ef4444;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(12px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9998;
+        padding: 1rem;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-box {
+        background: #ffffff;
+        border-radius: var(--radius-lg);
+        max-width: 430px;
+        width: 100%;
+        padding: 1.4rem;
+        box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+      }
+
+      .modal-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+
+      .modal-text {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.2rem;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.6rem;
+      }
+
+      .print-only-header {
+        display: none;
+      }
+
+      /* ==========================================================================
+       IMPRESSÃO / RELATÓRIO GERENCIAL PDF (@media print)
+       ========================================================================== */
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+          font-size: 10pt;
+        }
+
+        .topbar,
+        .no-print,
+        .form-column,
+        .filters-bar,
+        .col-actions,
+        .toast-container,
+        .modal-backdrop {
+          display: none !important;
+        }
+
+        .print-only-header {
+          display: block;
+          border-bottom: 2px solid #0f172a;
+          padding-bottom: 0.7rem;
+          margin-bottom: 1.1rem;
+        }
+
+        .print-only-header h1 {
+          font-size: 15pt;
+          color: #0f172a;
+        }
+
+        .print-only-header p {
+          font-size: 9pt;
+          color: #475569;
+          margin-top: 0.2rem;
+        }
+
+        .container {
+          max-width: 100%;
+          padding: 0;
+        }
+
+        .workspace-grid {
+          display: block;
+        }
+
+        .card,
+        .kpi-card {
+          box-shadow: none;
+          border: 1px solid #cbd5e1;
+          break-inside: avoid;
+        }
+
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 0.5rem;
+        }
+
+        .kpi-value {
+          font-size: 11pt;
+        }
+
+        .diagnostic-grid {
+          grid-template-columns: 1fr;
+          margin-bottom: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- CABEÇALHO EXCLUSIVO PARA RELATÓRIO DE IMPRESSÃO / PDF -->
+    <div class="container print-only-header">
+      <h1>
+        Relatório Gerencial de Controle de Estoque, Giro e Capital de Giro
+      </h1>
+      <p id="printMetaInfo">
+        Empreendimento: Não informado | Emitido em: --/--/----
+      </p>
+      <p>
+        <em
+          >Projeto de Extensão II — Ciências Contábeis (Programa de Inovação e
+          Empreendedorismo)</em
+        >
+      </p>
+    </div>
+
+    <!-- CABEÇALHO INTERATIVO -->
+    <header class="topbar">
+      <div class="container">
+        <div class="topbar-grid">
+          <div>
+            <div class="brand-title">
+              <span>Controle de Estoque Mínimo, Giro e Validade</span>
+              <span class="brand-badge">Alerta de Capital Parado</span>
+            </div>
+            <p class="brand-subtitle">
+              Gestão de Capital de Giro, Custo de Estoque e Giro de Mercadorias
+              • Ciências Contábeis
+            </p>
+          </div>
+
+          <div class="business-box">
+            <label for="businessName">Negócio / MEI:</label>
+            <input
+              type="text"
+              id="businessName"
+              placeholder="Ex.: Mercearia &amp; Frios Bom Preço MEI"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="toolbar no-print">
+          <button type="button" class="btn btn-light" id="btnLoadSample">
+            📊 Carregar Dados de Exemplo
+          </button>
+          <button type="button" class="btn btn-light" id="btnExportJson">
+            💾 Exportar Backup (.json)
+          </button>
+          <button type="button" class="btn btn-light" id="btnImportJson">
+            📂 Importar Backup
+          </button>
+          <input
+            type="file"
+            id="fileImportInput"
+            accept=".json,application/json"
+            hidden
+          />
+          <button type="button" class="btn btn-light" id="btnPrintReport">
+            🖨️ Imprimir / Relatório PDF
+          </button>
+          <button
+            type="button"
+            class="btn btn-light btn-span-full"
+            id="btnClearAll"
+          >
+            🗑️ Limpar Estoque
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ======================================================================
+         1. PAINEL DE KPIs FINANCEIROS E OPERACIONAIS EM TEMPO REAL
+         ====================================================================== -->
+      <section
+        class="section-gap"
+        aria-label="Indicadores de Estoque e Capital de Giro"
+      >
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-capital">
+            <div class="kpi-label">Capital Imobilizado em Estoque</div>
+            <div class="kpi-value" id="kpiCapitalImobilizado">R$ 0,00</div>
+            <div class="kpi-hint" id="kpiTotalUnidades">
+              0 unidade(s) avaliada(s) a custo
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-revenue">
+            <div class="kpi-label">Receita &amp; Lucro Bruto Potencial</div>
+            <div class="kpi-value" id="kpiReceitaPotencial">R$ 0,00</div>
+            <div class="kpi-hint" id="kpiLucroPotencial">
+              Lucro bruto: R$ 0,00 (0,0%)
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-stagnant">
+            <div class="kpi-label">Alerta de Capital Parado</div>
+            <div class="kpi-value" id="kpiCapitalParado">R$ 0,00</div>
+            <div class="kpi-hint" id="kpiCapitalParadoHint">
+              0% do estoque em baixo giro (&gt; 60 dias)
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-alerts">
+            <div class="kpi-label">Alertas Críticos Operacionais</div>
+            <div class="kpi-value" id="kpiAlertasCriticos">0 item(ns)</div>
+            <div class="kpi-hint" id="kpiAlertasBreakdown">
+              0 abaixo do mínimo • 0 validade
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         2. DIAGNÓSTICO CONTÁBIL DE CAPITAL DE GIRO & GRÁFICO CANVAS
+         ====================================================================== -->
+      <section
+        class="section-gap diagnostic-grid"
+        aria-label="Parecer Gerencial de Capital de Giro"
+      >
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              Diagnóstico Contábil — Parecer de Capital de Giro
+            </h2>
+            <span class="badge badge-neutral" id="diagStatusBadge"
+              >Aguardando dados</span
+            >
+          </div>
+
+          <div class="alert-banner status-neutral" id="diagBanner">
+            <div class="alert-title" id="diagTitle">
+              Nenhum produto cadastrado no inventário
+            </div>
+            <p class="alert-desc" id="diagDesc">
+              Cadastre os itens do estoque com custo unitário, preço de venda,
+              estoque mínimo, giro mensal e validade para identificar capital
+              parado e riscos de ruptura ou perda.
+            </p>
+            <ul
+              class="recommendation-list"
+              id="diagRecommendations"
+              style="display: none"
+            ></ul>
+            <div class="metric-pills">
+              <span class="pill" id="pillGiroMedio"
+                >Giro Médio Ponderado: 0,00x/mês</span
+              >
+              <span class="pill" id="pillRiscoValidade"
+                >Capital em Risco de Validade: R$ 0,00</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Capital Imobilizado por Status (R$)</h2>
+          </div>
+
+          <div class="canvas-container" id="chartContainer">
+            <canvas
+              id="inventoryCanvas"
+              aria-label="Gráfico de distribuição do capital imobilizado por status"
+            ></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         3. FORMULÁRIO DE PRODUTO + INVENTÁRIO HÍBRIDO RESPONSIVO
+         ====================================================================== -->
+      <section class="section-gap workspace-grid">
+        <!-- FORMULÁRIO DE CADASTRO / EDIÇÃO DE PRODUTO -->
+        <div class="card form-column no-print">
+          <div class="card-header">
+            <h2 class="card-title" id="formCardTitle">
+              Cadastrar Produto no Estoque
+            </h2>
+          </div>
+
+          <form id="productForm" novalidate>
+            <input type="hidden" id="editingProductId" value="" />
+
+            <div class="form-group">
+              <label for="prodName">Nome do Produto / SKU *</label>
+              <input
+                type="text"
+                id="prodName"
+                class="form-control"
+                placeholder="Ex.: Queijo Mussarela Fatiado 1kg (SKU-01)"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="prodCategory">Categoria *</label>
+              <select id="prodCategory" class="form-control" required>
+                <option value="Perecíveis / Frios">Perecíveis / Frios</option>
+                <option value="Mercearia">Mercearia</option>
+                <option value="Bebidas">Bebidas</option>
+                <option value="Limpeza / Higiene">Limpeza / Higiene</option>
+                <option value="Padaria / Hortifrúti">
+                  Padaria / Hortifrúti
+                </option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="prodCost">Custo Unitário (R$) *</label>
+                <input
+                  type="text"
+                  id="prodCost"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="prodPrice">Preço de Venda (R$) *</label>
+                <input
+                  type="text"
+                  id="prodPrice"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="prodQty">Qtd. Atual em Estoque *</label>
+                <input
+                  type="number"
+                  id="prodQty"
+                  class="form-control"
+                  min="0"
+                  step="1"
+                  placeholder="Ex.: 25"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="prodMinQty">Estoque Mínimo *</label>
+                <input
+                  type="number"
+                  id="prodMinQty"
+                  class="form-control"
+                  min="0"
+                  step="1"
+                  placeholder="Ex.: 10"
+                  required
+                />
+                <span class="form-hint">Ponto de reposição</span>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="prodMonthlySales">Média Vendas/Mês (un.)</label>
+                <input
+                  type="number"
+                  id="prodMonthlySales"
+                  class="form-control"
+                  min="0"
+                  step="1"
+                  placeholder="Ex.: 30"
+                />
+                <span class="form-hint">0 = item parado</span>
+              </div>
+
+              <div class="form-group">
+                <label for="prodExpiry">Data de Validade</label>
+                <input type="date" id="prodExpiry" class="form-control" />
+                <span class="form-hint">Opcional (alerta ≤ 15 dias)</span>
+              </div>
+            </div>
+
+            <div class="form-actions-stack">
+              <button
+                type="submit"
+                class="btn btn-primary"
+                id="btnSubmitProduct"
+                style="padding: 0.72rem"
+              >
+                + Adicionar ao Estoque
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline"
+                id="btnCancelEdit"
+                style="display: none; width: 100%"
+              >
+                Cancelar Edição
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- LISTA / TABELA HÍBRIDA DE PRODUTOS EM ESTOQUE -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Inventário &amp; Monitoramento de Giro</h2>
+            <span
+              style="font-size: 0.8rem; color: var(--text-muted)"
+              id="filteredCountLabel"
+            >
+              0 item(ns)
+            </span>
+          </div>
+
+          <div class="filters-bar no-print">
+            <input
+              type="search"
+              id="filterSearch"
+              class="form-control"
+              placeholder="Buscar produto, SKU ou categoria..."
+              aria-label="Buscar produtos"
+            />
+
+            <select
+              id="filterCategory"
+              class="form-control"
+              aria-label="Filtrar por categoria"
+            >
+              <option value="ALL">Todas categorias</option>
+              <option value="Perecíveis / Frios">Perecíveis / Frios</option>
+              <option value="Mercearia">Mercearia</option>
+              <option value="Bebidas">Bebidas</option>
+              <option value="Limpeza / Higiene">Limpeza / Higiene</option>
+              <option value="Padaria / Hortifrúti">Padaria / Hortifrúti</option>
+              <option value="Outros">Outros</option>
+            </select>
+
+            <select
+              id="filterStatus"
+              class="form-control"
+              aria-label="Filtrar por status"
+            >
+              <option value="ALL">Todos os status</option>
+              <option value="LOW_STOCK">Estoque Baixo / Reposição</option>
+              <option value="EXPIRY">Vencendo / Vencido</option>
+              <option value="STAGNANT">Baixo Giro / Capital Parado</option>
+              <option value="HEALTHY">Saudável</option>
+            </select>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Produto / SKU</th>
+                  <th>Categoria</th>
+                  <th class="text-right">Qtd / Mín.</th>
+                  <th class="text-right">Giro / Cobertura</th>
+                  <th>Validade / Status</th>
+                  <th class="text-right">Custo Total</th>
+                  <th class="text-right">Margem %</th>
+                  <th class="text-right col-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer-summary">
+            <span>
+              Exibindo <strong id="summaryItemsCount">0</strong> item(ns) no
+              filtro atual
+            </span>
+            <span>
+              Custo imobilizado do recorte:
+              <strong id="summaryFilteredCost" class="font-mono"
+                >R$ 0,00</strong
+              >
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- CONTAINER DE NOTIFICAÇÕES -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO -->
+    <div
+      class="modal-backdrop"
+      id="confirmModal"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-box">
+        <div class="modal-title" id="modalTitle">Confirmar ação</div>
+        <p class="modal-text" id="modalText">Deseja realmente continuar?</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="modalCancelBtn">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-primary" id="modalConfirmBtn">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ========================================================================
+         CHAVES DE PERSISTÊNCIA EM LOCALSTORAGE
+         ======================================================================== */
+        const STORAGE_KEY_ITEMS = "extensao_contabil_estoque_giro_v1";
+        const STORAGE_KEY_BUSINESS = "extensao_contabil_estoque_negocio_v1";
+
+        /* ========================================================================
+         ESTADO DA APLICAÇÃO
+         ======================================================================== */
+        let items = [];
+        let pendingModalAction = null;
+
+        let lastChartBuckets = {
+          healthy: 0,
+          stagnant: 0,
+          expiry: 0,
+          lowStock: 0,
+        };
+
+        /* ========================================================================
+         REFERÊNCIAS DOM
+         ======================================================================== */
+        const elBusinessName = document.getElementById("businessName");
+
+        // Formulário
+        const elProductForm = document.getElementById("productForm");
+        const elFormCardTitle = document.getElementById("formCardTitle");
+        const elEditingId = document.getElementById("editingProductId");
+        const elProdName = document.getElementById("prodName");
+        const elProdCategory = document.getElementById("prodCategory");
+        const elProdCost = document.getElementById("prodCost");
+        const elProdPrice = document.getElementById("prodPrice");
+        const elProdQty = document.getElementById("prodQty");
+        const elProdMinQty = document.getElementById("prodMinQty");
+        const elProdMonthlySales = document.getElementById("prodMonthlySales");
+        const elProdExpiry = document.getElementById("prodExpiry");
+        const elBtnSubmitProduct = document.getElementById("btnSubmitProduct");
+        const elBtnCancelEdit = document.getElementById("btnCancelEdit");
+
+        // Filtros e Tabela
+        const elFilterSearch = document.getElementById("filterSearch");
+        const elFilterCategory = document.getElementById("filterCategory");
+        const elFilterStatus = document.getElementById("filterStatus");
+        const elInventoryTableBody =
+          document.getElementById("inventoryTableBody");
+
+        // Canvas
+        const elChartContainer = document.getElementById("chartContainer");
+        const elInventoryCanvas = document.getElementById("inventoryCanvas");
+
+        // Modal
+        const elConfirmModal = document.getElementById("confirmModal");
+        const elModalTitle = document.getElementById("modalTitle");
+        const elModalText = document.getElementById("modalText");
+        const elModalConfirmBtn = document.getElementById("modalConfirmBtn");
+        const elModalCancelBtn = document.getElementById("modalCancelBtn");
+
+        /* ========================================================================
+         UTILITÁRIOS DE FORMATAÇÃO, DATAS E NOTIFICAÇÃO
+         ======================================================================== */
+        function formatBRL(value) {
+          const num = Number(value) || 0;
+          return num.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        }
+
+        function parseBRLInput(raw) {
+          const digits = String(raw || "").replace(/\D/g, "");
+          if (!digits) return 0;
+          return parseInt(digits, 10) / 100;
+        }
+
+        function attachBRLMask(inputEl) {
+          inputEl.addEventListener("input", function () {
+            const val = parseBRLInput(this.value);
+            this.value = val === 0 ? "" : formatBRL(val);
+          });
+        }
+
+        function getTodayISO() {
+          const now = new Date();
+          const offset = now.getTimezoneOffset() * 60000;
+          return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+        }
+
+        function addDaysISO(daysToAdd) {
+          const d = new Date();
+          d.setDate(d.getDate() + daysToAdd);
+          const offset = d.getTimezoneOffset() * 60000;
+          return new Date(d.getTime() - offset).toISOString().slice(0, 10);
+        }
+
+        function formatDateBR(isoDate) {
+          if (!isoDate || !isoDate.includes("-")) return "";
+          const [y, m, d] = isoDate.split("-");
+          return `${d}/${m}/${y}`;
+        }
+
+        function diffDaysFromToday(isoDate) {
+          if (!isoDate) return null;
+          const todayStr = getTodayISO();
+          const t1 = Date.parse(todayStr + "T00:00:00");
+          const t2 = Date.parse(isoDate + "T00:00:00");
+          if (Number.isNaN(t1) || Number.isNaN(t2)) return null;
+          return Math.round((t2 - t1) / 86400000);
+        }
+
+        function escapeHTML(str) {
+          return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function showToast(message, isError = false) {
+          const container = document.getElementById("toastContainer");
+          const toast = document.createElement("div");
+          toast.className = "toast" + (isError ? " error" : "");
+          toast.textContent = message;
+          container.appendChild(toast);
+          setTimeout(() => {
+            toast.style.opacity = "0";
+            toast.style.transition = "opacity 0.25s ease";
+            setTimeout(() => toast.remove(), 260);
+          }, 3200);
+        }
+
+        function openConfirmModal(title, text, onConfirm) {
+          elModalTitle.textContent = title;
+          elModalText.textContent = text;
+          pendingModalAction = onConfirm;
+          elConfirmModal.classList.add("open");
+        }
+
+        function closeConfirmModal() {
+          elConfirmModal.classList.remove("open");
+          pendingModalAction = null;
+        }
+
+        /* ========================================================================
+         PERSISTÊNCIA LOCALSTORAGE
+         ======================================================================== */
+        function loadState() {
+          try {
+            const biz = localStorage.getItem(STORAGE_KEY_BUSINESS);
+            if (biz) elBusinessName.value = biz;
+
+            const savedItems = localStorage.getItem(STORAGE_KEY_ITEMS);
+            items = savedItems ? JSON.parse(savedItems) : [];
+            if (!Array.isArray(items)) items = [];
+          } catch (err) {
+            items = [];
+            showToast("Não foi possível ler os dados salvos localmente.", true);
+          }
+        }
+
+        function saveItems() {
+          try {
+            localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(items));
+          } catch (err) {
+            showToast(
+              "Erro ao salvar no navegador (verifique o armazenamento local).",
+              true,
+            );
+          }
+        }
+
+        function saveBusinessName() {
+          try {
+            localStorage.setItem(
+              STORAGE_KEY_BUSINESS,
+              elBusinessName.value.trim(),
+            );
+          } catch (err) {
+            /* Ignora erro silencioso */
+          }
+        }
+
+        /* ========================================================================
+         MOTOR CONTÁBIL: ANÁLISE DE GIRO, VALIDADE E CAPITAL PARADO
+         ======================================================================== */
+        function analyzeItem(item) {
+          const cost = Math.max(0, Number(item.cost) || 0);
+          const price = Math.max(0, Number(item.price) || 0);
+          const qty = Math.max(0, Number(item.qty) || 0);
+          const minQty = Math.max(0, Number(item.minQty) || 0);
+          const monthlySales = Math.max(0, Number(item.monthlySales) || 0);
+
+          const totalCost = qty * cost;
+          const totalRevenue = qty * price;
+          const grossProfitTotal = totalRevenue - totalCost;
+          const grossMarginPct = price > 0 ? ((price - cost) / price) * 100 : 0;
+
+          // Giro de Estoque Mensal (Vendas Mensais / Estoque Atual) e Cobertura em Dias
+          let turnoverRate = 0; // vezes ao mês
+          let coverageDays = null; // dias de estoque disponível
+
+          if (qty === 0) {
+            turnoverRate = monthlySales > 0 ? monthlySales : 0;
+            coverageDays = 0;
+          } else if (monthlySales > 0) {
+            turnoverRate = monthlySales / qty;
+            coverageDays = Math.round((qty / monthlySales) * 30);
+          } else {
+            // Estoque positivo com venda mensal zero = item parado
+            turnoverRate = 0;
+            coverageDays = Infinity;
+          }
+
+          // Validade
+          const daysToExpiry = diffDaysFromToday(item.expiry);
+          const isExpired = daysToExpiry !== null && daysToExpiry < 0;
+          const isExpiringSoon =
+            daysToExpiry !== null && daysToExpiry >= 0 && daysToExpiry <= 15;
+
+          // Estoque Mínimo / Ruptura
+          const isOutOfStock = qty === 0;
+          const isLowStock = qty <= minQty;
+
+          // Capital Parado / Baixo Giro:
+          // Considera capital parado quando há estoque > 0 e (venda mensal == 0 ou cobertura > 60 dias)
+          const isStagnant =
+            qty > 0 &&
+            (monthlySales === 0 ||
+              (coverageDays !== null && coverageDays > 60));
+
+          const isHealthy =
+            !isLowStock && !isExpired && !isExpiringSoon && !isStagnant;
+
+          // Classificação principal para agrupamento no gráfico de capital imobilizado
+          let primaryBucket = "healthy";
+          if (isExpired || isExpiringSoon) {
+            primaryBucket = "expiry";
+          } else if (isStagnant) {
+            primaryBucket = "stagnant";
+          } else if (isLowStock) {
+            primaryBucket = "lowStock";
+          }
+
+          return {
+            ...item,
+            cost,
+            price,
+            qty,
+            minQty,
+            monthlySales,
+            totalCost,
+            totalRevenue,
+            grossProfitTotal,
+            grossMarginPct,
+            turnoverRate,
+            coverageDays,
+            daysToExpiry,
+            isExpired,
+            isExpiringSoon,
+            isOutOfStock,
+            isLowStock,
+            isStagnant,
+            isHealthy,
+            primaryBucket,
+          };
+        }
+
+        /* ========================================================================
+         FILTRAGEM E RENDERIZAÇÃO GERAL
+         ======================================================================== */
+        function getFilteredAnalyzedItems(analyzedList) {
+          const query = elFilterSearch.value.trim().toLowerCase();
+          const catFilter = elFilterCategory.value;
+          const statusFilter = elFilterStatus.value;
+
+          return analyzedList.filter((item) => {
+            if (catFilter !== "ALL" && item.category !== catFilter)
+              return false;
+
+            if (statusFilter === "LOW_STOCK" && !item.isLowStock) return false;
+            if (
+              statusFilter === "EXPIRY" &&
+              !item.isExpired &&
+              !item.isExpiringSoon
+            )
+              return false;
+            if (statusFilter === "STAGNANT" && !item.isStagnant) return false;
+            if (statusFilter === "HEALTHY" && !item.isHealthy) return false;
+
+            if (query) {
+              const hay = `${item.name} ${item.category}`.toLowerCase();
+              if (!hay.includes(query)) return false;
+            }
+            return true;
+          });
+        }
+
+        function renderAll() {
+          const analyzed = items.map(analyzeItem);
+
+          // 1. Apuração dos KPIs Globais
+          let capitalImobilizado = 0;
+          let receitaPotencial = 0;
+          let totalUnidades = 0;
+
+          let capitalParado = 0;
+          let itensParadosCount = 0;
+
+          let lowStockCount = 0;
+          let expiryAlertCount = 0;
+          let capitalRiscoValidade = 0;
+
+          let totalMonthlyCostOfSales = 0;
+          const buckets = { healthy: 0, stagnant: 0, expiry: 0, lowStock: 0 };
+
+          analyzed.forEach((it) => {
+            capitalImobilizado += it.totalCost;
+            receitaPotencial += it.totalRevenue;
+            totalUnidades += it.qty;
+            totalMonthlyCostOfSales += it.monthlySales * it.cost;
+
+            if (it.isStagnant) {
+              capitalParado += it.totalCost;
+              itensParadosCount += 1;
+            }
+            if (it.isLowStock) {
+              lowStockCount += 1;
+            }
+            if (it.isExpired || it.isExpiringSoon) {
+              expiryAlertCount += 1;
+              capitalRiscoValidade += it.totalCost;
+            }
+
+            buckets[it.primaryBucket] += it.totalCost;
+          });
+
+          const lucroBrutoPotencial = receitaPotencial - capitalImobilizado;
+          const margemBrutaGeralPct =
+            receitaPotencial > 0
+              ? (lucroBrutoPotencial / receitaPotencial) * 100
+              : 0;
+
+          const pctCapitalParado =
+            capitalImobilizado > 0
+              ? (capitalParado / capitalImobilizado) * 100
+              : 0;
+
+          const criticalDistinctCount = analyzed.filter(
+            (it) => it.isLowStock || it.isExpired || it.isExpiringSoon,
+          ).length;
+
+          const weightedTurnover =
+            capitalImobilizado > 0
+              ? totalMonthlyCostOfSales / capitalImobilizado
+              : 0;
+
+          // Atualiza Cards KPI
+          document.getElementById("kpiCapitalImobilizado").textContent =
+            formatBRL(capitalImobilizado);
+          document.getElementById("kpiTotalUnidades").textContent =
+            `${totalUnidades.toLocaleString("pt-BR")} unidade(s) avaliada(s) a custo`;
+
+          document.getElementById("kpiReceitaPotencial").textContent =
+            formatBRL(receitaPotencial);
+          document.getElementById("kpiLucroPotencial").textContent =
+            `Lucro bruto: ${formatBRL(lucroBrutoPotencial)} (${margemBrutaGeralPct.toFixed(1)}%)`;
+
+          document.getElementById("kpiCapitalParado").textContent =
+            formatBRL(capitalParado);
+          document.getElementById("kpiCapitalParadoHint").textContent =
+            `${pctCapitalParado.toFixed(1)}% do estoque em baixo giro (${itensParadosCount} item(ns))`;
+
+          document.getElementById("kpiAlertasCriticos").textContent =
+            `${criticalDistinctCount} item(ns)`;
+          document.getElementById("kpiAlertasBreakdown").textContent =
+            `${lowStockCount} estoque mínimo • ${expiryAlertCount} validade`;
+
+          // 2. Atualiza Diagnóstico de Capital de Giro
+          updateWorkingCapitalDiagnostic({
+            totalItems: analyzed.length,
+            capitalImobilizado,
+            capitalParado,
+            pctCapitalParado,
+            itensParadosCount,
+            lowStockCount,
+            expiryAlertCount,
+            capitalRiscoValidade,
+            weightedTurnover,
+          });
+
+          // 3. Atualiza Gráfico Canvas Responsivo
+          lastChartBuckets = buckets;
+          drawInventoryChart();
+
+          // 4. Renderiza Tabela/Cards Filtrados
+          const visible = getFilteredAnalyzedItems(analyzed);
+          renderTable(visible);
+        }
+
+        function updateWorkingCapitalDiagnostic(stats) {
+          const banner = document.getElementById("diagBanner");
+          const badge = document.getElementById("diagStatusBadge");
+          const title = document.getElementById("diagTitle");
+          const desc = document.getElementById("diagDesc");
+          const recList = document.getElementById("diagRecommendations");
+          const pillGiro = document.getElementById("pillGiroMedio");
+          const pillVal = document.getElementById("pillRiscoValidade");
+
+          banner.className = "alert-banner";
+          pillGiro.textContent = `Giro Médio Ponderado: ${stats.weightedTurnover.toFixed(2)}x/mês`;
+          pillVal.textContent = `Capital em Risco de Validade: ${formatBRL(stats.capitalRiscoValidade)}`;
+
+          if (stats.totalItems === 0) {
+            banner.classList.add("status-neutral");
+            badge.className = "badge badge-neutral";
+            badge.textContent = "Aguardando dados";
+            title.textContent = "Nenhum produto cadastrado no inventário";
+            desc.textContent =
+              "Cadastre os itens do estoque com custo unitário, preço de venda, estoque mínimo, giro mensal e validade para identificar capital parado e riscos de ruptura ou perda.";
+            recList.style.display = "none";
+            recList.innerHTML = "";
+            return;
+          }
+
+          const recs = [];
+          if (stats.expiryAlertCount > 0) {
+            recs.push(
+              `Realize promoção relâmpago ou combo para os ${stats.expiryAlertCount} item(ns) vencidos/próximos ao vencimento (${formatBRL(stats.capitalRiscoValidade)} em risco) para recuperar o custo investido antes da perda total.`,
+            );
+          }
+          if (stats.itensParadosCount > 0) {
+            recs.push(
+              `Suspenda novas compras dos ${stats.itensParadosCount} item(ns) de baixo giro (${formatBRL(stats.capitalParado)} imobilizados por mais de 60 dias) e reduza o lote mínimo de reposição.`,
+            );
+          }
+          if (stats.lowStockCount > 0) {
+            recs.push(
+              `Programe pedido de reposição imediato para os ${stats.lowStockCount} item(ns) abaixo do estoque mínimo para evitar perda de vendas por ruptura.`,
+            );
+          }
+
+          if (stats.expiryAlertCount > 0 || stats.pctCapitalParado > 35) {
+            banner.classList.add("status-danger");
+            badge.className = "badge badge-danger";
+            badge.textContent = "Risco Crítico";
+            title.textContent =
+              "🚨 Alerta Crítico de Capital de Giro Imobilizado ou Perda por Validade";
+            desc.textContent =
+              "O inventário apresenta concentração elevada de recursos parados em mercadorias de giro lento ou risco iminente de perda física por vencimento.";
+          } else if (stats.itensParadosCount > 0 || stats.lowStockCount > 0) {
+            banner.classList.add("status-warn");
+            badge.className = "badge badge-warn";
+            badge.textContent = "Atenção Gerencial";
+            title.textContent =
+              "⚠️ Atenção: Ajustes Recomendados no Giro e Ponto de Reposição";
+            desc.textContent =
+              "A operação está sob controle, mas há oportunidades claras de liberar caixa reduzindo excessos de compra ou repondo itens essenciais.";
+          } else {
+            banner.classList.add("status-ok");
+            badge.className = "badge badge-ok";
+            badge.textContent = "Estoque Saudável";
+            title.textContent =
+              "✅ Excelente! Estoque Equilibrado e Capital de Giro Otimizado";
+            desc.textContent =
+              "Todos os produtos estão acima do estoque mínimo, dentro do prazo de validade e com cobertura de giro inferior a 60 dias.";
+            recs.push(
+              "Mantenha o acompanhamento semanal das saídas para preservar a liquidez e evitar compras por impulso.",
+            );
+          }
+
+          recList.innerHTML = recs
+            .map((r) => `<li>${escapeHTML(r)}</li>`)
+            .join("");
+          recList.style.display = recs.length > 0 ? "block" : "none";
+        }
+
+        /* ========================================================================
+         GRÁFICO CANVAS RESPONSIVO (HiDPI + ResizeObserver)
+         ======================================================================== */
+        function drawInventoryChart() {
+          if (!elInventoryCanvas || !elChartContainer) return;
+          const rect = elChartContainer.getBoundingClientRect();
+          const width = Math.max(220, Math.floor(rect.width));
+          const height = Math.max(200, Math.floor(rect.height));
+          const dpr = window.devicePixelRatio || 1;
+
+          elInventoryCanvas.width = width * dpr;
+          elInventoryCanvas.height = height * dpr;
+
+          const ctx = elInventoryCanvas.getContext("2d");
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, width, height);
+
+          const bars = [
+            {
+              label: "Estoque Saudável (Giro Normal)",
+              value: lastChartBuckets.healthy,
+              color: "#16a34a",
+            },
+            {
+              label: "Baixo Giro / Capital Parado (> 60d)",
+              value: lastChartBuckets.stagnant,
+              color: "#7e22ce",
+            },
+            {
+              label: "Vencimento Próximo / Vencido",
+              value: lastChartBuckets.expiry,
+              color: "#dc2626",
+            },
+            {
+              label: "Abaixo do Estoque Mínimo",
+              value: lastChartBuckets.lowStock,
+              color: "#d97706",
+            },
+          ];
+
+          const maxVal = Math.max(...bars.map((b) => b.value), 1);
+          const rowH = height / bars.length;
+          const barH = 13;
+
+          bars.forEach((b, idx) => {
+            const topY = idx * rowH + 5;
+
+            ctx.fillStyle = "#334155";
+            ctx.font =
+              "600 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            ctx.fillText(b.label, 0, topY);
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font =
+              "700 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(formatBRL(b.value), width, topY);
+
+            const trackY = topY + 18;
+            ctx.fillStyle = "#e2e8f0";
+            drawRoundedRect(ctx, 0, trackY, width, barH, 6.5);
+            ctx.fill();
+
+            const fillW =
+              b.value > 0
+                ? Math.max(8, width * Math.min(1, b.value / maxVal))
+                : 0;
+            if (fillW > 0) {
+              ctx.fillStyle = b.color;
+              drawRoundedRect(ctx, 0, trackY, fillW, barH, 6.5);
+              ctx.fill();
+            }
+          });
+        }
+
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+          const radius = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          ctx.moveTo(x + radius, y);
+          ctx.lineTo(x + w - radius, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+          ctx.lineTo(x + w, y + h - radius);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+          ctx.lineTo(x + radius, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+          ctx.lineTo(x, y + radius);
+          ctx.quadraticCurveTo(x, y, x + radius, y);
+          ctx.closePath();
+        }
+
+        /* ========================================================================
+         RENDERIZAÇÃO DA TABELA / CARTÕES HÍBRIDOS
+         ======================================================================== */
+        function renderTable(list) {
+          document.getElementById("filteredCountLabel").textContent =
+            `${list.length} item(ns)`;
+          document.getElementById("summaryItemsCount").textContent = String(
+            list.length,
+          );
+
+          if (list.length === 0) {
+            elInventoryTableBody.innerHTML = `
+            <tr class="empty-row">
+              <td colspan="8">
+                <div class="empty-state">
+                  <strong>Nenhum produto encontrado para o filtro selecionado.</strong><br />
+                  <span>Cadastre um item no formulário ao lado ou toque em "Carregar Dados de Exemplo".</span>
+                </div>
+              </td>
+            </tr>
+          `;
+            document.getElementById("summaryFilteredCost").textContent =
+              "R$ 0,00";
+            return;
+          }
+
+          let filteredCostSum = 0;
+
+          elInventoryTableBody.innerHTML = list
+            .map((it) => {
+              filteredCostSum += it.totalCost;
+
+              // Classe de borda lateral no mobile
+              let rowClass = "";
+              if (it.isExpired || it.isOutOfStock) rowClass = "row-critical";
+              else if (it.isExpiringSoon || it.isLowStock)
+                rowClass = "row-warn";
+              else if (it.isStagnant) rowClass = "row-stagnant";
+
+              // Texto de Giro e Cobertura
+              let giroText = `${it.turnoverRate.toFixed(2)}x/mês`;
+              let covText = "";
+              if (it.qty === 0) {
+                covText = "0 dias (Zerado)";
+              } else if (it.coverageDays === Infinity) {
+                covText = "Sem giro (Parado)";
+              } else {
+                covText = `${it.coverageDays} dia(s) cobertura`;
+              }
+
+              // Badges de Status e Validade
+              const badges = [];
+              if (it.isOutOfStock) {
+                badges.push(
+                  `<span class="badge badge-danger">Ruptura (0 un.)</span>`,
+                );
+              } else if (it.isLowStock) {
+                badges.push(
+                  `<span class="badge badge-warn">Repor (≤ Mín.)</span>`,
+                );
+              }
+
+              if (it.isExpired) {
+                badges.push(
+                  `<span class="badge badge-danger">Vencido (${formatDateBR(it.expiry)})</span>`,
+                );
+              } else if (it.isExpiringSoon) {
+                badges.push(
+                  `<span class="badge badge-warn">Vence em ${it.daysToExpiry}d (${formatDateBR(it.expiry)})</span>`,
+                );
+              } else if (it.expiry) {
+                badges.push(
+                  `<span class="badge badge-neutral">Val.: ${formatDateBR(it.expiry)}</span>`,
+                );
+              }
+
+              if (it.isStagnant) {
+                badges.push(
+                  `<span class="badge badge-stagnant">Capital Parado</span>`,
+                );
+              }
+
+              if (it.isHealthy) {
+                badges.push(`<span class="badge badge-ok">Saudável</span>`);
+              }
+
+              return `
+              <tr class="${rowClass}">
+                <td data-label="Produto / SKU">
+                  <strong>${escapeHTML(it.name)}</strong><br />
+                  <small style="color: var(--text-muted);">
+                    Custo: ${formatBRL(it.cost)} • Venda: ${formatBRL(it.price)}
+                  </small>
+                </td>
+                <td data-label="Categoria">${escapeHTML(it.category)}</td>
+                <td data-label="Qtd / Mínimo" class="text-right font-mono">
+                  <span style="color: ${it.isLowStock ? "#dc2626" : "#0f172a"};">
+                    ${it.qty} un.
+                  </span>
+                  <small style="display: block; font-weight: 500; color: var(--text-muted);">
+                    Mín.: ${it.minQty} un.
+                  </small>
+                </td>
+                <td data-label="Giro / Cobertura" class="text-right">
+                  <strong class="font-mono">${giroText}</strong><br />
+                  <small style="color: ${it.isStagnant ? "#7e22ce" : "var(--text-muted)"}; font-weight: ${it.isStagnant ? "600" : "400"};">
+                    ${covText}
+                  </small>
+                </td>
+                <td data-label="Validade / Status">
+                  <div class="badge-stack">${badges.join("")}</div>
+                </td>
+                <td data-label="Custo Imobilizado" class="text-right font-mono">
+                  ${formatBRL(it.totalCost)}
+                </td>
+                <td data-label="Margem Bruta %" class="text-right font-mono" style="color: ${it.grossMarginPct < 0 ? "#dc2626" : "#15803d"};">
+                  ${it.grossMarginPct.toFixed(1)}%
+                </td>
+                <td class="text-right col-actions">
+                  <div class="action-group">
+                    <button
+                      type="button"
+                      class="btn btn-qty btn-qty-out"
+                      data-action="dec"
+                      data-id="${escapeHTML(it.id)}"
+                      title="Registrar venda / saída (-1 unidade)"
+                    >
+                      -1
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-qty btn-qty-in"
+                      data-action="inc"
+                      data-id="${escapeHTML(it.id)}"
+                      title="Registrar entrada / reposição (+1 unidade)"
+                    >
+                      +1
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-edit-sm"
+                      data-action="edit"
+                      data-id="${escapeHTML(it.id)}"
+                      title="Editar item"
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-del-sm"
+                      data-action="del"
+                      data-id="${escapeHTML(it.id)}"
+                      title="Excluir item"
+                    >
+                      Excluir
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+            })
+            .join("");
+
+          document.getElementById("summaryFilteredCost").textContent =
+            formatBRL(filteredCostSum);
+        }
+
+        /* ========================================================================
+         MODO DE EDIÇÃO DO FORMULÁRIO
+         ======================================================================== */
+        function resetFormMode() {
+          elEditingId.value = "";
+          elProductForm.reset();
+          elFormCardTitle.textContent = "Cadastrar Produto no Estoque";
+          elBtnSubmitProduct.textContent = "+ Adicionar ao Estoque";
+          elBtnCancelEdit.style.display = "none";
+        }
+
+        function startEditItem(id) {
+          const found = items.find((it) => it.id === id);
+          if (!found) return;
+
+          elEditingId.value = found.id;
+          elProdName.value = found.name;
+          elProdCategory.value = found.category;
+          elProdCost.value = formatBRL(found.cost);
+          elProdPrice.value = formatBRL(found.price);
+          elProdQty.value = String(found.qty);
+          elProdMinQty.value = String(found.minQty);
+          elProdMonthlySales.value = String(found.monthlySales);
+          elProdExpiry.value = found.expiry || "";
+
+          elFormCardTitle.textContent = "Editar Produto do Estoque";
+          elBtnSubmitProduct.textContent = "💾 Salvar Alterações";
+          elBtnCancelEdit.style.display = "block";
+          elProductForm.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        /* ========================================================================
+         DADOS DE EXEMPLO REALISTAS (COMÉRCIO / MERCEARIA MEI)
+         ======================================================================== */
+        function loadSampleInventory() {
+          if (!elBusinessName.value.trim()) {
+            elBusinessName.value = "Minimercado & Frios Central MEI";
+            saveBusinessName();
+          }
+
+          items = [
+            {
+              id: "sku-1",
+              name: "Queijo Mussarela Peça 2kg (SKU-101)",
+              category: "Perecíveis / Frios",
+              cost: 54.0,
+              price: 78.0,
+              qty: 8,
+              minQty: 4,
+              monthlySales: 22,
+              expiry: addDaysISO(9), // Vencendo em 9 dias -> Alerta de validade
+            },
+            {
+              id: "sku-2",
+              name: "Arroz Tipo 1 Pacote 5kg (SKU-102)",
+              category: "Mercearia",
+              cost: 19.5,
+              price: 27.9,
+              qty: 6,
+              minQty: 15,
+              monthlySales: 45,
+              expiry: addDaysISO(180), // Abaixo do estoque mínimo -> Reposição
+            },
+            {
+              id: "sku-3",
+              name: "Azeite Extra Virgem Importado 500ml (SKU-103)",
+              category: "Mercearia",
+              cost: 34.0,
+              price: 49.9,
+              qty: 24,
+              minQty: 5,
+              monthlySales: 3,
+              expiry: addDaysISO(240), // Cobertura 240 dias -> Capital Parado
+            },
+            {
+              id: "sku-4",
+              name: "Refrigerante Cola 2L Fardo c/ 6 (SKU-104)",
+              category: "Bebidas",
+              cost: 36.0,
+              price: 51.0,
+              qty: 18,
+              minQty: 10,
+              monthlySales: 35,
+              expiry: addDaysISO(95), // Saudável
+            },
+            {
+              id: "sku-5",
+              name: "Iogurte Natural Bandeja 6 un. (SKU-105)",
+              category: "Perecíveis / Frios",
+              cost: 9.8,
+              price: 14.5,
+              qty: 5,
+              minQty: 6,
+              monthlySales: 18,
+              expiry: addDaysISO(-2), // Vencido há 2 dias + Estoque baixo
+            },
+            {
+              id: "sku-6",
+              name: "Detergente Neutro 500ml Caixa c/ 24 (SKU-106)",
+              category: "Limpeza / Higiene",
+              cost: 42.0,
+              price: 62.4,
+              qty: 14,
+              minQty: 4,
+              monthlySales: 2,
+              expiry: "", // Cobertura 210 dias -> Capital Parado
+            },
+          ];
+
+          saveItems();
+          resetFormMode();
+          elFilterSearch.value = "";
+          elFilterCategory.value = "ALL";
+          elFilterStatus.value = "ALL";
+          renderAll();
+          showToast(
+            "Inventário de exemplo carregado com cenários de giro, validade e reposição!",
+          );
+        }
+
+        /* ========================================================================
+         EVENTOS E INTERAÇÕES
+         ======================================================================== */
+        attachBRLMask(elProdCost);
+        attachBRLMask(elProdPrice);
+        elBusinessName.addEventListener("input", saveBusinessName);
+
+        // Salvar / Atualizar Produto
+        elProductForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const editId = elEditingId.value.trim();
+          const name = elProdName.value.trim();
+          const category = elProdCategory.value;
+          const cost = parseBRLInput(elProdCost.value);
+          const price = parseBRLInput(elProdPrice.value);
+          const qty = parseInt(elProdQty.value, 10);
+          const minQty = parseInt(elProdMinQty.value, 10);
+          const monthlySales = parseInt(elProdMonthlySales.value, 10) || 0;
+          const expiry = elProdExpiry.value || "";
+
+          if (!name) {
+            showToast("Informe o nome do produto ou código SKU.", true);
+            elProdName.focus();
+            return;
+          }
+          if (cost <= 0) {
+            showToast("Informe um Custo Unitário maior que R$ 0,00.", true);
+            elProdCost.focus();
+            return;
+          }
+          if (price <= 0) {
+            showToast("Informe um Preço de Venda maior que R$ 0,00.", true);
+            elProdPrice.focus();
+            return;
+          }
+          if (Number.isNaN(qty) || qty < 0) {
+            showToast(
+              "Informe uma Quantidade Atual válida (0 ou maior).",
+              true,
+            );
+            elProdQty.focus();
+            return;
+          }
+          if (Number.isNaN(minQty) || minQty < 0) {
+            showToast("Informe um Estoque Mínimo válido (0 ou maior).", true);
+            elProdMinQty.focus();
+            return;
+          }
+
+          if (editId) {
+            const idx = items.findIndex((it) => it.id === editId);
+            if (idx >= 0) {
+              items[idx] = {
+                id: editId,
+                name,
+                category,
+                cost,
+                price,
+                qty,
+                minQty,
+                monthlySales,
+                expiry,
+              };
+            }
+            showToast("Produto atualizado com sucesso!");
+          } else {
+            items.unshift({
+              id:
+                "sku-" +
+                Date.now() +
+                "-" +
+                Math.random().toString(36).slice(2, 5),
+              name,
+              category,
+              cost,
+              price,
+              qty,
+              minQty,
+              monthlySales,
+              expiry,
+            });
+            showToast("Produto adicionado ao estoque!");
+          }
+
+          saveItems();
+          resetFormMode();
+          renderAll();
+        });
+
+        elBtnCancelEdit.addEventListener("click", resetFormMode);
+
+        // Ações rápidas na Tabela / Cards (-1, +1, Editar, Excluir)
+        elInventoryTableBody.addEventListener("click", function (e) {
+          const btn = e.target.closest("[data-action]");
+          if (!btn) return;
+
+          const action = btn.getAttribute("data-action");
+          const id = btn.getAttribute("data-id");
+          const idx = items.findIndex((it) => it.id === id);
+          if (idx < 0) return;
+
+          if (action === "dec") {
+            if (items[idx].qty <= 0) {
+              showToast("Estoque já está zerado (0 unidades).", true);
+              return;
+            }
+            items[idx].qty -= 1;
+            saveItems();
+            renderAll();
+            showToast(
+              `Saída registrada: ${items[idx].name} (${items[idx].qty} un.)`,
+            );
+          } else if (action === "inc") {
+            items[idx].qty += 1;
+            saveItems();
+            renderAll();
+            showToast(
+              `Entrada registrada: ${items[idx].name} (${items[idx].qty} un.)`,
+            );
+          } else if (action === "edit") {
+            startEditItem(id);
+          } else if (action === "del") {
+            const itemName = items[idx].name;
+            openConfirmModal(
+              "Excluir produto do estoque",
+              `Deseja realmente remover "${itemName}" do controle de estoque?`,
+              () => {
+                items = items.filter((it) => it.id !== id);
+                if (elEditingId.value === id) resetFormMode();
+                saveItems();
+                renderAll();
+                showToast("Produto removido do estoque.");
+              },
+            );
+          }
+        });
+
+        // Filtros em tempo real
+        elFilterSearch.addEventListener("input", renderAll);
+        elFilterCategory.addEventListener("change", renderAll);
+        elFilterStatus.addEventListener("change", renderAll);
+
+        // Carregar Dados de Exemplo
+        document
+          .getElementById("btnLoadSample")
+          .addEventListener("click", function () {
+            if (items.length > 0) {
+              openConfirmModal(
+                "Substituir inventário atual?",
+                "Já existem produtos cadastrados no estoque. Deseja substituí-los pelos dados de exemplo?",
+                loadSampleInventory,
+              );
+            } else {
+              loadSampleInventory();
+            }
+          });
+
+        // Exportar Backup (.json)
+        document
+          .getElementById("btnExportJson")
+          .addEventListener("click", function () {
+            const payload = {
+              app: "Controle de Estoque Mínimo, Giro e Validade",
+              exportedAt: new Date().toISOString(),
+              businessName: elBusinessName.value.trim(),
+              items,
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], {
+              type: "application/json",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `backup-estoque-capital-giro-${getTodayISO()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast("Backup (.json) exportado com sucesso!");
+          });
+
+        // Importar Backup (.json)
+        const elFileImport = document.getElementById("fileImportInput");
+        document
+          .getElementById("btnImportJson")
+          .addEventListener("click", () => elFileImport.click());
+
+        elFileImport.addEventListener("change", function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            try {
+              const parsed = JSON.parse(evt.target.result);
+              if (!parsed || !Array.isArray(parsed.items)) {
+                throw new Error("Formato inválido");
+              }
+              items = parsed.items;
+              if (typeof parsed.businessName === "string") {
+                elBusinessName.value = parsed.businessName;
+                saveBusinessName();
+              }
+              saveItems();
+              resetFormMode();
+              renderAll();
+              showToast(`Backup importado (${items.length} produto(s))!`);
+            } catch (err) {
+              showToast("Arquivo JSON inválido ou incompatível.", true);
+            } finally {
+              elFileImport.value = "";
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Imprimir / Relatório PDF
+        document
+          .getElementById("btnPrintReport")
+          .addEventListener("click", function () {
+            const biz =
+              elBusinessName.value.trim() || "Empreendimento não identificado";
+            const today = formatDateBR(getTodayISO());
+            document.getElementById("printMetaInfo").textContent =
+              `Empreendimento: ${biz} | Emitido em: ${today}`;
+            window.print();
+          });
+
+        // Limpar Estoque
+        document
+          .getElementById("btnClearAll")
+          .addEventListener("click", function () {
+            if (items.length === 0) {
+              showToast("O estoque já está vazio.");
+              return;
+            }
+            openConfirmModal(
+              "Limpar todo o estoque",
+              "Essa ação apagará todos os produtos salvos neste navegador. Recomendamos exportar um backup antes. Deseja continuar?",
+              () => {
+                items = [];
+                saveItems();
+                resetFormMode();
+                renderAll();
+                showToast("Todos os produtos foram removidos.");
+              },
+            );
+          });
+
+        // Eventos do Modal
+        elModalCancelBtn.addEventListener("click", closeConfirmModal);
+        elConfirmModal.addEventListener("click", function (e) {
+          if (e.target === elConfirmModal) closeConfirmModal();
+        });
+        elModalConfirmBtn.addEventListener("click", function () {
+          if (typeof pendingModalAction === "function") {
+            pendingModalAction();
+          }
+          closeConfirmModal();
+        });
+
+        /* ========================================================================
+         INICIALIZAÇÃO E OBSERVADOR DE REDIMENSIONAMENTO DO CANVAS
+         ======================================================================== */
+        if (typeof ResizeObserver !== "undefined" && elChartContainer) {
+          const ro = new ResizeObserver(() => drawInventoryChart());
+          ro.observe(elChartContainer);
+        } else {
+          window.addEventListener("resize", drawInventoryChart);
+        }
+
+        loadState();
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>

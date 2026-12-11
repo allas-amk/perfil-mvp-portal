@@ -1,0 +1,260 @@
+/* css/perfil.css */
+.badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--destaque);
+  background-color: #e0f2fe;
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 1.35rem;
+}
+
+.card h3 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+
+/* Aviso LGPD sem coleta de documentos */
+.aviso-lgpd {
+  background-color: var(--bg-suave);
+  border-left: 4px solid var(--destaque);
+  padding: 12px 14px;
+  border-radius: 0 8px 8px 0;
+  color: var(--texto-secundario);
+  font-size: 0.92rem;
+  margin: 0 0 20px;
+}
+
+/* Seleção de faixa etária */
+.grupo-opcoes {
+  border: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grupo-opcoes legend {
+  font-weight: 600;
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  cursor: pointer;
+  background-color: var(--bg-card);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.opcao:hover {
+  border-color: var(--destaque);
+  background-color: var(--bg-suave);
+}
+
+.opcao:focus-within {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.opcao input[type="radio"],
+.opcao input[type="checkbox"] {
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--destaque);
+}
+
+.opcao-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.opcao-texto small {
+  color: var(--texto-secundario);
+  font-size: 0.85rem;
+}
+
+.mensagem-erro {
+  color: var(--alerta-texto);
+  background-color: var(--alerta-bg);
+  border: 1px solid var(--alerta-borda);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  margin: 0 0 14px;
+}
+
+.alerta-bloqueio {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  background-color: var(--alerta-bg);
+  border: 1px solid var(--alerta-borda);
+  color: var(--alerta-texto);
+}
+
+.alerta-bloqueio h3 {
+  margin: 0 0 6px;
+}
+
+.alerta-bloqueio p {
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+}
+
+/* Etapa 2: Gamificação e Perfil */
+.cabecalho-perfil {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.painel-xp {
+  background-color: var(--bg-suave);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 22px;
+}
+
+.xp-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.barra-progresso {
+  width: 100%;
+  height: 12px;
+  background-color: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra-preenchimento {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--destaque), #10b981);
+  transition: width 0.25s ease;
+}
+
+.bloco-passo {
+  margin-bottom: 22px;
+}
+
+.grade-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.cartao-escolha {
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 14px;
+  cursor: pointer;
+  background-color: var(--bg-card);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.cartao-escolha:hover {
+  border-color: var(--destaque);
+}
+
+.cartao-escolha:focus-within {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.cartao-escolha.ativo {
+  border-color: var(--destaque);
+  background-color: #f0f9ff;
+}
+
+.lista-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Cartão final de resultado */
+.cartao-resultado {
+  margin-top: 24px;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--sucesso-borda);
+  background-color: var(--sucesso-bg);
+  color: var(--sucesso-texto);
+}
+
+.cartao-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.cartao-subtitulo {
+  margin: 0 0 12px;
+}
+
+.cartao-lista {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.cartao-recomendacao {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.cartao-links-mvp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.acoes-form,
+.acoes-finais {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.feedback-acao {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--destaque);
+  min-height: 1.2em;
+}

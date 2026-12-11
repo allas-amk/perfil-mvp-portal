@@ -1,0 +1,1507 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Sistema de Gestão de Estoque por Curva ABC, Ponto de Pedido e Prevenção de
+      Perdas
+    </title>
+    <style>
+      :root {
+        --bg-page: #f1f5f9;
+        --bg-card: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #1e3a8a;
+        --primary-hover: #1d4ed8;
+        --green: #047857;
+        --green-bg: #ecfdf5;
+        --green-border: #a7f3d0;
+        --red: #b91c1c;
+        --red-bg: #fef2f2;
+        --red-border: #fecaca;
+        --amber: #b45309;
+        --amber-bg: #fffbeb;
+        --amber-border: #fde68a;
+        --blue: #0369a1;
+        --blue-bg: #e0f2fe;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        padding-bottom: 2.5rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 0.85rem;
+        min-width: 0;
+      }
+
+      /* Header */
+      header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        color: #ffffff;
+        padding: 1.15rem 0;
+        margin-bottom: 1.1rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+      }
+
+      .header-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        min-width: 0;
+      }
+
+      .header-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #e0f2fe;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        margin-bottom: 0.35rem;
+        max-width: 100%;
+      }
+
+      header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.25;
+        word-wrap: break-word;
+      }
+
+      header p {
+        font-size: 0.82rem;
+        color: #cbd5e1;
+        margin-top: 0.2rem;
+      }
+
+      .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .header-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+        header h1 {
+          font-size: 1.45rem;
+        }
+        .header-actions {
+          display: flex;
+          flex-wrap: wrap;
+          width: auto;
+          justify-content: flex-end;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.56rem 0.78rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.25;
+        min-width: 0;
+      }
+
+      .btn-header {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+
+      .btn-header:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .btn-header-accent {
+        background: #10b981;
+        color: #06281e;
+        border-color: #10b981;
+      }
+
+      .btn-header-accent:hover {
+        background: #34d399;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+        width: 100%;
+        padding: 0.72rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+
+      .btn-sm {
+        padding: 0.34rem 0.55rem;
+        font-size: 0.73rem;
+        border-radius: 6px;
+      }
+
+      .btn-danger-soft {
+        background: var(--red-bg);
+        color: var(--red);
+        border-color: var(--red-border);
+      }
+
+      .btn-warn-soft {
+        background: var(--amber-bg);
+        color: var(--amber);
+        border-color: var(--amber-border);
+      }
+
+      .btn-success-soft {
+        background: var(--green-bg);
+        color: var(--green);
+        border-color: var(--green-border);
+      }
+
+      /* Cards & Grids */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1rem;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .card-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        margin-bottom: 0.85rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      @media (min-width: 640px) {
+        .card-header {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .card-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .card-subtitle {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 960px) {
+        .grid-2 {
+          grid-template-columns: 390px 1fr;
+          align-items: start;
+        }
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 640px) {
+        .grid-3 {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 540px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.9rem;
+        box-shadow: var(--shadow);
+        border-left: 4px solid var(--primary);
+        min-width: 0;
+      }
+
+      .kpi-card.green {
+        border-left-color: var(--green);
+      }
+      .kpi-card.amber {
+        border-left-color: var(--amber);
+      }
+      .kpi-card.red {
+        border-left-color: var(--red);
+      }
+
+      .kpi-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--text-secondary);
+      }
+
+      .kpi-value {
+        font-size: 1.28rem;
+        font-weight: 800;
+        margin: 0.25rem 0;
+        word-break: break-word;
+      }
+
+      .kpi-foot {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      /* Form Controls */
+      .form-group {
+        margin-bottom: 0.74rem;
+        min-width: 0;
+      }
+
+      label {
+        display: block;
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.26rem;
+      }
+
+      input,
+      select {
+        width: 100%;
+        max-width: 100%;
+        padding: 0.54rem 0.68rem;
+        font-size: 0.88rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--text-primary);
+        min-width: 0;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+      }
+
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+
+      @media (min-width: 440px) {
+        .form-row-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      /* Alert / Parecer */
+      .alert-box {
+        border-radius: var(--radius);
+        padding: 0.9rem 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--green-border);
+        background: var(--green-bg);
+        color: #064e3b;
+        font-size: 0.86rem;
+      }
+
+      .alert-box.warn {
+        border-color: var(--amber-border);
+        background: var(--amber-bg);
+        color: #78350f;
+      }
+
+      .alert-box.danger {
+        border-color: var(--red-border);
+        background: var(--red-bg);
+        color: #7f1d1d;
+      }
+
+      .alert-title {
+        font-weight: 700;
+        font-size: 0.92rem;
+        margin-bottom: 0.25rem;
+      }
+
+      /* ABC Summary Strip */
+      .abc-box {
+        border: 1px solid var(--border);
+        background: var(--bg-subtle);
+        border-radius: 10px;
+        padding: 0.75rem;
+        min-width: 0;
+      }
+
+      .abc-box h4 {
+        font-size: 0.82rem;
+        font-weight: 800;
+        margin-bottom: 0.25rem;
+      }
+
+      .abc-box p {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+      }
+
+      /* Canvas */
+      .canvas-wrap {
+        width: 100%;
+        height: 205px;
+        position: relative;
+        min-width: 0;
+      }
+
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* Filter Bar */
+      .filter-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        margin-bottom: 0.85rem;
+      }
+
+      @media (min-width: 640px) {
+        .filter-bar {
+          grid-template-columns: 1fr 1fr 1.3fr;
+        }
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-block;
+        padding: 0.16rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.71rem;
+        font-weight: 700;
+      }
+
+      .badge-a {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+      .badge-b {
+        background: var(--blue-bg);
+        color: var(--blue);
+      }
+      .badge-c {
+        background: #f1f5f9;
+        color: var(--text-secondary);
+      }
+      .badge-buy {
+        background: var(--red-bg);
+        color: var(--red);
+      }
+      .badge-ok {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+      .badge-exp {
+        background: var(--amber-bg);
+        color: var(--amber);
+      }
+
+      /* Responsive Table -> Mobile Cards (< 768px) */
+      .table-wrap {
+        width: 100%;
+        min-width: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      @media (max-width: 767px) {
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody tr {
+          background: var(--bg-subtle);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 0.7rem;
+          margin-bottom: 0.65rem;
+        }
+
+        tbody td {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.28rem 0;
+          border-bottom: 1px dashed #e2e8f0;
+          font-size: 0.82rem;
+          text-align: right;
+        }
+
+        tbody td:last-child {
+          border-bottom: none;
+          padding-top: 0.45rem;
+          justify-content: flex-end;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          font-weight: 600;
+          color: var(--text-muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+      }
+
+      @media (min-width: 768px) {
+        th {
+          text-align: left;
+          font-size: 0.72rem;
+          text-transform: uppercase;
+          color: var(--text-muted);
+          padding: 0.6rem 0.5rem;
+          border-bottom: 2px solid var(--border);
+        }
+
+        td {
+          padding: 0.6rem 0.5rem;
+          font-size: 0.82rem;
+          border-bottom: 1px solid var(--border);
+          vertical-align: middle;
+        }
+
+        tbody tr:hover {
+          background: var(--bg-subtle);
+        }
+      }
+
+      .text-green {
+        color: var(--green);
+        font-weight: 700;
+      }
+      .text-red {
+        color: var(--red);
+        font-weight: 700;
+      }
+      .text-amber {
+        color: var(--amber);
+        font-weight: 700;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 1.5rem 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.86rem;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+        }
+        header {
+          background: #0f172a !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .card,
+        .kpi-card,
+        .alert-box,
+        .abc-box {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-inner">
+        <div>
+          <span class="header-badge"
+            >Projeto de Extensão II • Ciências Contábeis (ODS 8)</span
+          >
+          <h1>
+            Gestão de Estoque por Curva ABC, Ponto de Pedido & Prevenção de
+            Perdas
+          </h1>
+          <p>
+            Giro de Estoque, Prazo de Entrega do Fornecedor (Lead Time), Ponto
+            de Pedido e Custo de Quebras
+          </p>
+        </div>
+        <div class="header-actions no-print">
+          <button type="button" class="btn btn-header-accent" id="btnLoadDemo">
+            Carregar Exemplo
+          </button>
+          <button type="button" class="btn btn-header" onclick="window.print()">
+            Imprimir / PDF
+          </button>
+          <button type="button" class="btn btn-header" id="btnExportJson">
+            Backup JSON
+          </button>
+          <label class="btn btn-header" style="margin: 0; cursor: pointer">
+            Restaurar JSON
+            <input
+              type="file"
+              id="inputImportJson"
+              accept=".json"
+              style="display: none"
+            />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Capital Imobilizado (Custo)</div>
+          <div class="kpi-value" id="kpiCapitalCost">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiCapitalSale">
+            Venda Potencial: R$ 0,00
+          </div>
+        </div>
+
+        <div class="kpi-card red">
+          <div class="kpi-label">Itens no Ponto de Pedido</div>
+          <div class="kpi-value text-red" id="kpiReorderCount">0 item(ns)</div>
+          <div class="kpi-foot" id="kpiReorderSub">
+            Estoque atual menor ou igual ao PP
+          </div>
+        </div>
+
+        <div class="kpi-card amber">
+          <div class="kpi-label">Capital Parado / Giro Lento</div>
+          <div class="kpi-value text-amber" id="kpiSlowCapital">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiSlowSub">
+            Cobertura acima de 60 dias ou sem giro
+          </div>
+        </div>
+
+        <div class="kpi-card green">
+          <div class="kpi-label">Prejuízo Acumulado c/ Perdas</div>
+          <div class="kpi-value text-red" id="kpiLossTotal">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiLossUnits">
+            0 unid. perdidas (vencimento/quebra)
+          </div>
+        </div>
+      </section>
+
+      <!-- Parecer Técnico -->
+      <section class="alert-box" id="stockAlert">
+        <div class="alert-title" id="stockAlertTitle">
+          Diagnóstico de Capital de Giro, Reposição e Perdas
+        </div>
+        <div id="stockAlertText">
+          Cadastre itens de estoque ou clique em "Carregar Exemplo" para
+          calcular Curva ABC, Ponto de Pedido e prevenção de perdas.
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <!-- Formulário de Item -->
+        <section class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                1. Cadastrar / Atualizar Item de Estoque
+              </h2>
+              <p class="card-subtitle">
+                Informe giro mensal, lead time do fornecedor e validade
+              </p>
+            </div>
+          </div>
+
+          <form id="stockForm">
+            <div class="form-group">
+              <label for="itemName">Descrição do Produto *</label>
+              <input
+                type="text"
+                id="itemName"
+                required
+                placeholder="Ex.: Farinha de Trigo 5kg, Refrigerante 2L..."
+              />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="itemCost">Custo Unitário (R$) *</label>
+                <input type="text" id="itemCost" required placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label for="itemPrice">Preço de Venda (R$) *</label>
+                <input type="text" id="itemPrice" required placeholder="0,00" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="itemStock">Estoque Atual (unid.) *</label>
+                <input
+                  type="number"
+                  id="itemStock"
+                  min="0"
+                  step="1"
+                  value="10"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="itemMonthlySales">Saída Média/Mês (unid.) *</label>
+                <input
+                  type="number"
+                  id="itemMonthlySales"
+                  min="0"
+                  step="1"
+                  value="30"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="itemLeadTime">Lead Time Fornecedor (dias) *</label>
+                <input
+                  type="number"
+                  id="itemLeadTime"
+                  min="0"
+                  max="180"
+                  step="1"
+                  value="5"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="itemSafetyDays">Estoque Segurança (dias)</label>
+                <input
+                  type="number"
+                  id="itemSafetyDays"
+                  min="0"
+                  max="90"
+                  step="1"
+                  value="3"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="itemExpiry">Data de Validade (opcional)</label>
+              <input type="date" id="itemExpiry" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              + Salvar no Estoque
+            </button>
+          </form>
+        </section>
+
+        <!-- Coluna Direita: Curva ABC + Gráfico + Inventário -->
+        <div style="min-width: 0">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">
+                  2. Classificação por Curva ABC (Valor de Movimento / Consumo)
+                </h2>
+                <p class="card-subtitle">
+                  Classe A até 80% do valor acumulado, Classe B de 80% a 95% e
+                  Classe C acima de 95%
+                </p>
+              </div>
+            </div>
+
+            <div
+              class="grid-3"
+              id="abcSummaryGrid"
+              style="margin-bottom: 0.85rem"
+            ></div>
+
+            <div class="canvas-wrap">
+              <canvas id="stockChart"></canvas>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">
+                  3. Inventário, Ponto de Pedido e Controle de Perdas
+                </h2>
+                <p class="card-subtitle">
+                  Ponto de Pedido (PP) = Demanda Diária × (Lead Time + Estoque
+                  de Segurança)
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm no-print"
+                id="btnClearStock"
+              >
+                Limpar Estoque
+              </button>
+            </div>
+
+            <div class="filter-bar no-print">
+              <select id="filterAbc">
+                <option value="all">Todas as Classes (A, B e C)</option>
+                <option value="A">Classe A (Alta Relevância)</option>
+                <option value="B">Classe B (Relevância Intermediária)</option>
+                <option value="C">Classe C (Baixa Relevância)</option>
+              </select>
+              <select id="filterAlert">
+                <option value="all">Todos os Status</option>
+                <option value="reorder">Comprar Agora (Abaixo/No PP)</option>
+                <option value="slow">Capital Parado (> 60 dias)</option>
+                <option value="expiring">Validade Próxima / Vencida</option>
+              </select>
+              <input
+                type="text"
+                id="filterSearch"
+                placeholder="Buscar produto..."
+              />
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto / ABC</th>
+                    <th>Est. / PP</th>
+                    <th>Cobertura / Giro</th>
+                    <th>Validade / Perdas</th>
+                    <th>Capital (Custo)</th>
+                    <th class="no-print">Movimentação</th>
+                  </tr>
+                </thead>
+                <tbody id="stockTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const STOCK_KEY = "extensao_contabeis_estoque_abc_v1";
+        let products = [];
+
+        const elForm = document.getElementById("stockForm");
+        const elName = document.getElementById("itemName");
+        const elCost = document.getElementById("itemCost");
+        const elPrice = document.getElementById("itemPrice");
+        const elStock = document.getElementById("itemStock");
+        const elMonthlySales = document.getElementById("itemMonthlySales");
+        const elLeadTime = document.getElementById("itemLeadTime");
+        const elSafetyDays = document.getElementById("itemSafetyDays");
+        const elExpiry = document.getElementById("itemExpiry");
+
+        const elTableBody = document.getElementById("stockTableBody");
+        const elFilterAbc = document.getElementById("filterAbc");
+        const elFilterAlert = document.getElementById("filterAlert");
+        const elFilterSearch = document.getElementById("filterSearch");
+
+        function formatBRL(v) {
+          return Number(v || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        }
+
+        function parseBRL(str) {
+          if (typeof str === "number") return str;
+          const clean = String(str || "")
+            .replace(/[^\d,-]/g, "")
+            .replace(/\./g, "")
+            .replace(",", ".");
+          const n = parseFloat(clean);
+          return isNaN(n) ? 0 : n;
+        }
+
+        function maskCurrency(input) {
+          input.addEventListener("input", () => {
+            const digits = input.value.replace(/\D/g, "");
+            if (!digits) {
+              input.value = "";
+              return;
+            }
+            const num = parseInt(digits, 10) / 100;
+            input.value = num.toLocaleString("pt-BR", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+          });
+        }
+
+        function daysUntil(isoDate) {
+          if (!isoDate) return null;
+          const parts = isoDate.split("-").map(Number);
+          const target = new Date(parts[0], parts[1] - 1, parts[2]);
+          const now = new Date();
+          now.setHours(0, 0, 0, 0);
+          return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+        }
+
+        function formatDateBR(iso) {
+          if (!iso) return "Sem validade";
+          const [y, m, d] = iso.split("-");
+          return `${d}/${m}/${y}`;
+        }
+
+        function saveProducts() {
+          localStorage.setItem(STOCK_KEY, JSON.stringify(products));
+        }
+
+        function loadProducts() {
+          try {
+            const raw = JSON.parse(localStorage.getItem(STOCK_KEY));
+            if (Array.isArray(raw)) products = raw;
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+
+        function analyzeInventory() {
+          const enriched = products.map((p) => {
+            const stock = Math.max(0, Number(p.stock) || 0);
+            const cost = Math.max(0, Number(p.cost) || 0);
+            const price = Math.max(0, Number(p.price) || 0);
+            const monthlySales = Math.max(0, Number(p.monthlySales) || 0);
+            const leadTime = Math.max(0, Number(p.leadTime) || 0);
+            const safetyDays = Math.max(0, Number(p.safetyDays) || 0);
+            const lostUnits = Math.max(0, Number(p.lostUnits) || 0);
+
+            const dailyDemand = monthlySales / 30;
+            const reorderPoint = Math.ceil(
+              dailyDemand * (leadTime + safetyDays),
+            );
+            const coverageDays =
+              dailyDemand > 0
+                ? Math.round(stock / dailyDemand)
+                : stock > 0
+                  ? 999
+                  : 0;
+            const annualMovValue = monthlySales * 12 * cost;
+            const capitalCost = stock * cost;
+            const capitalSale = stock * price;
+            const lossValue = lostUnits * cost;
+
+            const needsReorder =
+              stock <= reorderPoint && (reorderPoint > 0 || stock === 0);
+            const isSlow = coverageDays > 60 && capitalCost > 0;
+            const expDays = daysUntil(p.expiry);
+            const isExpiring = expDays !== null && expDays <= 15 && stock > 0;
+
+            return {
+              ...p,
+              stock,
+              cost,
+              price,
+              monthlySales,
+              leadTime,
+              safetyDays,
+              lostUnits,
+              reorderPoint,
+              coverageDays,
+              annualMovValue,
+              capitalCost,
+              capitalSale,
+              lossValue,
+              needsReorder,
+              isSlow,
+              expDays,
+              isExpiring,
+              abc: "C",
+            };
+          });
+
+          // Curva ABC baseada no valor anual de movimentação a custo
+          const totalMov = enriched.reduce((s, i) => s + i.annualMovValue, 0);
+          const sortedByMov = [...enriched].sort(
+            (a, b) => b.annualMovValue - a.annualMovValue,
+          );
+
+          let runningMov = 0;
+          const abcMap = {};
+          sortedByMov.forEach((item) => {
+            runningMov += item.annualMovValue;
+            const cumPct = totalMov > 0 ? (runningMov / totalMov) * 100 : 100;
+            let cls = "C";
+            if (totalMov > 0 && cumPct <= 80) cls = "A";
+            else if (totalMov > 0 && cumPct <= 95) cls = "B";
+            else if (
+              totalMov > 0 &&
+              abcMap[item.id] === undefined &&
+              (runningMov - item.annualMovValue) / totalMov < 0.8
+            )
+              cls = "A";
+            abcMap[item.id] = cls;
+          });
+
+          return enriched.map((i) => ({ ...i, abc: abcMap[i.id] || "C" }));
+        }
+
+        function renderAll() {
+          const list = analyzeInventory();
+
+          const totalCapitalCost = list.reduce((s, i) => s + i.capitalCost, 0);
+          const totalCapitalSale = list.reduce((s, i) => s + i.capitalSale, 0);
+          const reorderItems = list.filter((i) => i.needsReorder);
+          const slowItems = list.filter((i) => i.isSlow);
+          const slowCapital = slowItems.reduce((s, i) => s + i.capitalCost, 0);
+          const totalLossVal = list.reduce((s, i) => s + i.lossValue, 0);
+          const totalLossUnits = list.reduce((s, i) => s + i.lostUnits, 0);
+          const expiringItems = list.filter((i) => i.isExpiring);
+
+          document.getElementById("kpiCapitalCost").textContent =
+            formatBRL(totalCapitalCost);
+          document.getElementById("kpiCapitalSale").textContent =
+            `Potencial de Venda: ${formatBRL(totalCapitalSale)}`;
+
+          document.getElementById("kpiReorderCount").textContent =
+            `${reorderItems.length} item(ns)`;
+          document.getElementById("kpiReorderSub").textContent =
+            reorderItems.length > 0
+              ? `Ex.: ${reorderItems
+                  .slice(0, 2)
+                  .map((x) => x.name)
+                  .join(", ")}`
+              : "Nenhum item abaixo do ponto de pedido";
+
+          document.getElementById("kpiSlowCapital").textContent =
+            formatBRL(slowCapital);
+          document.getElementById("kpiSlowSub").textContent =
+            `${slowItems.length} item(ns) com cobertura > 60 dias`;
+
+          document.getElementById("kpiLossTotal").textContent =
+            formatBRL(totalLossVal);
+          document.getElementById("kpiLossUnits").textContent =
+            `${totalLossUnits} unid. perdidas (quebra/venc.)`;
+
+          // Parecer
+          const alertBox = document.getElementById("stockAlert");
+          const titleEl = document.getElementById("stockAlertTitle");
+          const textEl = document.getElementById("stockAlertText");
+          alertBox.className = "alert-box";
+
+          if (list.length === 0) {
+            titleEl.textContent =
+              "Diagnóstico de Capital de Giro, Reposição e Perdas";
+            textEl.textContent =
+              'Adicione itens ou clique em "Carregar Exemplo" para visualizar Curva ABC, Ponto de Pedido e alertas de prevenção de perdas.';
+          } else if (
+            reorderItems.length > 0 ||
+            expiringItems.filter((x) => x.expDays <= 0).length > 0
+          ) {
+            alertBox.classList.add("danger");
+            titleEl.textContent =
+              "AÇÃO IMEDIATA: Reposição Crítica ou Vencimento Identificado";
+            textEl.textContent = `Há ${reorderItems.length} produto(ns) no Ponto de Pedido (risco de ruptura de venda) e ${expiringItems.length} item(ns) com validade crítica/vencida. Priorize a reposição dos itens Classe A e crie ação promocional/descarte controlado para evitar perda de capital.`;
+          } else if (slowCapital > 0 || expiringItems.length > 0) {
+            alertBox.classList.add("warn");
+            titleEl.textContent =
+              "ATENÇÃO AO CAPITAL DE GIRO: Estoque Lento ou Validade Próxima";
+            textEl.textContent = `Existem ${formatBRL(slowCapital)} imobilizados em itens com cobertura acima de 60 dias e ${expiringItems.length} item(ns) próximos do vencimento. Evite novas compras de itens parados e gire o estoque antigo primeiro (PEPS / FIFO).`;
+          } else {
+            titleEl.textContent =
+              "ESTOQUE SOB CONTROLE: Reposição e Giro Alinhados";
+            textEl.textContent = `O inventário possui ${formatBRL(totalCapitalCost)} a preço de custo, sem rupturas iminentes no ponto de pedido e sem alertas críticos de validade.`;
+          }
+
+          // Resumo ABC
+          const countA = list.filter((i) => i.abc === "A").length;
+          const countB = list.filter((i) => i.abc === "B").length;
+          const countC = list.filter((i) => i.abc === "C").length;
+          const capA = list
+            .filter((i) => i.abc === "A")
+            .reduce((s, i) => s + i.capitalCost, 0);
+          const capB = list
+            .filter((i) => i.abc === "B")
+            .reduce((s, i) => s + i.capitalCost, 0);
+          const capC = list
+            .filter((i) => i.abc === "C")
+            .reduce((s, i) => s + i.capitalCost, 0);
+
+          document.getElementById("abcSummaryGrid").innerHTML = `
+          <div class="abc-box">
+            <h4><span class="badge badge-a">Classe A</span> (${countA} item/ns)</h4>
+            <p>Maior impacto financeiro no movimento. Exige controle rigoroso do Ponto de Pedido. Capital: <strong>${formatBRL(capA)}</strong></p>
+          </div>
+          <div class="abc-box">
+            <h4><span class="badge badge-b">Classe B</span> (${countB} item/ns)</h4>
+            <p>Relevância intermediária. Acompanhamento periódico de giro e validade. Capital: <strong>${formatBRL(capB)}</strong></p>
+          </div>
+          <div class="abc-box">
+            <h4><span class="badge badge-c">Classe C</span> (${countC} item/ns)</h4>
+            <p>Menor peso financeiro acumulado. Evitar excesso de compra e capital parado. Capital: <strong>${formatBRL(capC)}</strong></p>
+          </div>
+        `;
+
+          // Tabela filtrada
+          const fAbc = elFilterAbc.value;
+          const fAlert = elFilterAlert.value;
+          const fQuery = elFilterSearch.value.trim().toLowerCase();
+
+          const filtered = list.filter((item) => {
+            if (fAbc !== "all" && item.abc !== fAbc) return false;
+            if (fAlert === "reorder" && !item.needsReorder) return false;
+            if (fAlert === "slow" && !item.isSlow) return false;
+            if (fAlert === "expiring" && !item.isExpiring) return false;
+            if (fQuery && !item.name.toLowerCase().includes(fQuery))
+              return false;
+            return true;
+          });
+
+          if (filtered.length === 0) {
+            elTableBody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum item encontrado para os filtros aplicados.</td></tr>`;
+          } else {
+            elTableBody.innerHTML = filtered
+              .map((item) => {
+                const abcBadge =
+                  item.abc === "A"
+                    ? '<span class="badge badge-a">Classe A</span>'
+                    : item.abc === "B"
+                      ? '<span class="badge badge-b">Classe B</span>'
+                      : '<span class="badge badge-c">Classe C</span>';
+
+                const statusBadge = item.needsReorder
+                  ? '<span class="badge badge-buy">Comprar (PP)</span>'
+                  : '<span class="badge badge-ok">OK</span>';
+
+                let expText = formatDateBR(item.expiry);
+                if (item.expDays !== null) {
+                  if (item.expDays < 0)
+                    expText += ` <span class="badge badge-buy">Vencido (${Math.abs(item.expDays)}d)</span>`;
+                  else if (item.expDays <= 15)
+                    expText += ` <span class="badge badge-exp">Vence em ${item.expDays}d</span>`;
+                }
+
+                const covLabel =
+                  item.coverageDays >= 999
+                    ? "Sem giro"
+                    : `${item.coverageDays} dias`;
+                const covCls = item.isSlow ? "text-amber" : "";
+
+                return `
+              <tr>
+                <td data-label="Produto / ABC">
+                  <strong>${item.name}</strong><br/>
+                  ${abcBadge} <span style="font-size:0.74rem;color:var(--text-muted);">Custo: ${formatBRL(item.cost)}</span>
+                </td>
+                <td data-label="Est. / PP">
+                  <strong>${item.stock} un.</strong> / PP: <strong>${item.reorderPoint} un.</strong><br/>
+                  ${statusBadge}
+                </td>
+                <td data-label="Cobertura / Giro" class="${covCls}">
+                  ${covLabel}<br/>
+                  <span style="font-size:0.74rem;color:var(--text-muted);">Saída: ${item.monthlySales}/mês • LT: ${item.leadTime}d</span>
+                </td>
+                <td data-label="Validade / Perdas">
+                  ${expText}<br/>
+                  <span style="font-size:0.74rem;color:var(--red);">Perdas: ${item.lostUnits} un. (${formatBRL(item.lossValue)})</span>
+                </td>
+                <td data-label="Capital (Custo)">
+                  <strong>${formatBRL(item.capitalCost)}</strong>
+                </td>
+                <td data-label="Movimentação" class="no-print">
+                  <div style="display:flex;flex-wrap:wrap;gap:0.28rem;justify-content:flex-end;">
+                    <button type="button" class="btn btn-sm btn-success-soft" title="Entrada de compra" onclick="window.__adjStock('${item.id}', 1)">+1</button>
+                    <button type="button" class="btn btn-sm btn-outline" title="Venda / saída" onclick="window.__adjStock('${item.id}', -1)">−1</button>
+                    <button type="button" class="btn btn-sm btn-warn-soft" title="Registrar perda/quebra" onclick="window.__logLoss('${item.id}')">Perda</button>
+                    <button type="button" class="btn btn-sm btn-danger-soft" onclick="window.__delProduct('${item.id}')">Excluir</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+              })
+              .join("");
+          }
+
+          drawStockChart(list, reorderItems.length, slowCapital, totalLossVal);
+        }
+
+        function drawStockChart(list, reorderCount, slowCapital, lossVal) {
+          const canvas = document.getElementById("stockChart");
+          if (!canvas) return;
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.max(280, rect.width) * dpr;
+          canvas.height = 205 * dpr;
+
+          const ctx = canvas.getContext("2d");
+          ctx.scale(dpr, dpr);
+          const w = Math.max(280, rect.width);
+          const h = 205;
+          ctx.clearRect(0, 0, w, h);
+
+          const capA = list
+            .filter((i) => i.abc === "A")
+            .reduce((s, i) => s + i.capitalCost, 0);
+          const capB = list
+            .filter((i) => i.abc === "B")
+            .reduce((s, i) => s + i.capitalCost, 0);
+          const capC = list
+            .filter((i) => i.abc === "C")
+            .reduce((s, i) => s + i.capitalCost, 0);
+
+          const bars = [
+            { label: "Capital A", val: capA, color: "#047857" },
+            { label: "Capital B", val: capB, color: "#0369a1" },
+            { label: "Capital C", val: capC, color: "#64748b" },
+            { label: "Cap. Parado", val: slowCapital, color: "#d97706" },
+            { label: "Perdas R$", val: lossVal, color: "#b91c1c" },
+          ];
+
+          const maxVal = Math.max(50, ...bars.map((b) => b.val));
+          const padX = 14;
+          const padTop = 26;
+          const padBot = 32;
+          const chartW = w - padX * 2;
+          const chartH = h - padTop - padBot;
+          const slotW = chartW / bars.length;
+          const barW = Math.min(44, slotW * 0.55);
+
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.beginPath();
+          ctx.moveTo(padX, padTop + chartH);
+          ctx.lineTo(w - padX, padTop + chartH);
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          bars.forEach((b, i) => {
+            const cx = padX + slotW * i + slotW / 2;
+            const bh = (b.val / maxVal) * chartH;
+            const y = padTop + chartH - bh;
+
+            ctx.fillStyle = b.color;
+            ctx.beginPath();
+            ctx.roundRect
+              ? ctx.roundRect(cx - barW / 2, y, barW, bh, [6, 6, 0, 0])
+              : ctx.rect(cx - barW / 2, y, barW, bh);
+            ctx.fill();
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 10px sans-serif";
+            const lbl =
+              b.val >= 1000
+                ? `R$${(b.val / 1000).toFixed(1)}k`
+                : `R$${b.val.toFixed(0)}`;
+            ctx.fillText(lbl, cx, y - 6);
+
+            ctx.fillStyle = "#475569";
+            ctx.font = "10px sans-serif";
+            ctx.fillText(b.label, cx, padTop + chartH + 16);
+          });
+        }
+
+        window.__adjStock = function (id, delta) {
+          const item = products.find((p) => p.id === id);
+          if (!item) return;
+          item.stock = Math.max(0, (Number(item.stock) || 0) + delta);
+          saveProducts();
+          renderAll();
+        };
+
+        window.__logLoss = function (id) {
+          const item = products.find((p) => p.id === id);
+          if (!item) return;
+          const currentStock = Number(item.stock) || 0;
+          if (currentStock <= 0) {
+            alert("Estoque zerado para registrar baixa por perda.");
+            return;
+          }
+          item.stock = currentStock - 1;
+          item.lostUnits = (Number(item.lostUnits) || 0) + 1;
+          saveProducts();
+          renderAll();
+        };
+
+        window.__delProduct = function (id) {
+          products = products.filter((p) => p.id !== id);
+          saveProducts();
+          renderAll();
+        };
+
+        elForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const cost = parseBRL(elCost.value);
+          const price = parseBRL(elPrice.value);
+          if (!elName.value.trim() || cost <= 0 || price <= 0) {
+            alert("Informe nome, custo e preço de venda válidos.");
+            return;
+          }
+
+          products.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            name: elName.value.trim(),
+            cost,
+            price,
+            stock: Math.max(0, parseInt(elStock.value, 10) || 0),
+            monthlySales: Math.max(0, parseInt(elMonthlySales.value, 10) || 0),
+            leadTime: Math.max(0, parseInt(elLeadTime.value, 10) || 0),
+            safetyDays: Math.max(0, parseInt(elSafetyDays.value, 10) || 0),
+            expiry: elExpiry.value || "",
+            lostUnits: 0,
+          });
+
+          saveProducts();
+          renderAll();
+          elName.value = "";
+          elCost.value = "";
+          elPrice.value = "";
+          elExpiry.value = "";
+        });
+
+        [elFilterAbc, elFilterAlert].forEach((el) =>
+          el.addEventListener("change", renderAll),
+        );
+        elFilterSearch.addEventListener("input", renderAll);
+
+        document.getElementById("btnLoadDemo").addEventListener("click", () => {
+          const future = (d) => {
+            const dt = new Date();
+            dt.setDate(dt.getDate() + d);
+            return dt.toISOString().split("T")[0];
+          };
+          products = [
+            {
+              id: "s1",
+              name: "Café Torrado & Moído 500g",
+              cost: 14.5,
+              price: 24.0,
+              stock: 18,
+              monthlySales: 180,
+              leadTime: 4,
+              safetyDays: 3,
+              expiry: future(45),
+              lostUnits: 2,
+            },
+            {
+              id: "s2",
+              name: "Óleo de Soja 900ml",
+              cost: 5.8,
+              price: 8.9,
+              stock: 12,
+              monthlySales: 150,
+              leadTime: 5,
+              safetyDays: 2,
+              expiry: future(90),
+              lostUnits: 1,
+            },
+            {
+              id: "s3",
+              name: "Queijo Mussarela (kg)",
+              cost: 28.0,
+              price: 44.0,
+              stock: 9,
+              monthlySales: 65,
+              leadTime: 3,
+              safetyDays: 2,
+              expiry: future(8),
+              lostUnits: 3,
+            },
+            {
+              id: "s4",
+              name: "Molho Especial Importado",
+              cost: 19.0,
+              price: 32.0,
+              stock: 28,
+              monthlySales: 8,
+              leadTime: 10,
+              safetyDays: 4,
+              expiry: future(120),
+              lostUnits: 0,
+            },
+            {
+              id: "s5",
+              name: "Embalagem Promocional Sazonal",
+              cost: 4.5,
+              price: 7.0,
+              stock: 45,
+              monthlySales: 12,
+              leadTime: 7,
+              safetyDays: 2,
+              expiry: future(12),
+              lostUnits: 4,
+            },
+          ];
+          saveProducts();
+          renderAll();
+        });
+
+        document
+          .getElementById("btnClearStock")
+          .addEventListener("click", () => {
+            if (confirm("Deseja limpar todos os produtos do estoque?")) {
+              products = [];
+              saveProducts();
+              renderAll();
+            }
+          });
+
+        document
+          .getElementById("btnExportJson")
+          .addEventListener("click", () => {
+            const blob = new Blob([JSON.stringify(products, null, 2)], {
+              type: "application/json",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `estoque-curva-abc-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+
+        document
+          .getElementById("inputImportJson")
+          .addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              try {
+                const data = JSON.parse(ev.target.result);
+                if (Array.isArray(data)) {
+                  products = data;
+                  saveProducts();
+                  renderAll();
+                } else {
+                  alert("Formato JSON inválido.");
+                }
+              } catch {
+                alert("Erro ao ler o arquivo JSON.");
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = "";
+          });
+
+        maskCurrency(elCost);
+        maskCurrency(elPrice);
+        loadProducts();
+        renderAll();
+
+        window.addEventListener("resize", () => renderAll());
+      })();
+    </script>
+  </body>
+</html>

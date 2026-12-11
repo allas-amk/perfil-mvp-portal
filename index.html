@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      name="description"
+      content="Portfólio gamificado com criação de perfil interativo e recomendação de soluções."
+    />
+    <title>Meu Perfil — Portfólio &amp; Soluções</title>
+
+    <!-- Folhas de estilo modulares -->
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/perfil.css" />
+  </head>
+  <body>
+    <header class="topo">
+      <div class="container topo-conteudo">
+        <div>
+          <span class="selo-projeto">Projeto Open Source • GitHub Pages</span>
+          <h1 class="titulo-site">Meu Perfil &amp; Diagnóstico</h1>
+        </div>
+        <div id="status-sessao" class="status-sessao" aria-live="polite">
+          <span class="ponto-status"></span>
+          <span>Etapa inicial</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container principal">
+      <!-- ETAPA 1: Proteção de Faixa Etária + Transparência LGPD -->
+      <section id="gate-idade" class="card" aria-labelledby="titulo-idade">
+        <div class="badge">Etapa 1 • Verificação de Faixa Etária</div>
+        <h2 id="titulo-idade">Antes de montar o seu perfil</h2>
+
+        <p class="aviso-lgpd">
+          <strong>Aviso de Privacidade (LGPD):</strong> Este projeto open source
+          não solicita CPF, RG, documentos ou dados pessoais sensíveis.
+          Registramos apenas a faixa etária de acesso e as escolhas do seu
+          perfil para gerar a recomendação.
+        </p>
+
+        <form id="form-idade" novalidate>
+          <fieldset class="grupo-opcoes">
+            <legend>Selecione sua faixa etária para continuar:</legend>
+
+            <label class="opcao">
+              <input type="radio" name="faixaIdade" value="18_mais" />
+              <span class="opcao-texto">
+                <strong>18 anos ou mais</strong>
+                <small
+                  >Acesso completo ao fluxo interativo de perfil e
+                  diagnóstico</small
+                >
+              </span>
+            </label>
+
+            <label class="opcao">
+              <input type="radio" name="faixaIdade" value="16_17" />
+              <span class="opcao-texto">
+                <strong>16 a 17 anos</strong>
+                <small
+                  >Faixa etária com restrição no fluxo interativo de
+                  perfil</small
+                >
+              </span>
+            </label>
+
+            <label class="opcao">
+              <input type="radio" name="faixaIdade" value="menor_16" />
+              <span class="opcao-texto">
+                <strong>Abaixo de 16 anos</strong>
+                <small
+                  >Acesso não liberado para criação de perfil interativo</small
+                >
+              </span>
+            </label>
+          </fieldset>
+
+          <p id="erro-idade" class="mensagem-erro" role="alert" hidden>
+            Selecione uma faixa etária antes de confirmar.
+          </p>
+
+          <div class="acoes-form">
+            <button type="submit" class="btn btn-primario">
+              Confirmar faixa etária
+            </button>
+          </div>
+        </form>
+
+        <div
+          id="bloqueio-idade"
+          class="alerta-bloqueio"
+          role="region"
+          aria-label="Aviso de restrição etária"
+          hidden
+        >
+          <h3>Fluxo interativo indisponível para esta faixa etária</h3>
+          <p>
+            Por diretriz de proteção e conformidade com a LGPD deste projeto, a
+            criação de perfil e envio de dados no fluxo interativo é liberada
+            apenas para a opção
+            <strong>18 anos ou mais</strong>.
+          </p>
+          <button
+            type="button"
+            id="btn-alterar-idade"
+            class="btn btn-secundario"
+          >
+            Alterar seleção de faixa etária
+          </button>
+        </div>
+      </section>
+
+      <!-- ETAPA 2: Gamificação "Meu Perfil / Minha Página" -->
+      <section
+        id="fluxo-perfil"
+        class="card"
+        aria-labelledby="titulo-perfil"
+        hidden
+      >
+        <div class="cabecalho-perfil">
+          <div>
+            <div class="badge">Etapa 2 • Meu Perfil</div>
+            <h2 id="titulo-perfil">Monte sua página de perfil</h2>
+          </div>
+          <button type="button" id="btn-revisar-idade" class="btn-link">
+            Revisar faixa etária
+          </button>
+        </div>
+
+        <!-- Barra de progresso e nível -->
+        <div class="painel-xp" aria-label="Progresso do perfil">
+          <div class="xp-topo">
+            <span
+              >Nível do Perfil:
+              <strong id="nivel-perfil">Nível 1 • Iniciante</strong></span
+            >
+            <span><strong id="xp-atual">0</strong> / 100 XP</span>
+          </div>
+          <div
+            class="barra-progresso"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="barra-xp-acessivel"
+          >
+            <div id="barra-xp-preenchimento" class="barra-preenchimento"></div>
+          </div>
+        </div>
+
+        <!-- Passo A: Identificação leve (apelido/nome opcional, sem documentos) -->
+        <div class="bloco-passo">
+          <h3>1. Como você quer ser chamado no seu cartão?</h3>
+          <label for="campo-apelido" class="rotulo-campo">
+            Apelido, nome ou nome do projeto (opcional — sem CPF/RG)
+          </label>
+          <input
+            type="text"
+            id="campo-apelido"
+            name="apelido"
+            class="campo-texto"
+            maxlength="60"
+            placeholder="Ex.: ContaClara, Studio Alfa ou Visitante"
+          />
+        </div>
+
+        <!-- Passo B: Tipo de Perfil -->
+        <div class="bloco-passo">
+          <h3>2. Escolha o seu perfil</h3>
+          <div
+            id="lista-perfis"
+            class="grade-cartoes"
+            aria-label="Tipo de perfil"
+          ></div>
+        </div>
+
+        <!-- Passo C: Objetivos / Gargalos -->
+        <div class="bloco-passo">
+          <h3>3. Selecione o que você quer resolver ou explorar</h3>
+          <div
+            id="lista-objetivos"
+            class="lista-checks"
+            aria-label="Objetivos e gargalos"
+          ></div>
+        </div>
+
+        <!-- Cartão de Perfil Gerado em Tempo Real -->
+        <div id="cartao-perfil" class="cartao-resultado" aria-live="polite">
+          <div class="cartao-cabecalho">
+            <span class="cartao-tag">MEU PERFIL GERADO</span>
+            <span id="cartao-faixa" class="cartao-faixa">18 anos ou mais</span>
+          </div>
+          <h3 id="cartao-titulo">Seu Perfil</h3>
+          <p id="cartao-subtitulo" class="cartao-subtitulo">
+            Selecione um perfil e objetivos para desbloquear sua recomendação.
+          </p>
+          <ul id="cartao-objetivos" class="cartao-lista"></ul>
+          <div id="cartao-recomendacao" class="cartao-recomendacao"></div>
+          <div id="cartao-links-mvp" class="cartao-links-mvp"></div>
+        </div>
+
+        <!-- Ações de conclusão / exportação -->
+        <div class="acoes-finais">
+          <button type="button" id="btn-copiar-resumo" class="btn btn-primario">
+            Copiar resumo do perfil
+          </button>
+          <button type="button" id="btn-baixar-json" class="btn btn-secundario">
+            Baixar perfil (.JSON)
+          </button>
+          <button type="button" id="btn-limpar-perfil" class="btn-link">
+            Limpar perfil
+          </button>
+        </div>
+
+        <p
+          id="feedback-acao"
+          class="feedback-acao"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      <div class="container rodape-conteudo">
+        <p>
+          Portfólio &amp; MVPs — Estrutura modular para GitHub Pages. Sem coleta
+          de documentos pessoais.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Ponto de entrada modular JavaScript -->
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

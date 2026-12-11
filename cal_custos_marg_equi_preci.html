@@ -1,0 +1,2480 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Calculadora de Custos, Margem e Ponto de Equilíbrio — Precificação
+      Inteligente
+    </title>
+    <style>
+      /* ==========================================================================
+       DESIGN TOKENS & VARIÁVEIS DE TEMA (100% OFFLINE / SEM DEPENDÊNCIAS)
+       ========================================================================== */
+      :root {
+        --bg-page: #f4f6f9;
+        --bg-card: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+
+        /* Paleta Contábil & Precificação */
+        --brand-primary: #0f766e;
+        --brand-hover: #115e59;
+        --brand-dark: #134e4a;
+
+        --accent-blue: #1d4ed8;
+        --accent-amber: #b45309;
+        --accent-purple: #7e22ce;
+
+        --ok-bg: #dcfce7;
+        --ok-text: #166534;
+        --ok-border: #86efac;
+
+        --warn-bg: #fef3c7;
+        --warn-text: #92400e;
+        --warn-border: #fcd34d;
+
+        --danger-bg: #fee2e2;
+        --danger-text: #991b1b;
+        --danger-border: #fca5a5;
+
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          Cantarell, sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        padding-bottom: 3rem;
+      }
+
+      /* Previne qualquer estouro horizontal em Grid/Flex no mobile */
+      .container,
+      .topbar-grid,
+      .toolbar,
+      .kpi-grid,
+      .kpi-card,
+      .main-grid,
+      .sim-grid,
+      .sim-results-grid,
+      .scenario-compare,
+      .fixed-cost-form,
+      .card,
+      .form-group,
+      .table-wrapper,
+      .canvas-container {
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      /* ==========================================================================
+       CABEÇALHO INSTITUCIONAL & BARRA DE AÇÕES (MOBILE-FIRST)
+       ========================================================================== */
+      .topbar {
+        background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+        color: #ffffff;
+        padding: 1.15rem 0;
+        box-shadow: var(--shadow-md);
+        width: 100%;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 0.85rem;
+      }
+
+      @media (min-width: 640px) {
+        .container {
+          padding: 0 1.25rem;
+        }
+        .topbar {
+          padding: 1.5rem 0;
+        }
+      }
+
+      .topbar-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      @media (min-width: 860px) {
+        .topbar-grid {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+        }
+      }
+
+      .brand-title {
+        font-size: clamp(1.12rem, 4.4vw, 1.45rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        line-height: 1.25;
+      }
+
+      .brand-badge {
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.18rem 0.5rem;
+        border-radius: 999px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .brand-subtitle {
+        font-size: 0.84rem;
+        color: #cbd5e1;
+        margin-top: 0.25rem;
+      }
+
+      .business-box {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.35rem;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.55rem 0.75rem;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        width: 100%;
+      }
+
+      @media (min-width: 540px) {
+        .business-box {
+          flex-direction: row;
+          align-items: center;
+          width: auto;
+        }
+      }
+
+      .business-box label {
+        font-size: 0.78rem;
+        color: #cbd5e1;
+        white-space: nowrap;
+      }
+
+      .business-box input {
+        background: rgba(255, 255, 255, 0.96);
+        border: none;
+        border-radius: 6px;
+        padding: 0.45rem 0.65rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        width: 100%;
+        min-width: 0;
+      }
+
+      @media (min-width: 540px) {
+        .business-box input {
+          min-width: 220px;
+        }
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+        margin-top: 1rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+      }
+
+      .toolbar .btn-span-full {
+        grid-column: 1 / -1;
+      }
+
+      @media (min-width: 768px) {
+        .toolbar {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+        }
+        .toolbar .btn-span-full {
+          grid-column: auto;
+        }
+      }
+
+      /* ==========================================================================
+       BOTÕES E CONTROLES
+       ========================================================================== */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.55rem 0.7rem;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.15s ease;
+        text-decoration: none;
+        text-align: center;
+        line-height: 1.25;
+        min-width: 0;
+        max-width: 100%;
+        word-break: break-word;
+      }
+
+      @media (min-width: 640px) {
+        .btn {
+          padding: 0.55rem 0.95rem;
+          font-size: 0.85rem;
+        }
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn-light {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+
+      .btn-light:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+
+      .btn-primary {
+        background: var(--brand-primary);
+        color: #ffffff;
+        width: 100%;
+      }
+
+      .btn-primary:hover {
+        background: var(--brand-hover);
+      }
+
+      .btn-secondary {
+        background: #0f172a;
+        color: #ffffff;
+      }
+
+      .btn-secondary:hover {
+        background: #1e293b;
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border-color);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+
+      .btn-danger-ghost {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+        padding: 0.32rem 0.6rem;
+        border-radius: 6px;
+        font-size: 0.76rem;
+      }
+
+      .btn-danger-ghost:hover {
+        background: var(--danger-bg);
+      }
+
+      .btn-sm-action {
+        background: #f0fdfa;
+        color: #0f766e;
+        border: 1px solid #99f6e4;
+        padding: 0.32rem 0.6rem;
+        border-radius: 6px;
+        font-size: 0.76rem;
+      }
+
+      .btn-sm-action:hover {
+        background: #ccfbf1;
+      }
+
+      /* ==========================================================================
+       SEÇÕES E CARDS
+       ========================================================================== */
+      .section-gap {
+        margin-top: 1.15rem;
+      }
+
+      @media (min-width: 640px) {
+        .section-gap {
+          margin-top: 1.5rem;
+        }
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        box-shadow: var(--shadow-sm);
+        width: 100%;
+      }
+
+      @media (min-width: 640px) {
+        .card {
+          padding: 1.25rem;
+        }
+      }
+
+      .card-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.9rem;
+        gap: 0.5rem;
+        padding-bottom: 0.65rem;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .card-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .step-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--brand-primary);
+        color: #ffffff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.15rem 0.5rem;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      /* ==========================================================================
+       SEÇÃO 1: CUSTOS FIXOS MENSAIS
+       ========================================================================== */
+      .fixed-cost-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      @media (min-width: 900px) {
+        .fixed-cost-layout {
+          grid-template-columns: 340px 1fr;
+          gap: 1.25rem;
+          align-items: start;
+        }
+      }
+
+      .fixed-cost-total-box {
+        background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+        border: 1px solid #99f6e4;
+        border-radius: var(--radius-md);
+        padding: 0.85rem 1rem;
+        margin-bottom: 0.9rem;
+      }
+
+      .fixed-cost-total-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--brand-dark);
+      }
+
+      .fixed-cost-total-value {
+        font-size: clamp(1.3rem, 5vw, 1.65rem);
+        font-weight: 800;
+        color: var(--brand-dark);
+        font-variant-numeric: tabular-nums;
+        margin: 0.15rem 0;
+      }
+
+      .fixed-cost-total-hint {
+        font-size: 0.76rem;
+        color: #115e59;
+      }
+
+      .fixed-cost-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        max-height: 295px;
+        overflow-y: auto;
+        padding-right: 0.15rem;
+      }
+
+      .fixed-cost-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.55rem 0.75rem;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.85rem;
+      }
+
+      .fixed-cost-item-info {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .fixed-cost-item-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        word-break: break-word;
+      }
+
+      .fixed-cost-item-right {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        flex-shrink: 0;
+      }
+
+      /* ==========================================================================
+       FORMULÁRIOS E INPUTS
+       ========================================================================== */
+      .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 540px) {
+        .form-grid-2 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .form-group {
+        margin-bottom: 0.8rem;
+        width: 100%;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.28rem;
+      }
+
+      .form-hint {
+        display: block;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-top: 0.2rem;
+      }
+
+      .form-control {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0.58rem 0.7rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        background: #ffffff;
+        transition: border-color 0.15s;
+      }
+
+      .form-control:focus {
+        outline: none;
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      }
+
+      /* ==========================================================================
+       SEÇÃO 2: SIMULADOR DE PRECIFICAÇÃO EM TEMPO REAL
+       ========================================================================== */
+      .sim-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      @media (min-width: 960px) {
+        .sim-grid {
+          grid-template-columns: 380px 1fr;
+          gap: 1.25rem;
+          align-items: start;
+        }
+      }
+
+      .sim-results-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.7rem;
+      }
+
+      @media (min-width: 520px) {
+        .sim-results-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1120px) {
+        .sim-results-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .metric-box {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 0.85rem 0.95rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .metric-box.highlight-price {
+        background: #f0fdfa;
+        border-color: #5eead4;
+      }
+
+      .metric-box.highlight-pe {
+        background: #eff6ff;
+        border-color: #93c5fd;
+      }
+
+      .metric-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .metric-value {
+        font-size: clamp(1.15rem, 4.4vw, 1.4rem);
+        font-weight: 800;
+        color: var(--text-primary);
+        margin: 0.22rem 0 0.12rem;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+
+      .metric-sub {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      /* Comparativo de Cenários & Alerta Técnico */
+      .scenario-box {
+        margin-top: 0.9rem;
+        border-radius: var(--radius-md);
+        padding: 0.95rem 1rem;
+        border-left: 5px solid;
+      }
+
+      .scenario-box.status-ok {
+        background: #f0fdf4;
+        border-color: #16a34a;
+        color: #14532d;
+      }
+
+      .scenario-box.status-warn {
+        background: #fffbeb;
+        border-color: #d97706;
+        color: #78350f;
+      }
+
+      .scenario-box.status-danger {
+        background: #fef2f2;
+        border-color: #dc2626;
+        color: #7f1d1d;
+      }
+
+      .scenario-box.status-neutral {
+        background: #f8fafc;
+        border-color: #64748b;
+        color: #334155;
+      }
+
+      .scenario-title {
+        font-size: 0.93rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+      }
+
+      .scenario-desc {
+        font-size: 0.84rem;
+        line-height: 1.5;
+      }
+
+      .scenario-compare {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        margin-top: 0.75rem;
+      }
+
+      @media (min-width: 560px) {
+        .scenario-compare {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .compare-pill {
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 8px;
+        padding: 0.55rem 0.75rem;
+        font-size: 0.8rem;
+      }
+
+      .compare-pill strong {
+        display: block;
+        font-size: 0.95rem;
+        margin-top: 0.1rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Gráfico Canvas Responsivo */
+      .chart-box {
+        margin-top: 0.9rem;
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 0.85rem 0.95rem;
+      }
+
+      .chart-box-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        margin-bottom: 0.65rem;
+      }
+
+      .canvas-container {
+        width: 100%;
+        max-width: 100%;
+        position: relative;
+        height: 175px;
+      }
+
+      .canvas-container canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* ==========================================================================
+       SEÇÃO 3: PORTFÓLIO DE PRODUTOS PRECIFICADOS (TABELA -> CARDS NO MOBILE)
+       ========================================================================== */
+      .table-wrapper {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+        text-align: left;
+      }
+
+      @media (max-width: 767px) {
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody {
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+
+        tbody tr {
+          background: #ffffff;
+          border: 1px solid var(--border-color);
+          border-radius: var(--radius-md);
+          padding: 0.85rem;
+          box-shadow: var(--shadow-sm);
+        }
+
+        tbody tr.empty-row {
+          padding: 0;
+          border: none;
+          box-shadow: none;
+        }
+
+        tbody td {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 0.75rem;
+          padding: 0.32rem 0;
+          border-bottom: 1px dashed #e2e8f0;
+          text-align: right;
+          word-break: break-word;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          font-size: 0.71rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.03em;
+          color: var(--text-muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+
+        tbody td:last-child {
+          border-bottom: none;
+          padding-top: 0.6rem;
+          padding-bottom: 0;
+          justify-content: flex-end;
+          gap: 0.45rem;
+        }
+
+        tbody td:last-child::before {
+          display: none;
+        }
+
+        tbody tr.empty-row td {
+          display: block;
+          text-align: center;
+          border: none;
+        }
+
+        tbody tr.empty-row td::before {
+          display: none;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .table-wrapper {
+          overflow-x: auto;
+          border: 1px solid var(--border-color);
+          border-radius: var(--radius-md);
+        }
+
+        thead {
+          background: var(--bg-subtle);
+          border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+          padding: 0.75rem 0.75rem;
+          font-size: 0.73rem;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: var(--text-muted);
+          font-weight: 700;
+          white-space: nowrap;
+        }
+
+        td {
+          padding: 0.72rem 0.75rem;
+          border-bottom: 1px solid var(--border-color);
+          vertical-align: middle;
+        }
+
+        tbody tr:hover {
+          background: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+          border-bottom: none;
+        }
+
+        .text-right {
+          text-align: right;
+        }
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.18rem 0.52rem;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        white-space: nowrap;
+        border: 1px solid transparent;
+      }
+
+      .badge-ok {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+        border-color: var(--ok-border);
+      }
+
+      .badge-warn {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+        border-color: var(--warn-border);
+      }
+
+      .badge-danger {
+        background: var(--danger-bg);
+        color: var(--danger-text);
+        border-color: var(--danger-border);
+      }
+
+      .badge-neutral {
+        background: #f1f5f9;
+        color: #475569;
+        border-color: #cbd5e1;
+      }
+
+      .font-mono {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 2rem 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.88rem;
+      }
+
+      /* ==========================================================================
+       TOAST & MODAL DE CONFIRMAÇÃO CUSTOMIZADO
+       ========================================================================== */
+      .toast-container {
+        position: fixed;
+        bottom: 1rem;
+        left: 0.85rem;
+        right: 0.85rem;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.5rem;
+        pointer-events: none;
+      }
+
+      .toast {
+        background: #0f172a;
+        color: #ffffff;
+        padding: 0.72rem 0.95rem;
+        border-radius: 8px;
+        font-size: 0.84rem;
+        font-weight: 500;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+        border-left: 4px solid #14b8a6;
+        max-width: 100%;
+        pointer-events: auto;
+        animation: slideIn 0.2s ease;
+      }
+
+      .toast.error {
+        border-left-color: #ef4444;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(12px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9998;
+        padding: 1rem;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-box {
+        background: #ffffff;
+        border-radius: var(--radius-lg);
+        max-width: 430px;
+        width: 100%;
+        padding: 1.4rem;
+        box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+      }
+
+      .modal-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+
+      .modal-text {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.2rem;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.6rem;
+      }
+
+      .print-only-header {
+        display: none;
+      }
+
+      /* ==========================================================================
+       ESTILOS DE IMPRESSÃO / RELATÓRIO TÉCNICO PDF (@media print)
+       ========================================================================== */
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+          font-size: 10.5pt;
+        }
+
+        .topbar,
+        .no-print,
+        .col-actions,
+        .toast-container,
+        .modal-backdrop {
+          display: none !important;
+        }
+
+        .print-only-header {
+          display: block;
+          border-bottom: 2px solid #0f172a;
+          padding-bottom: 0.75rem;
+          margin-bottom: 1.1rem;
+        }
+
+        .print-only-header h1 {
+          font-size: 15pt;
+          color: #0f172a;
+        }
+
+        .print-only-header p {
+          font-size: 9.5pt;
+          color: #475569;
+          margin-top: 0.2rem;
+        }
+
+        .container {
+          max-width: 100%;
+          padding: 0;
+        }
+
+        .fixed-cost-layout,
+        .sim-grid {
+          display: block;
+        }
+
+        .card {
+          box-shadow: none;
+          border: 1px solid #cbd5e1;
+          break-inside: avoid;
+          margin-bottom: 1rem;
+        }
+
+        .fixed-cost-list {
+          max-height: none;
+        }
+
+        .sim-results-grid {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 0.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- CABEÇALHO EXCLUSIVO PARA IMPRESSÃO / RELATÓRIO TÉCNICO -->
+    <div class="container print-only-header">
+      <h1>
+        Relatório Técnico de Formação de Preços, Custos e Ponto de Equilíbrio
+      </h1>
+      <p id="printMetaInfo">
+        Empreendimento: Não informado | Emitido em: --/--/----
+      </p>
+      <p>
+        <em
+          >Projeto de Extensão II — Ciências Contábeis (Programa de Inovação e
+          Empreendedorismo)</em
+        >
+      </p>
+    </div>
+
+    <!-- CABEÇALHO INTERATIVO -->
+    <header class="topbar">
+      <div class="container">
+        <div class="topbar-grid">
+          <div>
+            <div class="brand-title">
+              <span>Calculadora de Custos, Margem e Ponto de Equilíbrio</span>
+              <span class="brand-badge">Precificação Inteligente</span>
+            </div>
+            <p class="brand-subtitle">
+              Precificação Inteligente para Pequenos Negócios e MEI • Ciências
+              Contábeis
+            </p>
+          </div>
+
+          <div class="business-box">
+            <label for="businessName">Negócio / MEI:</label>
+            <input
+              type="text"
+              id="businessName"
+              placeholder="Ex.: Confeitaria Doce Sabor MEI"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="toolbar no-print">
+          <button type="button" class="btn btn-light" id="btnLoadSample">
+            📊 Carregar Exemplo Prático
+          </button>
+          <button type="button" class="btn btn-light" id="btnPrintReport">
+            🖨️ Imprimir / PDF
+          </button>
+          <button type="button" class="btn btn-light" id="btnExportJson">
+            💾 Backup JSON
+          </button>
+          <button type="button" class="btn btn-light" id="btnImportJson">
+            📂 Importar JSON
+          </button>
+          <input
+            type="file"
+            id="fileImportInput"
+            accept=".json,application/json"
+            hidden
+          />
+          <button
+            type="button"
+            class="btn btn-light btn-span-full"
+            id="btnClearAll"
+          >
+            🗑️ Limpar Tudo
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ======================================================================
+         SEÇÃO 1: GESTÃO DE CUSTOS FIXOS MENSAIS DA EMPRESA
+         ====================================================================== -->
+      <section
+        class="section-gap card"
+        aria-label="Gestão de Custos Fixos Mensais"
+      >
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="step-pill">Etapa 1</span>
+            <span>Gestão de Custos e Despesas Fixas Mensais</span>
+          </h2>
+          <span
+            style="font-size: 0.78rem; color: var(--text-muted)"
+            id="fixedCostCountLabel"
+          >
+            0 item(ns) cadastrado(s)
+          </span>
+        </div>
+
+        <div class="fixed-cost-layout">
+          <!-- Formulário de Adição de Custo Fixo -->
+          <div class="no-print">
+            <form id="fixedCostForm" novalidate>
+              <div class="form-group">
+                <label for="fcDesc">Descrição do Custo / Despesa Fixa *</label>
+                <input
+                  type="text"
+                  id="fcDesc"
+                  class="form-control"
+                  placeholder="Ex.: Aluguel, Energia, DAS MEI, Pró-labore..."
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="fcAmount">Valor Mensal (R$) *</label>
+                <input
+                  type="text"
+                  id="fcAmount"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00"
+                  required
+                />
+              </div>
+
+              <button type="submit" class="btn btn-primary">
+                + Adicionar Custo Fixo
+              </button>
+            </form>
+          </div>
+
+          <!-- Totalizador e Lista de Custos Fixos -->
+          <div>
+            <div class="fixed-cost-total-box">
+              <div class="fixed-cost-total-label">
+                Total de Custos Fixos Mensais (CF)
+              </div>
+              <div class="fixed-cost-total-value" id="totalFixedCostsValue">
+                R$ 0,00
+              </div>
+              <div class="fixed-cost-total-hint">
+                Base para o cálculo do Ponto de Equilíbrio Contábil da empresa
+              </div>
+            </div>
+
+            <div class="fixed-cost-list" id="fixedCostList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         SEÇÃO 2: CADASTRO E SIMULAÇÃO DE PRODUTO OU SERVIÇO
+         ====================================================================== -->
+      <section class="section-gap card" aria-label="Simulador de Precificação">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="step-pill">Etapa 2</span>
+            <span>Simulador de Precificação, Markup e Ponto de Equilíbrio</span>
+          </h2>
+          <span class="badge badge-neutral" id="simFormulaStatus"
+            >Cálculo em tempo real</span
+          >
+        </div>
+
+        <div class="sim-grid">
+          <!-- Entradas do Produto/Serviço -->
+          <form id="productSimForm" class="no-print" novalidate>
+            <div class="form-group">
+              <label for="prodName">Nome do Produto ou Serviço *</label>
+              <input
+                type="text"
+                id="prodName"
+                class="form-control"
+                placeholder="Ex.: Bolo Caseiro Tradicional (Unidade)"
+                required
+              />
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="prodVarCost">Custo Variável Unitário (R$) *</label>
+                <input
+                  type="text"
+                  id="prodVarCost"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00"
+                  required
+                />
+                <span class="form-hint">Insumos, mercadoria, embalagem</span>
+              </div>
+
+              <div class="form-group">
+                <label for="prodVarExpensePct"
+                  >Despesas Variáveis s/ Venda (%)</label
+                >
+                <input
+                  type="number"
+                  id="prodVarExpensePct"
+                  class="form-control"
+                  min="0"
+                  max="99"
+                  step="0.1"
+                  value="5"
+                  placeholder="Ex.: 5"
+                />
+                <span class="form-hint">Taxa cartão, comissão, impostos %</span>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="prodMarginPct"
+                  >Margem de Lucro Desejada (%) *</label
+                >
+                <input
+                  type="number"
+                  id="prodMarginPct"
+                  class="form-control"
+                  min="0"
+                  max="99"
+                  step="0.5"
+                  value="25"
+                  placeholder="Ex.: 25"
+                  required
+                />
+                <span class="form-hint">Lucro líquido alvo sobre a venda</span>
+              </div>
+
+              <div class="form-group">
+                <label for="prodCurrentPrice">Preço Atual Praticado (R$)</label>
+                <input
+                  type="text"
+                  id="prodCurrentPrice"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00 (Opcional)"
+                />
+                <span class="form-hint">Para comparar com o preço ideal</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="prodFixedSharePct"
+                >Rateio dos Custos Fixos para este Item (%)</label
+              >
+              <input
+                type="number"
+                id="prodFixedSharePct"
+                class="form-control"
+                min="1"
+                max="100"
+                step="1"
+                value="100"
+              />
+              <span class="form-hint">
+                Use 100% se este item sustentar toda a operação ou informe o %
+                de participação nas vendas
+              </span>
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary"
+              style="padding: 0.72rem"
+            >
+              💾 Salvar Produto no Portfólio
+            </button>
+          </form>
+
+          <!-- Resultados Calculados em Tempo Real -->
+          <div>
+            <div class="sim-results-grid">
+              <div class="metric-box highlight-price">
+                <div class="metric-label">Preço de Venda Sugerido</div>
+                <div class="metric-value" id="resSuggestedPrice">R$ 0,00</div>
+                <div class="metric-sub" id="resMarkupInfo">
+                  Markup Mult.: 0,00x | Div.: 0,0000
+                </div>
+              </div>
+
+              <div class="metric-box">
+                <div class="metric-label">Margem de Contribuição (MC)</div>
+                <div class="metric-value" id="resContribMargin">R$ 0,00</div>
+                <div class="metric-sub" id="resContribMarginPct">
+                  Índice MC: 0,0% sobre o preço
+                </div>
+              </div>
+
+              <div class="metric-box highlight-pe">
+                <div class="metric-label">Ponto de Equilíbrio (PE)</div>
+                <div class="metric-value" id="resBreakEvenUnits">0 un./mês</div>
+                <div class="metric-sub" id="resBreakEvenRevenue">
+                  Faturamento PE: R$ 0,00/mês
+                </div>
+              </div>
+            </div>
+
+            <!-- Diagnóstico & Comparativo Preço Atual vs Preço Sugerido -->
+            <div class="scenario-box status-neutral" id="scenarioBanner">
+              <div class="scenario-title" id="scenarioTitle">
+                Preencha o Custo Variável Unitário para simular o preço ideal
+              </div>
+              <p class="scenario-desc" id="scenarioDesc">
+                O cálculo utiliza a metodologia contábil de Markup Divisor:
+                Preço = Custo Variável ÷ [1 − (% Despesas Variáveis + % Margem
+                Desejada)].
+              </p>
+              <div
+                class="scenario-compare"
+                id="scenarioCompareGrid"
+                style="display: none"
+              >
+                <div class="compare-pill">
+                  <span>Cenário 1 — Preço Atual Praticado</span>
+                  <strong id="cmpCurrentDetails">R$ 0,00 (MC: R$ 0,00)</strong>
+                </div>
+                <div class="compare-pill">
+                  <span>Cenário 2 — Preço Sugerido (Meta)</span>
+                  <strong id="cmpSuggestedDetails"
+                    >R$ 0,00 (MC: R$ 0,00)</strong
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Gráfico Canvas Responsivo da Composição do Preço -->
+            <div class="chart-box">
+              <div class="chart-box-title" id="chartHeading">
+                Composição Unitária do Preço Sugerido (Custo × Despesas
+                Variáveis × Margem de Contribuição)
+              </div>
+              <div class="canvas-container" id="priceChartContainer">
+                <canvas
+                  id="priceCompositionCanvas"
+                  aria-label="Gráfico de composição do preço sugerido"
+                ></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         SEÇÃO 3: PORTFÓLIO DE PRODUTOS PRECIFICADOS
+         ====================================================================== -->
+      <section
+        class="section-gap card"
+        aria-label="Portfólio de Produtos Precificados"
+      >
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="step-pill">Etapa 3</span>
+            <span>Portfólio de Produtos &amp; Serviços Precificados</span>
+          </h2>
+          <span
+            style="font-size: 0.8rem; color: var(--text-muted)"
+            id="portfolioCountLabel"
+          >
+            0 produto(s) salvo(s)
+          </span>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Produto / Serviço</th>
+                <th class="text-right">Custo Var.</th>
+                <th class="text-right">Preço Atual</th>
+                <th class="text-right">Preço Sugerido</th>
+                <th class="text-right">Margem Contrib.</th>
+                <th class="text-right">Ponto Equilíbrio</th>
+                <th>Diagnóstico</th>
+                <th class="text-right col-actions">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="portfolioTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- NOTIFICAÇÕES TOAST -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO -->
+    <div
+      class="modal-backdrop"
+      id="confirmModal"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-box">
+        <div class="modal-title" id="modalTitle">Confirmar ação</div>
+        <p class="modal-text" id="modalText">Deseja realmente continuar?</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="modalCancelBtn">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-primary" id="modalConfirmBtn">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ========================================================================
+         CHAVES DE PERSISTÊNCIA EM LOCALSTORAGE
+         ======================================================================== */
+        const STORAGE_KEY_FIXED = "extensao_contabil_custos_fixos_v1";
+        const STORAGE_KEY_PRODUCTS =
+          "extensao_contabil_produtos_precificados_v1";
+        const STORAGE_KEY_BUSINESS =
+          "extensao_contabil_precificacao_negocio_v1";
+
+        /* ========================================================================
+         ESTADO DA APLICAÇÃO
+         ======================================================================== */
+        let fixedCosts = [];
+        let products = [];
+        let pendingModalAction = null;
+
+        let lastChartData = {
+          productName: "Simulação Atual",
+          suggestedPrice: 0,
+          varCost: 0,
+          varExpenseValue: 0,
+          contribMargin: 0,
+        };
+
+        /* ========================================================================
+         REFERÊNCIAS DOM
+         ======================================================================== */
+        const elBusinessName = document.getElementById("businessName");
+
+        // Custos Fixos
+        const elFixedCostForm = document.getElementById("fixedCostForm");
+        const elFcDesc = document.getElementById("fcDesc");
+        const elFcAmount = document.getElementById("fcAmount");
+        const elFixedCostList = document.getElementById("fixedCostList");
+        const elTotalFixedCostsValue = document.getElementById(
+          "totalFixedCostsValue",
+        );
+        const elFixedCostCountLabel = document.getElementById(
+          "fixedCostCountLabel",
+        );
+
+        // Simulador
+        const elProductSimForm = document.getElementById("productSimForm");
+        const elProdName = document.getElementById("prodName");
+        const elProdVarCost = document.getElementById("prodVarCost");
+        const elProdVarExpensePct =
+          document.getElementById("prodVarExpensePct");
+        const elProdMarginPct = document.getElementById("prodMarginPct");
+        const elProdCurrentPrice = document.getElementById("prodCurrentPrice");
+        const elProdFixedSharePct =
+          document.getElementById("prodFixedSharePct");
+
+        // Portfólio & Canvas
+        const elPortfolioTableBody =
+          document.getElementById("portfolioTableBody");
+        const elPortfolioCountLabel = document.getElementById(
+          "portfolioCountLabel",
+        );
+        const elPriceChartContainer = document.getElementById(
+          "priceChartContainer",
+        );
+        const elPriceCanvas = document.getElementById("priceCompositionCanvas");
+
+        // Modal
+        const elConfirmModal = document.getElementById("confirmModal");
+        const elModalTitle = document.getElementById("modalTitle");
+        const elModalText = document.getElementById("modalText");
+        const elModalConfirmBtn = document.getElementById("modalConfirmBtn");
+        const elModalCancelBtn = document.getElementById("modalCancelBtn");
+
+        /* ========================================================================
+         UTILITÁRIOS DE FORMATAÇÃO, MÁSCARA BRL E UI
+         ======================================================================== */
+        function formatBRL(value) {
+          const num = Number(value) || 0;
+          return num.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        }
+
+        function parseBRLInput(raw) {
+          const digits = String(raw || "").replace(/\D/g, "");
+          if (!digits) return 0;
+          return parseInt(digits, 10) / 100;
+        }
+
+        function attachBRLMask(inputEl, onUpdate) {
+          inputEl.addEventListener("input", function () {
+            const val = parseBRLInput(this.value);
+            this.value = val === 0 ? "" : formatBRL(val);
+            if (typeof onUpdate === "function") onUpdate();
+          });
+        }
+
+        function formatDateBR(isoDate) {
+          if (!isoDate || !isoDate.includes("-")) return isoDate || "";
+          const [y, m, d] = isoDate.split("-");
+          return `${d}/${m}/${y}`;
+        }
+
+        function getTodayISO() {
+          const now = new Date();
+          const offset = now.getTimezoneOffset() * 60000;
+          return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+        }
+
+        function escapeHTML(str) {
+          return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function showToast(message, isError = false) {
+          const container = document.getElementById("toastContainer");
+          const toast = document.createElement("div");
+          toast.className = "toast" + (isError ? " error" : "");
+          toast.textContent = message;
+          container.appendChild(toast);
+          setTimeout(() => {
+            toast.style.opacity = "0";
+            toast.style.transition = "opacity 0.25s ease";
+            setTimeout(() => toast.remove(), 260);
+          }, 3200);
+        }
+
+        function openConfirmModal(title, text, onConfirm) {
+          elModalTitle.textContent = title;
+          elModalText.textContent = text;
+          pendingModalAction = onConfirm;
+          elConfirmModal.classList.add("open");
+        }
+
+        function closeConfirmModal() {
+          elConfirmModal.classList.remove("open");
+          pendingModalAction = null;
+        }
+
+        /* ========================================================================
+         PERSISTÊNCIA LOCALSTORAGE
+         ======================================================================== */
+        function loadState() {
+          try {
+            const biz = localStorage.getItem(STORAGE_KEY_BUSINESS);
+            if (biz) elBusinessName.value = biz;
+
+            const savedFixed = localStorage.getItem(STORAGE_KEY_FIXED);
+            fixedCosts = savedFixed ? JSON.parse(savedFixed) : [];
+            if (!Array.isArray(fixedCosts)) fixedCosts = [];
+
+            const savedProds = localStorage.getItem(STORAGE_KEY_PRODUCTS);
+            products = savedProds ? JSON.parse(savedProds) : [];
+            if (!Array.isArray(products)) products = [];
+          } catch (err) {
+            fixedCosts = [];
+            products = [];
+            showToast(
+              "Não foi possível carregar dados salvos localmente.",
+              true,
+            );
+          }
+        }
+
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY_FIXED, JSON.stringify(fixedCosts));
+            localStorage.setItem(
+              STORAGE_KEY_PRODUCTS,
+              JSON.stringify(products),
+            );
+          } catch (err) {
+            showToast(
+              "Erro ao salvar no armazenamento local do navegador.",
+              true,
+            );
+          }
+        }
+
+        function saveBusinessName() {
+          try {
+            localStorage.setItem(
+              STORAGE_KEY_BUSINESS,
+              elBusinessName.value.trim(),
+            );
+          } catch (err) {
+            /* Ignora erro silencioso */
+          }
+        }
+
+        /* ========================================================================
+         MOTOR CONTÁBIL: CÁLCULO DE MARKUP, MARGEM DE CONTRIBUIÇÃO E PE
+         ======================================================================== */
+        function getTotalFixedCosts() {
+          return fixedCosts.reduce(
+            (acc, item) => acc + (Number(item.amount) || 0),
+            0,
+          );
+        }
+
+        function calculatePricingMetrics(params) {
+          const varCost = Math.max(0, Number(params.varCost) || 0);
+          const varExpensePct = Math.max(0, Number(params.varExpensePct) || 0);
+          const marginPct = Math.max(0, Number(params.marginPct) || 0);
+          const currentPrice = Math.max(0, Number(params.currentPrice) || 0);
+          const fixedSharePct = Math.min(
+            100,
+            Math.max(0, Number(params.fixedSharePct) || 100),
+          );
+          const totalFixedCosts = Math.max(
+            0,
+            Number(params.totalFixedCosts) || 0,
+          );
+
+          const allocatedFixedCost = totalFixedCosts * (fixedSharePct / 100);
+          const sumDeductionsPct = varExpensePct + marginPct;
+          const isInvalidDenominator = sumDeductionsPct >= 100;
+
+          let markupDivisor = 0;
+          let markupMultiplier = 0;
+          let suggestedPrice = 0;
+
+          if (!isInvalidDenominator && varCost > 0) {
+            markupDivisor = (100 - sumDeductionsPct) / 100;
+            markupMultiplier = 1 / markupDivisor;
+            suggestedPrice = varCost * markupMultiplier;
+          }
+
+          // Margem de Contribuição Unitária no Preço Sugerido:
+          // MC = Preço Sugerido - Custo Variável - Despesas Variáveis sobre Preço Sugerido
+          const varExpenseOnSuggested = suggestedPrice * (varExpensePct / 100);
+          const contribMarginSuggested =
+            suggestedPrice - varCost - varExpenseOnSuggested;
+          const contribMarginPctSuggested =
+            suggestedPrice > 0
+              ? (contribMarginSuggested / suggestedPrice) * 100
+              : 0;
+
+          // Ponto de Equilíbrio Contábil (baseado no Preço Sugerido e Custos Fixos Alocados)
+          let breakEvenUnits = 0;
+          let breakEvenRevenue = 0;
+          if (contribMarginSuggested > 0 && allocatedFixedCost > 0) {
+            breakEvenUnits = Math.ceil(
+              allocatedFixedCost / contribMarginSuggested,
+            );
+            breakEvenRevenue =
+              (allocatedFixedCost / contribMarginSuggested) * suggestedPrice;
+          }
+
+          // Análise do Preço Atual Praticado (se informado)
+          const varExpenseOnCurrent = currentPrice * (varExpensePct / 100);
+          const contribMarginCurrent =
+            currentPrice - varCost - varExpenseOnCurrent;
+          const contribMarginPctCurrent =
+            currentPrice > 0 ? (contribMarginCurrent / currentPrice) * 100 : 0;
+          const netProfitPerUnitCurrent = contribMarginCurrent; // Antes dos fixos
+          const priceGap = currentPrice - suggestedPrice;
+
+          // Classificação do diagnóstico
+          let status = "neutral"; // ok | warn | danger | neutral
+          let statusLabel = "Aguardando";
+
+          if (isInvalidDenominator) {
+            status = "danger";
+            statusLabel = "Taxa ≥ 100%";
+          } else if (varCost <= 0) {
+            status = "neutral";
+            statusLabel = "Sem custo";
+          } else if (currentPrice > 0) {
+            if (contribMarginCurrent <= 0) {
+              status = "danger";
+              statusLabel = "Prejuízo Unitário";
+            } else if (currentPrice < suggestedPrice * 0.98) {
+              status = "warn";
+              statusLabel = "Abaixo da Meta";
+            } else {
+              status = "ok";
+              statusLabel = "Preço Saudável";
+            }
+          } else {
+            status = "ok";
+            statusLabel = "Meta Calculada";
+          }
+
+          return {
+            varCost,
+            varExpensePct,
+            marginPct,
+            currentPrice,
+            fixedSharePct,
+            allocatedFixedCost,
+            sumDeductionsPct,
+            isInvalidDenominator,
+            markupDivisor,
+            markupMultiplier,
+            suggestedPrice,
+            varExpenseOnSuggested,
+            contribMarginSuggested,
+            contribMarginPctSuggested,
+            breakEvenUnits,
+            breakEvenRevenue,
+            contribMarginCurrent,
+            contribMarginPctCurrent,
+            priceGap,
+            status,
+            statusLabel,
+          };
+        }
+
+        /* ========================================================================
+         RENDERIZAÇÃO SEÇÃO 1: CUSTOS FIXOS MENSAIS
+         ======================================================================== */
+        function renderFixedCosts() {
+          const total = getTotalFixedCosts();
+          elTotalFixedCostsValue.textContent = formatBRL(total);
+          elFixedCostCountLabel.textContent = `${fixedCosts.length} item(ns) cadastrado(s)`;
+
+          if (fixedCosts.length === 0) {
+            elFixedCostList.innerHTML = `
+            <div class="empty-state" style="padding: 1.2rem 0.5rem;">
+              <strong>Nenhum custo fixo mensal registrado.</strong><br />
+              <span>Adicione aluguel, energia, DAS MEI, internet ou pró-labore ao lado para calcular o Ponto de Equilíbrio.</span>
+            </div>
+          `;
+            return;
+          }
+
+          elFixedCostList.innerHTML = fixedCosts
+            .map(
+              (item) => `
+            <div class="fixed-cost-item">
+              <div class="fixed-cost-item-info">
+                <div class="fixed-cost-item-name">${escapeHTML(item.desc)}</div>
+              </div>
+              <div class="fixed-cost-item-right">
+                <span class="font-mono" style="color: var(--brand-dark);">${formatBRL(item.amount)}</span>
+                <button
+                  type="button"
+                  class="btn btn-danger-ghost no-print"
+                  data-del-fixed="${escapeHTML(item.id)}"
+                  title="Remover custo fixo"
+                >
+                  Excluir
+                </button>
+              </div>
+            </div>
+          `,
+            )
+            .join("");
+        }
+
+        /* ========================================================================
+         RENDERIZAÇÃO SEÇÃO 2: SIMULAÇÃO EM TEMPO REAL
+         ======================================================================== */
+        function getSimulatorInputs() {
+          return {
+            name: elProdName.value.trim(),
+            varCost: parseBRLInput(elProdVarCost.value),
+            varExpensePct: parseFloat(elProdVarExpensePct.value) || 0,
+            marginPct: parseFloat(elProdMarginPct.value) || 0,
+            currentPrice: parseBRLInput(elProdCurrentPrice.value),
+            fixedSharePct: parseFloat(elProdFixedSharePct.value) || 100,
+            totalFixedCosts: getTotalFixedCosts(),
+          };
+        }
+
+        function renderSimulator() {
+          const inputs = getSimulatorInputs();
+          const m = calculatePricingMetrics(inputs);
+
+          const elStatusBadge = document.getElementById("simFormulaStatus");
+          const elBanner = document.getElementById("scenarioBanner");
+          const elTitle = document.getElementById("scenarioTitle");
+          const elDesc = document.getElementById("scenarioDesc");
+          const elCompareGrid = document.getElementById("scenarioCompareGrid");
+
+          // Atualiza Cards Numéricos
+          document.getElementById("resSuggestedPrice").textContent = formatBRL(
+            m.suggestedPrice,
+          );
+          document.getElementById("resMarkupInfo").textContent =
+            m.markupMultiplier > 0
+              ? `Markup Mult.: ${m.markupMultiplier.toFixed(2)}x | Div.: ${m.markupDivisor.toFixed(4)}`
+              : "Markup Mult.: 0,00x | Div.: 0,0000";
+
+          document.getElementById("resContribMargin").textContent = formatBRL(
+            m.contribMarginSuggested,
+          );
+          document.getElementById("resContribMarginPct").textContent =
+            `Índice MC: ${m.contribMarginPctSuggested.toFixed(1)}% sobre o preço`;
+
+          document.getElementById("resBreakEvenUnits").textContent =
+            `${m.breakEvenUnits.toLocaleString("pt-BR")} un./mês`;
+          document.getElementById("resBreakEvenRevenue").textContent =
+            `Faturamento PE: ${formatBRL(m.breakEvenRevenue)}/mês`;
+
+          // Atualiza Banner de Diagnóstico e Comparativo
+          elBanner.className = "scenario-box";
+          elCompareGrid.style.display = "none";
+
+          if (m.isInvalidDenominator) {
+            elBanner.classList.add("status-danger");
+            elStatusBadge.className = "badge badge-danger";
+            elStatusBadge.textContent = "Erro de Parâmetro";
+            elTitle.textContent =
+              "🚨 Soma de Despesas Variáveis + Margem atingiu ou superou 100%";
+            elDesc.textContent = `A soma atual está em ${m.sumDeductionsPct.toFixed(1)}%. Reduza o percentual de despesas variáveis ou a margem desejada para que o divisor do Markup seja positivo.`;
+          } else if (m.varCost <= 0) {
+            elBanner.classList.add("status-neutral");
+            elStatusBadge.className = "badge badge-neutral";
+            elStatusBadge.textContent = "Aguardando custo";
+            elTitle.textContent =
+              "Informe o Custo Variável Unitário para calcular o Preço Sugerido";
+            elDesc.textContent =
+              "Preencha quanto custa produzir ou adquirir uma unidade do produto/serviço. O sistema aplicará o Markup Divisor e calculará automaticamente a Margem de Contribuição e o Ponto de Equilíbrio.";
+          } else if (m.currentPrice > 0) {
+            elCompareGrid.style.display = "grid";
+            document.getElementById("cmpCurrentDetails").textContent =
+              `${formatBRL(m.currentPrice)} (MC: ${formatBRL(m.contribMarginCurrent)} | ${m.contribMarginPctCurrent.toFixed(1)}%)`;
+            document.getElementById("cmpSuggestedDetails").textContent =
+              `${formatBRL(m.suggestedPrice)} (MC: ${formatBRL(m.contribMarginSuggested)} | ${m.contribMarginPctSuggested.toFixed(1)}%)`;
+
+            if (m.contribMarginCurrent <= 0) {
+              elBanner.classList.add("status-danger");
+              elStatusBadge.className = "badge badge-danger";
+              elStatusBadge.textContent = "Prejuízo na Venda";
+              elTitle.textContent =
+                "🚨 Alerta Crítico: Preço Atual gera Margem de Contribuição Negativa ou Nula";
+              elDesc.textContent = `Ao vender por ${formatBRL(m.currentPrice)}, cada unidade gera ${formatBRL(m.contribMarginCurrent)} de margem de contribuição após pagar o custo variável e as taxas de ${m.varExpensePct.toFixed(1)}%. O negócio nunca atingirá o Ponto de Equilíbrio nesse preço.`;
+            } else if (m.currentPrice < m.suggestedPrice * 0.98) {
+              const diff = m.suggestedPrice - m.currentPrice;
+              elBanner.classList.add("status-warn");
+              elStatusBadge.className = "badge badge-warn";
+              elStatusBadge.textContent = "Defasagem de Preço";
+              elTitle.textContent = `⚠️ Atenção: Preço Atual está ${formatBRL(diff)} abaixo do Preço Sugerido`;
+              elDesc.textContent = `Embora cubra os custos variáveis, a margem líquida real está abaixo da meta de ${m.marginPct.toFixed(1)}%. Reajustar o preço para ${formatBRL(m.suggestedPrice)} protege a rentabilidade e reduz o volume necessário no Ponto de Equilíbrio.`;
+            } else {
+              elBanner.classList.add("status-ok");
+              elStatusBadge.className = "badge badge-ok";
+              elStatusBadge.textContent = "Precificação Saudável";
+              elTitle.textContent =
+                "✅ Excelente! Preço Atual Praticado cobre custos e atinge a margem alvo";
+              elDesc.textContent =
+                m.allocatedFixedCost > 0
+                  ? `Com base nos custos fixos alocados de ${formatBRL(m.allocatedFixedCost)}/mês, você precisa vender ${m.breakEvenUnits} unidade(s) (${formatBRL(m.breakEvenRevenue)}) no preço sugerido para empatar receitas e custos totais.`
+                  : "Cadastre os Custos Fixos Mensais na Etapa 1 para visualizar quantas unidades precisa vender no mês para atingir o Ponto de Equilíbrio.";
+            }
+          } else {
+            elBanner.classList.add("status-ok");
+            elStatusBadge.className = "badge badge-ok";
+            elStatusBadge.textContent = "Preço Calculado";
+            elTitle.textContent = `✅ Preço Sugerido de ${formatBRL(m.suggestedPrice)} (Markup ${m.markupMultiplier.toFixed(2)}x)`;
+            elDesc.textContent =
+              m.allocatedFixedCost > 0
+                ? `Cada unidade vendida deixa ${formatBRL(m.contribMarginSuggested)} de Margem de Contribuição para pagar os ${formatBRL(m.allocatedFixedCost)} de custos fixos alocados, exigindo ${m.breakEvenUnits} unidade(s)/mês para o Ponto de Equilíbrio.`
+                : `Cada unidade vendida gera ${formatBRL(m.contribMarginSuggested)} (${m.contribMarginPctSuggested.toFixed(1)}%) de Margem de Contribuição. Cadastre custos fixos na Etapa 1 para apurar o Ponto de Equilíbrio.`;
+          }
+
+          // Atualiza dados do Gráfico Canvas
+          lastChartData = {
+            productName: inputs.name || "Simulação Atual",
+            suggestedPrice: m.suggestedPrice,
+            varCost: m.varCost,
+            varExpenseValue: m.varExpenseOnSuggested,
+            contribMargin: m.contribMarginSuggested,
+          };
+          document.getElementById("chartHeading").textContent =
+            `Composição Unitária — ${lastChartData.productName}`;
+          drawPriceChart();
+        }
+
+        /* ========================================================================
+         GRÁFICO CANVAS RESPONSIVO (HiDPI + ResizeObserver)
+         ======================================================================== */
+        function drawPriceChart() {
+          if (!elPriceCanvas || !elPriceChartContainer) return;
+          const rect = elPriceChartContainer.getBoundingClientRect();
+          const width = Math.max(220, Math.floor(rect.width));
+          const height = Math.max(165, Math.floor(rect.height));
+          const dpr = window.devicePixelRatio || 1;
+
+          elPriceCanvas.width = width * dpr;
+          elPriceCanvas.height = height * dpr;
+
+          const ctx = elPriceCanvas.getContext("2d");
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, width, height);
+
+          const total = Math.max(lastChartData.suggestedPrice, 1);
+          const rows = [
+            {
+              label: "Custo Variável Unitário",
+              value: lastChartData.varCost,
+              color: "#d97706",
+            },
+            {
+              label: "Despesas Variáveis (Taxas/Impostos)",
+              value: lastChartData.varExpenseValue,
+              color: "#7e22ce",
+            },
+            {
+              label: "Margem de Contribuição (Lucro + Fixos)",
+              value: Math.max(0, lastChartData.contribMargin),
+              color: "#0f766e",
+            },
+          ];
+
+          const rowH = height / rows.length;
+          const barH = 14;
+
+          rows.forEach((row, idx) => {
+            const yTop = idx * rowH + 6;
+            const pct =
+              lastChartData.suggestedPrice > 0 ? (row.value / total) * 100 : 0;
+
+            ctx.fillStyle = "#334155";
+            ctx.font =
+              "600 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            ctx.fillText(row.label, 0, yTop);
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font =
+              "700 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(
+              `${formatBRL(row.value)} (${pct.toFixed(1)}%)`,
+              width,
+              yTop,
+            );
+
+            const trackY = yTop + 19;
+            ctx.fillStyle = "#e2e8f0";
+            drawRoundedRect(ctx, 0, trackY, width, barH, 7);
+            ctx.fill();
+
+            const fillW =
+              row.value > 0
+                ? Math.max(8, width * Math.min(1, row.value / total))
+                : 0;
+            if (fillW > 0) {
+              ctx.fillStyle = row.color;
+              drawRoundedRect(ctx, 0, trackY, fillW, barH, 7);
+              ctx.fill();
+            }
+          });
+        }
+
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+          const radius = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          ctx.moveTo(x + radius, y);
+          ctx.lineTo(x + w - radius, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+          ctx.lineTo(x + w, y + h - radius);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+          ctx.lineTo(x + radius, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+          ctx.lineTo(x, y + radius);
+          ctx.quadraticCurveTo(x, y, x + radius, y);
+          ctx.closePath();
+        }
+
+        /* ========================================================================
+         RENDERIZAÇÃO SEÇÃO 3: PORTFÓLIO DE PRODUTOS PRECIFICADOS
+         ======================================================================== */
+        function renderPortfolio() {
+          const totalFixedCosts = getTotalFixedCosts();
+          elPortfolioCountLabel.textContent = `${products.length} produto(s) salvo(s)`;
+
+          if (products.length === 0) {
+            elPortfolioTableBody.innerHTML = `
+            <tr class="empty-row">
+              <td colspan="8">
+                <div class="empty-state">
+                  <strong>Nenhum produto ou serviço salvo no portfólio ainda.</strong><br />
+                  <span>Simule um item na Etapa 2 e clique em "Salvar Produto no Portfólio" ou carregue o exemplo prático.</span>
+                </div>
+              </td>
+            </tr>
+          `;
+            return;
+          }
+
+          elPortfolioTableBody.innerHTML = products
+            .map((prod) => {
+              const m = calculatePricingMetrics({
+                varCost: prod.varCost,
+                varExpensePct: prod.varExpensePct,
+                marginPct: prod.marginPct,
+                currentPrice: prod.currentPrice,
+                fixedSharePct: prod.fixedSharePct,
+                totalFixedCosts,
+              });
+
+              const badgeClass =
+                m.status === "ok"
+                  ? "badge-ok"
+                  : m.status === "warn"
+                    ? "badge-warn"
+                    : m.status === "danger"
+                      ? "badge-danger"
+                      : "badge-neutral";
+
+              return `
+              <tr>
+                <td data-label="Produto / Serviço">
+                  <strong>${escapeHTML(prod.name)}</strong><br />
+                  <small style="color: var(--text-muted);">
+                    Desp. Var.: ${m.varExpensePct.toFixed(1)}% • Margem Alvo: ${m.marginPct.toFixed(1)}%
+                  </small>
+                </td>
+                <td data-label="Custo Variável" class="text-right font-mono">${formatBRL(m.varCost)}</td>
+                <td data-label="Preço Atual" class="text-right font-mono">
+                  ${m.currentPrice > 0 ? formatBRL(m.currentPrice) : "—"}
+                </td>
+                <td data-label="Preço Sugerido" class="text-right font-mono" style="color: var(--brand-primary);">
+                  ${formatBRL(m.suggestedPrice)}
+                </td>
+                <td data-label="Margem Contrib." class="text-right font-mono">
+                  ${formatBRL(m.contribMarginSuggested)} (${m.contribMarginPctSuggested.toFixed(1)}%)
+                </td>
+                <td data-label="Ponto Equilíbrio" class="text-right font-mono">
+                  ${m.breakEvenUnits} un. (${formatBRL(m.breakEvenRevenue)})
+                </td>
+                <td data-label="Diagnóstico">
+                  <span class="badge ${badgeClass}">${escapeHTML(m.statusLabel)}</span>
+                </td>
+                <td class="text-right col-actions">
+                  <button
+                    type="button"
+                    class="btn btn-sm-action"
+                    data-load-prod="${escapeHTML(prod.id)}"
+                    title="Carregar no simulador"
+                  >
+                    Simular
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger-ghost"
+                    data-del-prod="${escapeHTML(prod.id)}"
+                    title="Excluir do portfólio"
+                  >
+                    Excluir
+                  </button>
+                </td>
+              </tr>
+            `;
+            })
+            .join("");
+        }
+
+        function renderAll() {
+          renderFixedCosts();
+          renderSimulator();
+          renderPortfolio();
+        }
+
+        /* ========================================================================
+         EXEMPLO PRÁTICO REALISTA (CONFEITARIA / PADARIA ARTESANAL MEI)
+         ======================================================================== */
+        function loadPracticalSample() {
+          if (!elBusinessName.value.trim()) {
+            elBusinessName.value = "Confeitaria & Café Sabor Local MEI";
+            saveBusinessName();
+          }
+
+          fixedCosts = [
+            {
+              id: "fc-1",
+              desc: "Aluguel e Condomínio do Ponto Comercial",
+              amount: 1100.0,
+            },
+            {
+              id: "fc-2",
+              desc: "Energia Elétrica, Água e Gás (Parcela Fixa)",
+              amount: 420.0,
+            },
+            { id: "fc-3", desc: "Internet Fibra e Sistema PDV", amount: 140.0 },
+            { id: "fc-4", desc: "Guia Mensal DAS MEI", amount: 75.9 },
+            {
+              id: "fc-5",
+              desc: "Pró-Labore Mensal do Empreendedor",
+              amount: 2200.0,
+            },
+          ];
+
+          products = [
+            {
+              id: "prod-1",
+              name: "Bolo Caseiro de Cenoura com Cobertura (Unidade)",
+              varCost: 11.5,
+              varExpensePct: 4.5,
+              marginPct: 28,
+              currentPrice: 22.0,
+              fixedSharePct: 40,
+            },
+            {
+              id: "prod-2",
+              name: "Kit Festa 20 Salgados + Refrigerante",
+              varCost: 16.8,
+              varExpensePct: 4.5,
+              marginPct: 25,
+              currentPrice: 28.0,
+              fixedSharePct: 35,
+            },
+            {
+              id: "prod-3",
+              name: "Torta Gelada Especial (Fatia 200g)",
+              varCost: 5.4,
+              varExpensePct: 4.5,
+              marginPct: 30,
+              currentPrice: 7.5,
+              fixedSharePct: 25,
+            },
+          ];
+
+          // Preenche o simulador com o primeiro produto do exemplo
+          const first = products[0];
+          elProdName.value = first.name;
+          elProdVarCost.value = formatBRL(first.varCost);
+          elProdVarExpensePct.value = String(first.varExpensePct);
+          elProdMarginPct.value = String(first.marginPct);
+          elProdCurrentPrice.value = formatBRL(first.currentPrice);
+          elProdFixedSharePct.value = String(first.fixedSharePct);
+
+          saveState();
+          renderAll();
+          showToast("Exemplo prático carregado com custos fixos e 3 produtos!");
+        }
+
+        /* ========================================================================
+         EVENTOS E INTERAÇÕES
+         ======================================================================== */
+        attachBRLMask(elFcAmount);
+        attachBRLMask(elProdVarCost, renderSimulator);
+        attachBRLMask(elProdCurrentPrice, renderSimulator);
+
+        elProdName.addEventListener("input", renderSimulator);
+        elProdVarExpensePct.addEventListener("input", renderSimulator);
+        elProdMarginPct.addEventListener("input", renderSimulator);
+        elProdFixedSharePct.addEventListener("input", renderSimulator);
+        elBusinessName.addEventListener("input", saveBusinessName);
+
+        // Adicionar Custo Fixo
+        elFixedCostForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const desc = elFcDesc.value.trim();
+          const amount = parseBRLInput(elFcAmount.value);
+
+          if (!desc) {
+            showToast("Informe a descrição do custo fixo mensal.", true);
+            elFcDesc.focus();
+            return;
+          }
+          if (amount <= 0) {
+            showToast("Informe um valor maior que R$ 0,00.", true);
+            elFcAmount.focus();
+            return;
+          }
+
+          fixedCosts.push({
+            id:
+              "fc-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+            desc,
+            amount,
+          });
+
+          saveState();
+          renderAll();
+          elFcDesc.value = "";
+          elFcAmount.value = "";
+          elFcDesc.focus();
+          showToast("Custo fixo adicionado ao total mensal!");
+        });
+
+        // Excluir Custo Fixo
+        elFixedCostList.addEventListener("click", function (e) {
+          const btn = e.target.closest("[data-del-fixed]");
+          if (!btn) return;
+          const id = btn.getAttribute("data-del-fixed");
+          fixedCosts = fixedCosts.filter((item) => item.id !== id);
+          saveState();
+          renderAll();
+          showToast("Custo fixo removido.");
+        });
+
+        // Salvar Produto no Portfólio
+        elProductSimForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const inputs = getSimulatorInputs();
+          const m = calculatePricingMetrics(inputs);
+
+          if (!inputs.name) {
+            showToast("Informe o nome do produto ou serviço.", true);
+            elProdName.focus();
+            return;
+          }
+          if (inputs.varCost <= 0) {
+            showToast(
+              "Informe um Custo Variável Unitário maior que R$ 0,00.",
+              true,
+            );
+            elProdVarCost.focus();
+            return;
+          }
+          if (m.isInvalidDenominator) {
+            showToast(
+              "Ajuste os percentuais: Despesas Variáveis + Margem devem somar menos de 100%.",
+              true,
+            );
+            return;
+          }
+
+          const existingIndex = products.findIndex(
+            (p) => p.name.toLowerCase() === inputs.name.toLowerCase(),
+          );
+
+          const productObj = {
+            id:
+              existingIndex >= 0
+                ? products[existingIndex].id
+                : "prod-" + Date.now(),
+            name: inputs.name,
+            varCost: inputs.varCost,
+            varExpensePct: inputs.varExpensePct,
+            marginPct: inputs.marginPct,
+            currentPrice: inputs.currentPrice,
+            fixedSharePct: inputs.fixedSharePct,
+          };
+
+          if (existingIndex >= 0) {
+            products[existingIndex] = productObj;
+            showToast("Produto atualizado no portfólio!");
+          } else {
+            products.unshift(productObj);
+            showToast("Produto salvo no portfólio!");
+          }
+
+          saveState();
+          renderPortfolio();
+        });
+
+        // Ações na Tabela/Cards do Portfólio (Simular ou Excluir)
+        elPortfolioTableBody.addEventListener("click", function (e) {
+          const btnLoad = e.target.closest("[data-load-prod]");
+          if (btnLoad) {
+            const id = btnLoad.getAttribute("data-load-prod");
+            const prod = products.find((p) => p.id === id);
+            if (!prod) return;
+
+            elProdName.value = prod.name;
+            elProdVarCost.value = formatBRL(prod.varCost);
+            elProdVarExpensePct.value = String(prod.varExpensePct);
+            elProdMarginPct.value = String(prod.marginPct);
+            elProdCurrentPrice.value =
+              prod.currentPrice > 0 ? formatBRL(prod.currentPrice) : "";
+            elProdFixedSharePct.value = String(prod.fixedSharePct || 100);
+
+            renderSimulator();
+            elProductSimForm.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+            });
+            showToast(`"${prod.name}" carregado no simulador!`);
+            return;
+          }
+
+          const btnDel = e.target.closest("[data-del-prod]");
+          if (btnDel) {
+            const id = btnDel.getAttribute("data-del-prod");
+            openConfirmModal(
+              "Excluir produto do portfólio",
+              "Deseja realmente remover este item precificado?",
+              () => {
+                products = products.filter((p) => p.id !== id);
+                saveState();
+                renderPortfolio();
+                showToast("Produto removido do portfólio.");
+              },
+            );
+          }
+        });
+
+        // Botão Carregar Exemplo Prático
+        document
+          .getElementById("btnLoadSample")
+          .addEventListener("click", function () {
+            if (fixedCosts.length > 0 || products.length > 0) {
+              openConfirmModal(
+                "Substituir dados atuais?",
+                "Já existem custos fixos ou produtos salvos. Deseja substituí-los pelo exemplo prático?",
+                loadPracticalSample,
+              );
+            } else {
+              loadPracticalSample();
+            }
+          });
+
+        // Botão Backup JSON
+        document
+          .getElementById("btnExportJson")
+          .addEventListener("click", function () {
+            const payload = {
+              app: "Calculadora de Custos, Margem e Ponto de Equilíbrio",
+              exportedAt: new Date().toISOString(),
+              businessName: elBusinessName.value.trim(),
+              fixedCosts,
+              products,
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], {
+              type: "application/json",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `backup-precificacao-custos-${getTodayISO()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast("Backup (.json) exportado com sucesso!");
+          });
+
+        // Botão Importar JSON
+        const elFileImport = document.getElementById("fileImportInput");
+        document
+          .getElementById("btnImportJson")
+          .addEventListener("click", () => elFileImport.click());
+
+        elFileImport.addEventListener("change", function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            try {
+              const parsed = JSON.parse(evt.target.result);
+              if (
+                !parsed ||
+                (!Array.isArray(parsed.fixedCosts) &&
+                  !Array.isArray(parsed.products))
+              ) {
+                throw new Error("Formato inválido");
+              }
+              fixedCosts = Array.isArray(parsed.fixedCosts)
+                ? parsed.fixedCosts
+                : [];
+              products = Array.isArray(parsed.products) ? parsed.products : [];
+              if (typeof parsed.businessName === "string") {
+                elBusinessName.value = parsed.businessName;
+                saveBusinessName();
+              }
+              saveState();
+              renderAll();
+              showToast("Dados importados com sucesso!");
+            } catch (err) {
+              showToast("Arquivo JSON inválido ou incompatível.", true);
+            } finally {
+              elFileImport.value = "";
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Botão Imprimir / PDF
+        document
+          .getElementById("btnPrintReport")
+          .addEventListener("click", function () {
+            const biz =
+              elBusinessName.value.trim() || "Empreendimento não identificado";
+            const today = formatDateBR(getTodayISO());
+            document.getElementById("printMetaInfo").textContent =
+              `Empreendimento: ${biz} | Emitido em: ${today}`;
+            window.print();
+          });
+
+        // Botão Limpar Tudo
+        document
+          .getElementById("btnClearAll")
+          .addEventListener("click", function () {
+            openConfirmModal(
+              "Limpar todos os dados",
+              "Isso apagará todos os custos fixos, produtos salvos e o formulário atual. Deseja continuar?",
+              () => {
+                fixedCosts = [];
+                products = [];
+                elProdName.value = "";
+                elProdVarCost.value = "";
+                elProdVarExpensePct.value = "5";
+                elProdMarginPct.value = "25";
+                elProdCurrentPrice.value = "";
+                elProdFixedSharePct.value = "100";
+                saveState();
+                renderAll();
+                showToast("Todos os dados foram limpos.");
+              },
+            );
+          });
+
+        // Eventos do Modal
+        elModalCancelBtn.addEventListener("click", closeConfirmModal);
+        elConfirmModal.addEventListener("click", function (e) {
+          if (e.target === elConfirmModal) closeConfirmModal();
+        });
+        elModalConfirmBtn.addEventListener("click", function () {
+          if (typeof pendingModalAction === "function") {
+            pendingModalAction();
+          }
+          closeConfirmModal();
+        });
+
+        /* ========================================================================
+         INICIALIZAÇÃO E OBSERVADOR DE REDIMENSIONAMENTO DO CANVAS
+         ======================================================================== */
+        if (typeof ResizeObserver !== "undefined" && elPriceChartContainer) {
+          const ro = new ResizeObserver(() => drawPriceChart());
+          ro.observe(elPriceChartContainer);
+        } else {
+          window.addEventListener("resize", drawPriceChart);
+        }
+
+        loadState();
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>

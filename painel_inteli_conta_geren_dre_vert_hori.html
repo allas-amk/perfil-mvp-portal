@@ -1,0 +1,1402 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Inteligência Contábil Gerencial: DRE Vertical/Horizontal, Liquidez e Plano
+      30/60/90 Dias
+    </title>
+    <style>
+      :root {
+        --bg-page: #f1f5f9;
+        --bg-card: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #1e3a8a;
+        --primary-hover: #1d4ed8;
+        --green: #047857;
+        --green-bg: #ecfdf5;
+        --green-border: #a7f3d0;
+        --red: #b91c1c;
+        --red-bg: #fef2f2;
+        --red-border: #fecaca;
+        --amber: #b45309;
+        --amber-bg: #fffbeb;
+        --amber-border: #fde68a;
+        --indigo: #4338ca;
+        --indigo-bg: #eef2ff;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        padding-bottom: 2.5rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 0.85rem;
+        min-width: 0;
+      }
+
+      /* Header */
+      header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        color: #ffffff;
+        padding: 1.15rem 0;
+        margin-bottom: 1.1rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+      }
+
+      .header-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        min-width: 0;
+      }
+
+      .header-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #e0f2fe;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        margin-bottom: 0.35rem;
+        max-width: 100%;
+      }
+
+      header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.25;
+        word-wrap: break-word;
+      }
+
+      header p {
+        font-size: 0.82rem;
+        color: #cbd5e1;
+        margin-top: 0.2rem;
+      }
+
+      .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .header-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+        header h1 {
+          font-size: 1.45rem;
+        }
+        .header-actions {
+          display: flex;
+          flex-wrap: wrap;
+          width: auto;
+          justify-content: flex-end;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.56rem 0.78rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.25;
+        min-width: 0;
+      }
+
+      .btn-header {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+
+      .btn-header:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .btn-header-accent {
+        background: #10b981;
+        color: #06281e;
+        border-color: #10b981;
+      }
+
+      .btn-header-accent:hover {
+        background: #34d399;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+        width: 100%;
+        padding: 0.72rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+
+      .btn-sm {
+        padding: 0.34rem 0.58rem;
+        font-size: 0.74rem;
+        border-radius: 6px;
+      }
+
+      .btn-danger-soft {
+        background: var(--red-bg);
+        color: var(--red);
+        border-color: var(--red-border);
+      }
+
+      /* Cards & Grids */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1rem;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .card-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        margin-bottom: 0.85rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      @media (min-width: 640px) {
+        .card-header {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .card-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .card-subtitle {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 960px) {
+        .grid-2 {
+          grid-template-columns: 400px 1fr;
+          align-items: start;
+        }
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 640px) {
+        .grid-3 {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 540px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.9rem;
+        box-shadow: var(--shadow);
+        border-left: 4px solid var(--primary);
+        min-width: 0;
+      }
+
+      .kpi-card.green {
+        border-left-color: var(--green);
+      }
+      .kpi-card.amber {
+        border-left-color: var(--amber);
+      }
+      .kpi-card.indigo {
+        border-left-color: var(--indigo);
+      }
+      .kpi-card.red {
+        border-left-color: var(--red);
+      }
+
+      .kpi-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--text-secondary);
+      }
+
+      .kpi-value {
+        font-size: 1.28rem;
+        font-weight: 800;
+        margin: 0.25rem 0;
+        word-break: break-word;
+      }
+
+      .kpi-foot {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      /* Form Controls */
+      .form-group {
+        margin-bottom: 0.72rem;
+        min-width: 0;
+      }
+
+      label {
+        display: block;
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.24rem;
+      }
+
+      input {
+        width: 100%;
+        max-width: 100%;
+        padding: 0.52rem 0.68rem;
+        font-size: 0.88rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--text-primary);
+        min-width: 0;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+      }
+
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+
+      @media (min-width: 440px) {
+        .form-row-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      /* Alert / Parecer */
+      .alert-box {
+        border-radius: var(--radius);
+        padding: 0.9rem 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--green-border);
+        background: var(--green-bg);
+        color: #064e3b;
+        font-size: 0.86rem;
+      }
+
+      .alert-box.warn {
+        border-color: var(--amber-border);
+        background: var(--amber-bg);
+        color: #78350f;
+      }
+
+      .alert-box.danger {
+        border-color: var(--red-border);
+        background: var(--red-bg);
+        color: #7f1d1d;
+      }
+
+      .alert-title {
+        font-weight: 700;
+        font-size: 0.92rem;
+        margin-bottom: 0.25rem;
+      }
+
+      /* Action Plan 30/60/90 */
+      .plan-box {
+        border: 1px solid var(--border);
+        background: var(--bg-subtle);
+        border-radius: 10px;
+        padding: 0.8rem;
+        min-width: 0;
+      }
+
+      .plan-box h4 {
+        font-size: 0.82rem;
+        font-weight: 800;
+        color: var(--indigo);
+        margin-bottom: 0.35rem;
+        text-transform: uppercase;
+      }
+
+      .plan-box p {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+      }
+
+      /* Period Selector Pills */
+      .period-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-bottom: 0.8rem;
+      }
+
+      .period-pill {
+        padding: 0.35rem 0.65rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .period-pill.active {
+        background: var(--primary);
+        color: #ffffff;
+        border-color: var(--primary);
+      }
+
+      /* Canvas */
+      .canvas-wrap {
+        width: 100%;
+        height: 205px;
+        position: relative;
+        min-width: 0;
+      }
+
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* Responsive DRE Table -> Mobile Cards (< 768px) */
+      .table-wrap {
+        width: 100%;
+        min-width: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      @media (max-width: 767px) {
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody tr {
+          background: var(--bg-subtle);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 0.65rem;
+          margin-bottom: 0.55rem;
+        }
+
+        tbody tr.subtotal-row {
+          background: #eef2ff;
+          border-color: #c7d2fe;
+        }
+
+        tbody td {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.24rem 0;
+          border-bottom: 1px dashed #e2e8f0;
+          font-size: 0.82rem;
+          text-align: right;
+        }
+
+        tbody td:last-child {
+          border-bottom: none;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          font-weight: 600;
+          color: var(--text-muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+      }
+
+      @media (min-width: 768px) {
+        th {
+          text-align: left;
+          font-size: 0.72rem;
+          text-transform: uppercase;
+          color: var(--text-muted);
+          padding: 0.58rem 0.5rem;
+          border-bottom: 2px solid var(--border);
+        }
+
+        th.num,
+        td.num {
+          text-align: right;
+        }
+
+        td {
+          padding: 0.56rem 0.5rem;
+          font-size: 0.82rem;
+          border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr.subtotal-row td {
+          background: #f8fafc;
+          font-weight: 700;
+          border-top: 1px solid #cbd5e1;
+          border-bottom: 2px solid #cbd5e1;
+        }
+      }
+
+      .text-green {
+        color: var(--green);
+        font-weight: 700;
+      }
+      .text-red {
+        color: var(--red);
+        font-weight: 700;
+      }
+      .text-indigo {
+        color: var(--indigo);
+        font-weight: 700;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 1.5rem 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.86rem;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+        }
+        header {
+          background: #0f172a !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .card,
+        .kpi-card,
+        .alert-box,
+        .plan-box {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-inner">
+        <div>
+          <span class="header-badge"
+            >Projeto de Extensão II • Ciências Contábeis (ODS 8)</span
+          >
+          <h1>
+            Inteligência Contábil Gerencial: DRE, Liquidez & Plano 30/60/90 Dias
+          </h1>
+          <p>
+            Análise Vertical (AV) e Horizontal (AH), Liquidez Corrente/Imediata
+            e Plano de Ação Estruturado
+          </p>
+        </div>
+        <div class="header-actions no-print">
+          <button type="button" class="btn btn-header-accent" id="btnLoadDemo">
+            Carregar 3 Meses
+          </button>
+          <button type="button" class="btn btn-header" onclick="window.print()">
+            Imprimir / PDF
+          </button>
+          <button type="button" class="btn btn-header" id="btnExportJson">
+            Backup JSON
+          </button>
+          <label class="btn btn-header" style="margin: 0; cursor: pointer">
+            Restaurar JSON
+            <input
+              type="file"
+              id="inputImportJson"
+              accept=".json"
+              style="display: none"
+            />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- KPIs do Mês Selecionado -->
+      <section class="kpi-grid">
+        <div class="kpi-card indigo">
+          <div class="kpi-label">Margem Operacional / EBITDA</div>
+          <div class="kpi-value text-indigo" id="kpiEbitda">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiEbitdaSub">
+            Geração operacional antes de juros/IR
+          </div>
+        </div>
+
+        <div class="kpi-card green">
+          <div class="kpi-label">Resultado Líquido do Período</div>
+          <div class="kpi-value" id="kpiNetResult">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiNetMargin">
+            Margem Líquida (AV): 0,0%
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Liquidez Corrente / Imediata</div>
+          <div class="kpi-value" id="kpiLiquidity">0,00x / 0,00x</div>
+          <div class="kpi-foot" id="kpiLiquiditySub">
+            Ativo Circulante ÷ Passivo Circulante
+          </div>
+        </div>
+
+        <div class="kpi-card amber">
+          <div class="kpi-label">Variação Receita (AH)</div>
+          <div class="kpi-value" id="kpiAhRev">—</div>
+          <div class="kpi-foot" id="kpiAhSub">Comparado ao mês anterior</div>
+        </div>
+      </section>
+
+      <!-- Parecer Técnico -->
+      <section class="alert-box" id="mgmtAlert">
+        <div class="alert-title" id="mgmtAlertTitle">
+          Parecer Técnico Gerencial
+        </div>
+        <div id="mgmtAlertText">
+          Cadastre fechamentos mensais ou clique em "Carregar 3 Meses" para
+          gerar a DRE Vertical/Horizontal, indicadores de liquidez e o plano de
+          ação 30/60/90 dias.
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <!-- Formulário de Fechamento Mensal -->
+        <section class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">1. Registrar Fechamento Mensal</h2>
+              <p class="card-subtitle">
+                Consolide DRE, depreciação e posição de curto prazo
+              </p>
+            </div>
+          </div>
+
+          <form id="periodForm">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="pMonth">Competência (AAAA-MM) *</label>
+                <input type="month" id="pMonth" required />
+              </div>
+              <div class="form-group">
+                <label for="pGrossRev">Receita Bruta (R$) *</label>
+                <input type="text" id="pGrossRev" required placeholder="0,00" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="pDeductions">Deduções / Impostos (R$)</label>
+                <input type="text" id="pDeductions" placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label for="pVarCost">Custos Variáveis / CMV (R$)</label>
+                <input type="text" id="pVarCost" placeholder="0,00" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="pFixedExp">Despesas Fixas Operac. (R$)</label>
+                <input type="text" id="pFixedExp" placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label for="pDepreciation"
+                  >Depreciação / Amortização (R$)</label
+                >
+                <input type="text" id="pDepreciation" placeholder="0,00" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="pFinResult"
+                  >Receitas/Desp. Fin. / IR (líq. R$)</label
+                >
+                <input type="text" id="pFinResult" placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label for="pCash">Caixa e Equivalentes (R$)</label>
+                <input type="text" id="pCash" placeholder="0,00" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="pReceivables"
+                  >Contas a Receber + Estoque (R$)</label
+                >
+                <input type="text" id="pReceivables" placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label for="pShortDebt"
+                  >Passivo Circulante / Dívidas CP (R$)</label
+                >
+                <input type="text" id="pShortDebt" placeholder="0,00" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              + Salvar Competência
+            </button>
+          </form>
+        </section>
+
+        <!-- Coluna Direita: Seleção de Período + DRE AV/AH + Gráfico + Plano 30/60/90 -->
+        <div style="min-width: 0">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">
+                  2. DRE Gerencial (Análise Vertical AV & Horizontal AH)
+                </h2>
+                <p class="card-subtitle">
+                  AV = % sobre Receita Líquida | AH = variação % vs. mês
+                  anterior
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-danger-soft btn-sm no-print"
+                id="btnDeleteSelected"
+              >
+                Excluir Mês
+              </button>
+            </div>
+
+            <div class="period-bar no-print" id="periodSelector"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Linha Contábil</th>
+                    <th class="num">Valor (R$)</th>
+                    <th class="num">AV (% RL)</th>
+                    <th class="num">AH vs. Ant.</th>
+                  </tr>
+                </thead>
+                <tbody id="dreTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">3. Evolução Gerencial & Liquidez</h2>
+                <p class="card-subtitle">
+                  Comparativo visual de Receita Líquida, EBITDA e Resultado
+                  Líquido
+                </p>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="dreChart"></canvas>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">
+                  4. Plano de Ação Estruturado (30 / 60 / 90 Dias)
+                </h2>
+                <p class="card-subtitle">
+                  Diretrizes práticas derivadas dos indicadores contábeis e de
+                  liquidez
+                </p>
+              </div>
+            </div>
+            <div class="grid-3" id="actionPlanGrid"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = "extensao_contabeis_dre_gerencial_v1";
+        let periods = [];
+        let selectedId = null;
+
+        const elForm = document.getElementById("periodForm");
+        const elMonth = document.getElementById("pMonth");
+        const elGrossRev = document.getElementById("pGrossRev");
+        const elDeductions = document.getElementById("pDeductions");
+        const elVarCost = document.getElementById("pVarCost");
+        const elFixedExp = document.getElementById("pFixedExp");
+        const elDepreciation = document.getElementById("pDepreciation");
+        const elFinResult = document.getElementById("pFinResult");
+        const elCash = document.getElementById("pCash");
+        const elReceivables = document.getElementById("pReceivables");
+        const elShortDebt = document.getElementById("pShortDebt");
+
+        function formatBRL(v) {
+          return Number(v || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        }
+
+        function parseBRL(str) {
+          if (typeof str === "number") return str;
+          const clean = String(str || "")
+            .replace(/[^\d,-]/g, "")
+            .replace(/\./g, "")
+            .replace(",", ".");
+          const n = parseFloat(clean);
+          return isNaN(n) ? 0 : n;
+        }
+
+        function maskCurrency(input) {
+          input.addEventListener("input", () => {
+            const digits = input.value.replace(/\D/g, "");
+            if (!digits) {
+              input.value = "";
+              return;
+            }
+            const num = parseInt(digits, 10) / 100;
+            input.value = num.toLocaleString("pt-BR", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+          });
+        }
+
+        function saveData() {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(periods));
+        }
+
+        function loadData() {
+          try {
+            const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (Array.isArray(raw)) periods = raw;
+          } catch (e) {
+            console.warn(e);
+          }
+          periods.sort((a, b) => a.month.localeCompare(b.month));
+          if (!selectedId && periods.length > 0) {
+            selectedId = periods[periods.length - 1].id;
+          }
+        }
+
+        function computePeriodMetrics(p) {
+          const grossRev = Number(p.grossRev) || 0;
+          const deductions = Number(p.deductions) || 0;
+          const varCost = Number(p.varCost) || 0;
+          const fixedExp = Number(p.fixedExp) || 0;
+          const depreciation = Number(p.depreciation) || 0;
+          const finResult = Number(p.finResult) || 0;
+          const cash = Number(p.cash) || 0;
+          const receivables = Number(p.receivables) || 0;
+          const shortDebt = Number(p.shortDebt) || 0;
+
+          const netRev = grossRev - deductions;
+          const grossProfit = netRev - varCost;
+          const opResult = grossProfit - fixedExp - depreciation;
+          const ebitda = opResult + depreciation;
+          const netResult = opResult + finResult;
+
+          const currentAssets = cash + receivables;
+          const liqCorrente =
+            shortDebt > 0
+              ? currentAssets / shortDebt
+              : currentAssets > 0
+                ? 9.99
+                : 0;
+          const liqImediata =
+            shortDebt > 0 ? cash / shortDebt : cash > 0 ? 9.99 : 0;
+
+          return {
+            ...p,
+            grossRev,
+            deductions,
+            netRev,
+            varCost,
+            grossProfit,
+            fixedExp,
+            depreciation,
+            ebitda,
+            opResult,
+            finResult,
+            netResult,
+            cash,
+            receivables,
+            currentAssets,
+            shortDebt,
+            liqCorrente,
+            liqImediata,
+          };
+        }
+
+        function calcAH(currVal, prevVal) {
+          if (prevVal === undefined || prevVal === null || prevVal === 0)
+            return null;
+          return ((currVal - prevVal) / Math.abs(prevVal)) * 100;
+        }
+
+        function fmtAH(pct) {
+          if (pct === null || isNaN(pct)) return "—";
+          const sign = pct > 0 ? "+" : "";
+          return `${sign}${pct.toFixed(1)}%`;
+        }
+
+        function renderAll() {
+          periods.sort((a, b) => a.month.localeCompare(b.month));
+          const enriched = periods.map(computePeriodMetrics);
+
+          const selectorEl = document.getElementById("periodSelector");
+          if (enriched.length === 0) {
+            selectorEl.innerHTML = "";
+            document.getElementById("dreTableBody").innerHTML =
+              `<tr><td colspan="4" class="empty-state">Nenhuma competência cadastrada. Use "Carregar 3 Meses" ou preencha o formulário ao lado.</td></tr>`;
+            document.getElementById("actionPlanGrid").innerHTML = `
+            <div class="plan-box"><h4>30 Dias — Diagnóstico e Caixa</h4><p>Conclua o levantamento mensal de receitas, custos e obrigações de curto prazo.</p></div>
+            <div class="plan-box"><h4>60 Dias — Margem e Custos</h4><p>Revise itens de maior impacto na DRE e negocie prazos com fornecedores.</p></div>
+            <div class="plan-box"><h4>90 Dias — Expansão Sustentável</h4><p>Estabilize a liquidez corrente e defina metas horizontais de crescimento.</p></div>
+          `;
+            drawChart([]);
+            return;
+          }
+
+          let idx = enriched.findIndex((x) => x.id === selectedId);
+          if (idx === -1) {
+            idx = enriched.length - 1;
+            selectedId = enriched[idx].id;
+          }
+
+          const curr = enriched[idx];
+          const prev = idx > 0 ? enriched[idx - 1] : null;
+
+          selectorEl.innerHTML = enriched
+            .map((p) => {
+              const active = p.id === curr.id ? "active" : "";
+              return `<button type="button" class="period-pill ${active}" onclick="window.__selectPeriod('${p.id}')">${p.month}</button>`;
+            })
+            .join("");
+
+          // KPIs
+          document.getElementById("kpiEbitda").textContent = formatBRL(
+            curr.ebitda,
+          );
+          document.getElementById("kpiEbitdaSub").textContent =
+            curr.netRev > 0
+              ? `Margem EBITDA: ${((curr.ebitda / curr.netRev) * 100).toFixed(1)}%`
+              : "Sem receita líquida";
+
+          const netEl = document.getElementById("kpiNetResult");
+          netEl.textContent = formatBRL(curr.netResult);
+          netEl.className =
+            "kpi-value " + (curr.netResult >= 0 ? "text-green" : "text-red");
+          const netMarginPct =
+            curr.netRev > 0 ? (curr.netResult / curr.netRev) * 100 : 0;
+          document.getElementById("kpiNetMargin").textContent =
+            `Margem Líquida (AV): ${netMarginPct.toFixed(1)}%`;
+
+          document.getElementById("kpiLiquidity").textContent =
+            `${curr.liqCorrente.toFixed(2)}x / ${curr.liqImediata.toFixed(2)}x`;
+          document.getElementById("kpiLiquiditySub").textContent =
+            `Ativo Circ.: ${formatBRL(curr.currentAssets)} | Passivo CP: ${formatBRL(curr.shortDebt)}`;
+
+          const ahRev = calcAH(curr.netRev, prev ? prev.netRev : null);
+          const ahEl = document.getElementById("kpiAhRev");
+          ahEl.textContent = fmtAH(ahRev);
+          ahEl.className =
+            "kpi-value " +
+            (ahRev === null ? "" : ahRev >= 0 ? "text-green" : "text-red");
+          document.getElementById("kpiAhSub").textContent = prev
+            ? `Anterior (${prev.month}): ${formatBRL(prev.netRev)}`
+            : "Primeiro período da série";
+
+          // Parecer
+          const alertBox = document.getElementById("mgmtAlert");
+          const titleEl = document.getElementById("mgmtAlertTitle");
+          const textEl = document.getElementById("mgmtAlertText");
+          alertBox.className = "alert-box";
+
+          if (curr.netResult < 0 || curr.liqCorrente < 1.0) {
+            alertBox.classList.add("danger");
+            titleEl.textContent =
+              "DIAGNÓSTICO CRÍTICO: Pressão no Resultado ou na Liquidez de Curto Prazo";
+            textEl.textContent = `Na competência ${curr.month}, o Resultado Líquido é de ${formatBRL(curr.netResult)} (${netMarginPct.toFixed(1)}%) e a Liquidez Corrente está em ${curr.liqCorrente.toFixed(2)}x. Priorize controle de custos/despesas, renegociação de passivos de curto prazo e proteção do caixa imediato.`;
+          } else if (netMarginPct < 10 || curr.liqCorrente < 1.3) {
+            alertBox.classList.add("warn");
+            titleEl.textContent =
+              "DIAGNÓSTICO DE ATENÇÃO: Margem ou Liquidez com Folga Limitada";
+            textEl.textContent = `A competência ${curr.month} encerra com Resultado Líquido positivo de ${formatBRL(curr.netResult)} (${netMarginPct.toFixed(1)}%) e Liquidez Corrente de ${curr.liqCorrente.toFixed(2)}x. Recomenda-se ampliar a margem de contribuição e reforçar a reserva de liquidez antes de assumir novos compromissos fixos.`;
+          } else {
+            titleEl.textContent =
+              "DIAGNÓSTICO FAVORÁVEL: Rentabilidade e Liquidez Saudáveis";
+            textEl.textContent = `Na competência ${curr.month}, o negócio registra EBITDA de ${formatBRL(curr.ebitda)}, Resultado Líquido de ${formatBRL(curr.netResult)} (${netMarginPct.toFixed(1)}%) e Liquidez Corrente de ${curr.liqCorrente.toFixed(2)}x, sustentando crescimento planejado.`;
+          }
+
+          // DRE AV & AH
+          const rows = [
+            {
+              label: "Receita Bruta",
+              val: curr.grossRev,
+              prevVal: prev?.grossRev,
+              sub: false,
+            },
+            {
+              label: "(−) Deduções / Impostos",
+              val: -curr.deductions,
+              prevVal: prev ? -prev.deductions : null,
+              sub: false,
+            },
+            {
+              label: "(=) Receita Líquida (Base AV 100%)",
+              val: curr.netRev,
+              prevVal: prev?.netRev,
+              sub: true,
+            },
+            {
+              label: "(−) Custos Variáveis / CMV",
+              val: -curr.varCost,
+              prevVal: prev ? -prev.varCost : null,
+              sub: false,
+            },
+            {
+              label: "(=) Lucro / Margem Bruta",
+              val: curr.grossProfit,
+              prevVal: prev?.grossProfit,
+              sub: true,
+            },
+            {
+              label: "(−) Despesas Fixas Operacionais",
+              val: -curr.fixedExp,
+              prevVal: prev ? -prev.fixedExp : null,
+              sub: false,
+            },
+            {
+              label: "(−) Depreciação / Amortização",
+              val: -curr.depreciation,
+              prevVal: prev ? -prev.depreciation : null,
+              sub: false,
+            },
+            {
+              label: "(=) EBITDA Gerencial",
+              val: curr.ebitda,
+              prevVal: prev?.ebitda,
+              sub: true,
+            },
+            {
+              label: "(=) Resultado Operacional (EBIT)",
+              val: curr.opResult,
+              prevVal: prev?.opResult,
+              sub: false,
+            },
+            {
+              label: "(+/−) Resultado Financeiro / IR",
+              val: curr.finResult,
+              prevVal: prev?.finResult,
+              sub: false,
+            },
+            {
+              label: "(=) Resultado Líquido do Período",
+              val: curr.netResult,
+              prevVal: prev?.netResult,
+              sub: true,
+            },
+          ];
+
+          const baseAv = curr.netRev !== 0 ? Math.abs(curr.netRev) : 1;
+
+          document.getElementById("dreTableBody").innerHTML = rows
+            .map((r) => {
+              const avPct = (r.val / baseAv) * 100;
+              const ahPct = calcAH(r.val, r.prevVal);
+              const valCls =
+                r.val > 0 ? "text-green" : r.val < 0 ? "text-red" : "";
+              const subCls = r.sub ? "subtotal-row" : "";
+
+              return `
+            <tr class="${subCls}">
+              <td data-label="Linha Contábil">${r.label}</td>
+              <td data-label="Valor (R$)" class="num ${valCls}">${formatBRL(r.val)}</td>
+              <td data-label="AV (% RL)" class="num">${avPct.toFixed(1)}%</td>
+              <td data-label="AH vs. Ant." class="num">${fmtAH(ahPct)}</td>
+            </tr>
+          `;
+            })
+            .join("");
+
+          // Plano de Ação 30 / 60 / 90 dias
+          const p30 =
+            curr.liqCorrente < 1.2
+              ? `Mapear todas as obrigações de curto prazo (${formatBRL(curr.shortDebt)}), acelerar recebíveis pendentes (${formatBRL(curr.receivables)}) e manter reserva mínima em caixa (${formatBRL(curr.cash)}).`
+              : `Consolidar o fechamento mensal padronizado, conciliar caixa e bancos semanalmente e monitorar a margem bruta (${curr.netRev > 0 ? ((curr.grossProfit / curr.netRev) * 100).toFixed(1) : "0.0"}%).`;
+
+          const p60 =
+            netMarginPct < 15
+              ? `Revisar precificação e custos variáveis (${formatBRL(curr.varCost)}), cortar despesas fixas não essenciais (${formatBRL(curr.fixedExp)}) e renegociar prazos com fornecedores.`
+              : `Otimizar o mix de produtos/serviços de maior contribuição e reduzir desperdícios operacionais para elevar o EBITDA (${formatBRL(curr.ebitda)}).`;
+
+          const p90 =
+            curr.netResult >= 0
+              ? `Definir meta de crescimento horizontal (AH) para o próximo trimestre, estruturar reserva de capital de giro e formalizar retirada mensal sustentável de pró-labore.`
+              : `Reavaliar a estrutura de custos fixos versus ponto de equilíbrio e validar plano de recuperação de margem antes de ampliar investimentos.`;
+
+          document.getElementById("actionPlanGrid").innerHTML = `
+          <div class="plan-box"><h4>Próximos 30 Dias</h4><p>${p30}</p></div>
+          <div class="plan-box"><h4>31 a 60 Dias</h4><p>${p60}</p></div>
+          <div class="plan-box"><h4>61 a 90 Dias</h4><p>${p90}</p></div>
+        `;
+
+          drawChart(enriched);
+        }
+
+        function drawChart(list) {
+          const canvas = document.getElementById("dreChart");
+          if (!canvas) return;
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.max(280, rect.width) * dpr;
+          canvas.height = 205 * dpr;
+
+          const ctx = canvas.getContext("2d");
+          ctx.scale(dpr, dpr);
+          const w = Math.max(280, rect.width);
+          const h = 205;
+          ctx.clearRect(0, 0, w, h);
+
+          if (!list || list.length === 0) return;
+
+          const slice = list.slice(-4);
+          const maxVal = Math.max(
+            100,
+            ...slice.flatMap((p) => [
+              Math.abs(p.netRev),
+              Math.abs(p.ebitda),
+              Math.abs(p.netResult),
+            ]),
+          );
+          const padX = 16;
+          const padTop = 24;
+          const padBot = 32;
+          const chartW = w - padX * 2;
+          const chartH = h - padTop - padBot;
+          const groupW = chartW / slice.length;
+          const barW = Math.min(20, groupW * 0.22);
+
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.beginPath();
+          ctx.moveTo(padX, padTop + chartH);
+          ctx.lineTo(w - padX, padTop + chartH);
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          slice.forEach((p, i) => {
+            const baseX = padX + groupW * i + groupW / 2;
+            const series = [
+              { v: Math.max(0, p.netRev), c: "#1e3a8a", offset: -barW - 3 },
+              { v: Math.max(0, p.ebitda), c: "#0d9488", offset: 0 },
+              {
+                v: Math.max(0, p.netResult),
+                c: p.netResult >= 0 ? "#047857" : "#b91c1c",
+                offset: barW + 3,
+              },
+            ];
+
+            series.forEach((s) => {
+              const bh = (s.v / maxVal) * chartH;
+              const y = padTop + chartH - bh;
+              ctx.fillStyle = s.c;
+              ctx.fillRect(baseX + s.offset - barW / 2, y, barW, bh);
+            });
+
+            ctx.fillStyle = "#334155";
+            ctx.font = "10px sans-serif";
+            ctx.fillText(p.month, baseX, padTop + chartH + 16);
+          });
+        }
+
+        window.__selectPeriod = function (id) {
+          selectedId = id;
+          renderAll();
+        };
+
+        document
+          .getElementById("btnDeleteSelected")
+          .addEventListener("click", () => {
+            if (!selectedId) return;
+            periods = periods.filter((p) => p.id !== selectedId);
+            selectedId =
+              periods.length > 0 ? periods[periods.length - 1].id : null;
+            saveData();
+            renderAll();
+          });
+
+        elForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const month = elMonth.value;
+          if (!month) return;
+
+          const record = {
+            id: `p_${month}`,
+            month,
+            grossRev: parseBRL(elGrossRev.value),
+            deductions: parseBRL(elDeductions.value),
+            varCost: parseBRL(elVarCost.value),
+            fixedExp: parseBRL(elFixedExp.value),
+            depreciation: parseBRL(elDepreciation.value),
+            finResult: parseBRL(elFinResult.value),
+            cash: parseBRL(elCash.value),
+            receivables: parseBRL(elReceivables.value),
+            shortDebt: parseBRL(elShortDebt.value),
+          };
+
+          const existingIdx = periods.findIndex((p) => p.month === month);
+          if (existingIdx >= 0) periods[existingIdx] = record;
+          else periods.push(record);
+
+          selectedId = record.id;
+          saveData();
+          renderAll();
+          elForm.reset();
+          elMonth.value = month;
+        });
+
+        document.getElementById("btnLoadDemo").addEventListener("click", () => {
+          periods = [
+            {
+              id: "p_2026-09",
+              month: "2026-09",
+              grossRev: 18500,
+              deductions: 1110,
+              varCost: 7400,
+              fixedExp: 5200,
+              depreciation: 450,
+              finResult: -220,
+              cash: 2600,
+              receivables: 4800,
+              shortDebt: 5100,
+            },
+            {
+              id: "p_2026-10",
+              month: "2026-10",
+              grossRev: 20400,
+              deductions: 1224,
+              varCost: 7950,
+              fixedExp: 5300,
+              depreciation: 450,
+              finResult: -180,
+              cash: 3400,
+              receivables: 5300,
+              shortDebt: 4900,
+            },
+            {
+              id: "p_2026-11",
+              month: "2026-11",
+              grossRev: 23200,
+              deductions: 1392,
+              varCost: 8600,
+              fixedExp: 5450,
+              depreciation: 450,
+              finResult: -150,
+              cash: 4900,
+              receivables: 6100,
+              shortDebt: 4700,
+            },
+          ];
+          selectedId = "p_2026-11";
+          saveData();
+          renderAll();
+        });
+
+        document
+          .getElementById("btnExportJson")
+          .addEventListener("click", () => {
+            const blob = new Blob([JSON.stringify(periods, null, 2)], {
+              type: "application/json",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `dre-inteligencia-gerencial-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+
+        document
+          .getElementById("inputImportJson")
+          .addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              try {
+                const data = JSON.parse(ev.target.result);
+                if (Array.isArray(data)) {
+                  periods = data;
+                  selectedId =
+                    periods.length > 0 ? periods[periods.length - 1].id : null;
+                  saveData();
+                  renderAll();
+                } else {
+                  alert("Arquivo JSON inválido.");
+                }
+              } catch {
+                alert("Erro ao ler o arquivo JSON.");
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = "";
+          });
+
+        [
+          elGrossRev,
+          elDeductions,
+          elVarCost,
+          elFixedExp,
+          elDepreciation,
+          elFinResult,
+          elCash,
+          elReceivables,
+          elShortDebt,
+        ].forEach(maskCurrency);
+
+        elMonth.value = new Date().toISOString().slice(0, 7);
+        loadData();
+        renderAll();
+
+        window.addEventListener("resize", () => {
+          const enriched = periods.map(computePeriodMetrics);
+          drawChart(enriched);
+        });
+      })();
+    </script>
+  </body>
+</html>

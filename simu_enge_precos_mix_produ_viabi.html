@@ -1,0 +1,1558 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Simulador de Engenharia de Preços, Mix de Produtos e Viabilidade
+    </title>
+    <style>
+      :root {
+        --bg-page: #f1f5f9;
+        --bg-card: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #1e3a8a;
+        --primary-hover: #1d4ed8;
+        --green: #047857;
+        --green-bg: #ecfdf5;
+        --green-border: #a7f3d0;
+        --red: #b91c1c;
+        --red-bg: #fef2f2;
+        --red-border: #fecaca;
+        --amber: #b45309;
+        --amber-bg: #fffbeb;
+        --amber-border: #fde68a;
+        --indigo: #4338ca;
+        --indigo-bg: #eef2ff;
+        --indigo-border: #c7d2fe;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        padding-bottom: 2.5rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 0.85rem;
+        min-width: 0;
+      }
+
+      /* Header */
+      header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        color: #ffffff;
+        padding: 1.15rem 0;
+        margin-bottom: 1.1rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+      }
+
+      .header-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        min-width: 0;
+      }
+
+      .header-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #e0f2fe;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        margin-bottom: 0.35rem;
+        max-width: 100%;
+      }
+
+      header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.25;
+        word-wrap: break-word;
+      }
+
+      header p {
+        font-size: 0.82rem;
+        color: #cbd5e1;
+        margin-top: 0.2rem;
+      }
+
+      .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .header-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+        header h1 {
+          font-size: 1.45rem;
+        }
+        .header-actions {
+          display: flex;
+          flex-wrap: wrap;
+          width: auto;
+          justify-content: flex-end;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.56rem 0.78rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.25;
+        min-width: 0;
+      }
+
+      .btn-header {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+
+      .btn-header:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .btn-header-accent {
+        background: #10b981;
+        color: #06281e;
+        border-color: #10b981;
+      }
+
+      .btn-header-accent:hover {
+        background: #34d399;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+        width: 100%;
+        padding: 0.72rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+
+      .btn-sm {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.74rem;
+        border-radius: 6px;
+      }
+
+      .btn-danger-soft {
+        background: var(--red-bg);
+        color: var(--red);
+        border-color: var(--red-border);
+      }
+
+      /* Cards & Layout */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1rem;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .card-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        margin-bottom: 0.85rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      @media (min-width: 640px) {
+        .card-header {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .card-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .card-subtitle {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      /* Grids */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 960px) {
+        .grid-2 {
+          grid-template-columns: 400px 1fr;
+          align-items: start;
+        }
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 640px) {
+        .grid-3 {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 540px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.9rem;
+        box-shadow: var(--shadow);
+        border-left: 4px solid var(--primary);
+        min-width: 0;
+      }
+
+      .kpi-card.green {
+        border-left-color: var(--green);
+      }
+      .kpi-card.amber {
+        border-left-color: var(--amber);
+      }
+      .kpi-card.indigo {
+        border-left-color: var(--indigo);
+      }
+      .kpi-card.red {
+        border-left-color: var(--red);
+      }
+
+      .kpi-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--text-secondary);
+      }
+
+      .kpi-value {
+        font-size: 1.28rem;
+        font-weight: 800;
+        margin: 0.25rem 0;
+        word-break: break-word;
+      }
+
+      .kpi-foot {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      /* Form Controls */
+      .form-group {
+        margin-bottom: 0.75rem;
+        min-width: 0;
+      }
+
+      label {
+        display: block;
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.26rem;
+      }
+
+      input,
+      select {
+        width: 100%;
+        max-width: 100%;
+        padding: 0.54rem 0.68rem;
+        font-size: 0.88rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--text-primary);
+        min-width: 0;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+      }
+
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+
+      @media (min-width: 440px) {
+        .form-row-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      /* Preview Box inside Form */
+      .sim-preview {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.75rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .sim-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        margin-bottom: 0.25rem;
+      }
+
+      .sim-row.highlight {
+        margin-top: 0.35rem;
+        padding-top: 0.35rem;
+        border-top: 1px dashed #cbd5e1;
+        font-weight: 700;
+        font-size: 0.86rem;
+      }
+
+      /* Scenario Cards */
+      .scenario-box {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.8rem;
+        background: var(--bg-subtle);
+        min-width: 0;
+      }
+
+      .scenario-box.base {
+        background: var(--indigo-bg);
+        border-color: var(--indigo-border);
+      }
+
+      .scenario-title {
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin-bottom: 0.4rem;
+        color: var(--text-primary);
+      }
+
+      .scenario-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        margin-bottom: 0.2rem;
+      }
+
+      /* Alert / Parecer */
+      .alert-box {
+        border-radius: var(--radius);
+        padding: 0.9rem 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--green-border);
+        background: var(--green-bg);
+        color: #064e3b;
+        font-size: 0.86rem;
+      }
+
+      .alert-box.warn {
+        border-color: var(--amber-border);
+        background: var(--amber-bg);
+        color: #78350f;
+      }
+
+      .alert-box.danger {
+        border-color: var(--red-border);
+        background: var(--red-bg);
+        color: #7f1d1d;
+      }
+
+      .alert-title {
+        font-weight: 700;
+        font-size: 0.92rem;
+        margin-bottom: 0.25rem;
+      }
+
+      /* Canvas */
+      .canvas-wrap {
+        width: 100%;
+        height: 215px;
+        position: relative;
+        min-width: 0;
+      }
+
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-block;
+        padding: 0.16rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      .badge-ok {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+      .badge-low {
+        background: var(--red-bg);
+        color: var(--red);
+      }
+      .badge-ch {
+        background: var(--indigo-bg);
+        color: var(--indigo);
+      }
+
+      /* Responsive Table -> Mobile Cards (< 768px) */
+      .table-wrap {
+        width: 100%;
+        min-width: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      @media (max-width: 767px) {
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody tr {
+          background: var(--bg-subtle);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 0.7rem;
+          margin-bottom: 0.65rem;
+        }
+
+        tbody td {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.28rem 0;
+          border-bottom: 1px dashed #e2e8f0;
+          font-size: 0.82rem;
+          text-align: right;
+        }
+
+        tbody td:last-child {
+          border-bottom: none;
+          padding-top: 0.45rem;
+          justify-content: flex-end;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          font-weight: 600;
+          color: var(--text-muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+      }
+
+      @media (min-width: 768px) {
+        th {
+          text-align: left;
+          font-size: 0.73rem;
+          text-transform: uppercase;
+          color: var(--text-muted);
+          padding: 0.6rem 0.5rem;
+          border-bottom: 2px solid var(--border);
+        }
+
+        td {
+          padding: 0.6rem 0.5rem;
+          font-size: 0.82rem;
+          border-bottom: 1px solid var(--border);
+          vertical-align: middle;
+        }
+
+        tbody tr:hover {
+          background: var(--bg-subtle);
+        }
+      }
+
+      .text-green {
+        color: var(--green);
+        font-weight: 700;
+      }
+      .text-red {
+        color: var(--red);
+        font-weight: 700;
+      }
+      .text-indigo {
+        color: var(--indigo);
+        font-weight: 700;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 1.5rem 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.86rem;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+        }
+        header {
+          background: #0f172a !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .card,
+        .kpi-card,
+        .alert-box,
+        .scenario-box {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-inner">
+        <div>
+          <span class="header-badge"
+            >Projeto de Extensão II • Ciências Contábeis (ODS 8)</span
+          >
+          <h1>
+            Simulador de Engenharia de Preços, Mix de Produtos & Viabilidade
+          </h1>
+          <p>
+            Margem de Contribuição Ponderada, Perdas/Desperdícios, Ponto de
+            Equilíbrio do Mix e Cenários
+          </p>
+        </div>
+        <div class="header-actions no-print">
+          <button type="button" class="btn btn-header-accent" id="btnLoadDemo">
+            Carregar Exemplo
+          </button>
+          <button type="button" class="btn btn-header" onclick="window.print()">
+            Imprimir / PDF
+          </button>
+          <button type="button" class="btn btn-header" id="btnExportJson">
+            Backup JSON
+          </button>
+          <label class="btn btn-header" style="margin: 0; cursor: pointer">
+            Restaurar JSON
+            <input
+              type="file"
+              id="inputImportJson"
+              accept=".json"
+              style="display: none"
+            />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Estrutura de Custos Fixos e Parâmetros Tributários -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              1. Estrutura de Custos Fixos Mensais & Parâmetros Gerais
+            </h2>
+            <p class="card-subtitle">
+              Base para rateio pelo mix ponderado, cálculo de Ponto de
+              Equilíbrio e análise de viabilidade
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="cfgBusiness">Negócio / Parceiro</label>
+            <input
+              type="text"
+              id="cfgBusiness"
+              placeholder="Ex.: Lanchonete & Empório Local"
+            />
+          </div>
+          <div class="form-group">
+            <label for="cfgFixedCost"
+              >Total de Custos e Despesas Fixas/Mês (R$)</label
+            >
+            <input type="text" id="cfgFixedCost" value="3.600,00" />
+          </div>
+          <div class="form-group">
+            <label for="cfgTaxPct"
+              >Alíquota Variável Média (Impostos + Taxas %)</label
+            >
+            <input
+              type="number"
+              id="cfgTaxPct"
+              min="0"
+              max="60"
+              step="0.5"
+              value="8"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- KPIs do Mix -->
+      <section class="kpi-grid">
+        <div class="kpi-card indigo">
+          <div class="kpi-label">MC Ponderada do Mix (%)</div>
+          <div class="kpi-value text-indigo" id="kpiWeightedMcPct">0,0%</div>
+          <div class="kpi-foot" id="kpiWeightedMcSub">
+            Participação de cada item no volume
+          </div>
+        </div>
+
+        <div class="kpi-card green">
+          <div class="kpi-label">Ponto de Equilíbrio do Mix (R$/mês)</div>
+          <div class="kpi-value text-green" id="kpiBreakEvenRev">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiBreakEvenUnits">
+            ~ 0 unidades equivalentes/mês
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Faturamento & Lucro Base (Mix Atual)</div>
+          <div class="kpi-value" id="kpiBaseRev">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiBaseProfit">
+            Resultado Operacional Base: R$ 0,00
+          </div>
+        </div>
+
+        <div class="kpi-card amber">
+          <div class="kpi-label">Impacto Estimado de Perdas/Mês</div>
+          <div class="kpi-value text-red" id="kpiLossImpact">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiLossSub">
+            Redução direta na margem do mix
+          </div>
+        </div>
+      </section>
+
+      <!-- Parecer Técnico de Precificação e Mix -->
+      <section class="alert-box" id="viabilityAlert">
+        <div class="alert-title" id="viabilityTitle">
+          Diagnóstico de Engenharia de Preços e Viabilidade
+        </div>
+        <div id="viabilityText">
+          Adicione produtos/serviços com suas quantidades mensais de vendas ou
+          clique em "Carregar Exemplo" para analisar o mix e o ponto de
+          equilíbrio.
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <!-- Simulador de Item -->
+        <section class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">2. Simulador de Item & Mix</h2>
+              <p class="card-subtitle">
+                Calcule preço sugerido com perdas e adicione ao mix mensal
+              </p>
+            </div>
+          </div>
+
+          <form id="itemForm">
+            <div class="form-group">
+              <label for="itemName">Produto ou Serviço *</label>
+              <input
+                type="text"
+                id="itemName"
+                required
+                placeholder="Ex.: Salgado Assado, Marmita Executiva..."
+              />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="itemChannel">Canal de Venda</label>
+                <select id="itemChannel">
+                  <option value="Balcão / Loja">Balcão / Loja</option>
+                  <option value="Delivery / App">Delivery / App</option>
+                  <option value="Encomenda / B2B">Encomenda / B2B</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="itemQty">Volume Estimado/Mês (unid.) *</label>
+                <input
+                  type="number"
+                  id="itemQty"
+                  min="1"
+                  step="1"
+                  value="100"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="itemCost">Custo Unitário Direto (R$) *</label>
+                <input type="text" id="itemCost" required placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label for="itemLossPct"
+                  >Perda / Quebra / Desperdício (%)</label
+                >
+                <input
+                  type="number"
+                  id="itemLossPct"
+                  min="0"
+                  max="80"
+                  step="0.5"
+                  value="5"
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="itemTargetMargin">Margem Líquida Alvo (%)</label>
+                <input
+                  type="number"
+                  id="itemTargetMargin"
+                  min="1"
+                  max="80"
+                  step="1"
+                  value="25"
+                />
+              </div>
+              <div class="form-group">
+                <label for="itemCurrentPrice"
+                  >Preço Atual Praticado (R$) *</label
+                >
+                <input
+                  type="text"
+                  id="itemCurrentPrice"
+                  required
+                  placeholder="0,00"
+                />
+              </div>
+            </div>
+
+            <!-- Prévia em Tempo Real -->
+            <div class="sim-preview">
+              <div class="sim-row">
+                <span>Custo Efetivo c/ Perda:</span>
+                <strong id="prevEffectiveCost">R$ 0,00</strong>
+              </div>
+              <div class="sim-row">
+                <span>Preço Sugerido (Markup Divisor):</span>
+                <strong class="text-indigo" id="prevSuggestedPrice"
+                  >R$ 0,00</strong
+                >
+              </div>
+              <div class="sim-row">
+                <span>MC Unitária Atual:</span>
+                <strong id="prevMcUnit">R$ 0,00 (0,0%)</strong>
+              </div>
+              <div class="sim-row highlight">
+                <span>Status do Preço Atual:</span>
+                <span id="prevPriceStatus">-</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              + Adicionar Item ao Mix
+            </button>
+          </form>
+        </section>
+
+        <!-- Coluna Direita: Cenários + Gráfico + Tabela do Mix -->
+        <div style="min-width: 0">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">
+                  3. Simulação de Cenários de Demanda (Pessimista / Base /
+                  Otimista)
+                </h2>
+                <p class="card-subtitle">
+                  Avalia o resultado operacional sob variação de −20%, 0% e +20%
+                  no volume do mix
+                </p>
+              </div>
+            </div>
+
+            <div
+              class="grid-3"
+              id="scenariosGrid"
+              style="margin-bottom: 0.9rem"
+            ></div>
+
+            <div class="canvas-wrap">
+              <canvas id="mixChart"></canvas>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">4. Portfólio e Participação no Mix</h2>
+                <p class="card-subtitle">
+                  Compare preço praticado vs. sugerido e margem de contribuição
+                  por item
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm no-print"
+                id="btnClearItems"
+              >
+                Limpar Itens
+              </button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item / Canal</th>
+                    <th>Qtd / Mix %</th>
+                    <th>Preço Atual vs. Sug.</th>
+                    <th>MC Unit. / %</th>
+                    <th>MC Total Mix</th>
+                    <th class="no-print">Ação</th>
+                  </tr>
+                </thead>
+                <tbody id="mixTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const ITEMS_KEY = "extensao_contabeis_mix_itens_v1";
+        const CFG_KEY = "extensao_contabeis_mix_cfg_v1";
+
+        let config = {
+          business: "Empório & Lanchonete Parceira",
+          fixedCost: 3600,
+          taxPct: 8,
+        };
+
+        let items = [];
+
+        const elBusiness = document.getElementById("cfgBusiness");
+        const elFixedCost = document.getElementById("cfgFixedCost");
+        const elTaxPct = document.getElementById("cfgTaxPct");
+
+        const elForm = document.getElementById("itemForm");
+        const elName = document.getElementById("itemName");
+        const elChannel = document.getElementById("itemChannel");
+        const elQty = document.getElementById("itemQty");
+        const elCost = document.getElementById("itemCost");
+        const elLossPct = document.getElementById("itemLossPct");
+        const elTargetMargin = document.getElementById("itemTargetMargin");
+        const elCurrentPrice = document.getElementById("itemCurrentPrice");
+        const elMixBody = document.getElementById("mixTableBody");
+
+        function formatBRL(v) {
+          return Number(v || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        }
+
+        function parseBRL(str) {
+          if (typeof str === "number") return str;
+          const clean = String(str || "")
+            .replace(/[^\d,-]/g, "")
+            .replace(/\./g, "")
+            .replace(",", ".");
+          const n = parseFloat(clean);
+          return isNaN(n) ? 0 : n;
+        }
+
+        function maskCurrency(input) {
+          input.addEventListener("input", () => {
+            const digits = input.value.replace(/\D/g, "");
+            if (!digits) {
+              input.value = "";
+              updateLivePreview();
+              return;
+            }
+            const num = parseInt(digits, 10) / 100;
+            input.value = num.toLocaleString("pt-BR", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+            updateLivePreview();
+          });
+        }
+
+        function computeItemMetrics(raw, taxPct) {
+          const qty = Math.max(0, Number(raw.qty) || 0);
+          const cost = Math.max(0, Number(raw.cost) || 0);
+          const lossRate = Math.min(
+            Math.max((Number(raw.lossPct) || 0) / 100, 0),
+            0.85,
+          );
+          const marginRate = Math.min(
+            Math.max((Number(raw.targetMargin) || 0) / 100, 0),
+            0.75,
+          );
+          const taxRate = Math.min(
+            Math.max((Number(taxPct) || 0) / 100, 0),
+            0.7,
+          );
+          const currentPrice = Math.max(0, Number(raw.currentPrice) || 0);
+
+          // Custo unitário ajustado por perda/quebra: Custo / (1 - perda)
+          const effectiveCost = lossRate < 1 ? cost / (1 - lossRate) : cost;
+
+          // Markup Divisor: Preço Sugerido = Custo Efetivo / (1 - (alíquota variável + margem alvo))
+          const divisor = 1 - (taxRate + marginRate);
+          const suggestedPrice =
+            divisor > 0.05 ? effectiveCost / divisor : effectiveCost * 1.5;
+
+          const varTaxPerUnit = currentPrice * taxRate;
+          const mcUnit = currentPrice - effectiveCost - varTaxPerUnit;
+          const mcPct = currentPrice > 0 ? (mcUnit / currentPrice) * 100 : 0;
+          const mcTotal = mcUnit * qty;
+          const revTotal = currentPrice * qty;
+          const lossCostTotal = Math.max(0, effectiveCost - cost) * qty;
+
+          return {
+            ...raw,
+            qty,
+            cost,
+            effectiveCost,
+            suggestedPrice,
+            mcUnit,
+            mcPct,
+            mcTotal,
+            revTotal,
+            lossCostTotal,
+          };
+        }
+
+        function updateLivePreview() {
+          const c = computeItemMetrics(
+            {
+              qty: elQty.value,
+              cost: parseBRL(elCost.value),
+              lossPct: elLossPct.value,
+              targetMargin: elTargetMargin.value,
+              currentPrice: parseBRL(elCurrentPrice.value),
+            },
+            config.taxPct,
+          );
+
+          document.getElementById("prevEffectiveCost").textContent = formatBRL(
+            c.effectiveCost,
+          );
+          document.getElementById("prevSuggestedPrice").textContent = formatBRL(
+            c.suggestedPrice,
+          );
+          document.getElementById("prevMcUnit").textContent =
+            `${formatBRL(c.mcUnit)} (${c.mcPct.toFixed(1)}%)`;
+
+          const statusEl = document.getElementById("prevPriceStatus");
+          if (c.currentPrice <= 0) {
+            statusEl.textContent = "Informe o preço atual";
+            statusEl.className = "";
+          } else if (c.mcUnit < 0) {
+            statusEl.textContent = "Prejuízo por unidade (MC negativa)";
+            statusEl.className = "text-red";
+          } else if (c.currentPrice < c.suggestedPrice * 0.95) {
+            statusEl.textContent = "Abaixo do preço sugerido";
+            statusEl.className = "text-red";
+          } else {
+            statusEl.textContent = "Alinhado à margem alvo";
+            statusEl.className = "text-green";
+          }
+        }
+
+        function saveData() {
+          localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+          localStorage.setItem(CFG_KEY, JSON.stringify(config));
+        }
+
+        function loadData() {
+          try {
+            const savedItems = JSON.parse(localStorage.getItem(ITEMS_KEY));
+            if (Array.isArray(savedItems)) items = savedItems;
+            const savedCfg = JSON.parse(localStorage.getItem(CFG_KEY));
+            if (savedCfg && typeof savedCfg === "object")
+              config = { ...config, ...savedCfg };
+          } catch (e) {
+            console.warn(e);
+          }
+
+          elBusiness.value = config.business;
+          elFixedCost.value = Number(config.fixedCost).toLocaleString("pt-BR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+          elTaxPct.value = config.taxPct;
+        }
+
+        function calculateMix() {
+          const computed = items.map((it) =>
+            computeItemMetrics(it, config.taxPct),
+          );
+          const totalUnits = computed.reduce((acc, i) => acc + i.qty, 0);
+          const totalRev = computed.reduce((acc, i) => acc + i.revTotal, 0);
+          const totalMc = computed.reduce((acc, i) => acc + i.mcTotal, 0);
+          const totalLoss = computed.reduce(
+            (acc, i) => acc + i.lossCostTotal,
+            0,
+          );
+
+          const enriched = computed.map((i) => ({
+            ...i,
+            mixSharePct: totalUnits > 0 ? (i.qty / totalUnits) * 100 : 0,
+            weightedMcPart:
+              totalUnits > 0 ? i.mcUnit * (i.qty / totalUnits) : 0,
+            weightedPricePart:
+              totalUnits > 0 ? i.currentPrice * (i.qty / totalUnits) : 0,
+          }));
+
+          const weightedMcPct = totalRev > 0 ? (totalMc / totalRev) * 100 : 0;
+          const avgWeightedPrice = enriched.reduce(
+            (acc, i) => acc + i.weightedPricePart,
+            0,
+          );
+          const avgWeightedMcUnit = enriched.reduce(
+            (acc, i) => acc + i.weightedMcPart,
+            0,
+          );
+
+          const fixedCost = Math.max(0, Number(config.fixedCost) || 0);
+          const breakEvenRev =
+            weightedMcPct > 0 ? fixedCost / (weightedMcPct / 100) : 0;
+          const breakEvenUnits =
+            avgWeightedMcUnit > 0 ? fixedCost / avgWeightedMcUnit : 0;
+          const baseProfit = totalMc - fixedCost;
+
+          return {
+            items: enriched,
+            totalUnits,
+            totalRev,
+            totalMc,
+            totalLoss,
+            weightedMcPct,
+            avgWeightedPrice,
+            avgWeightedMcUnit,
+            fixedCost,
+            breakEvenRev,
+            breakEvenUnits,
+            baseProfit,
+          };
+        }
+
+        function renderAll() {
+          const m = calculateMix();
+
+          document.getElementById("kpiWeightedMcPct").textContent =
+            `${m.weightedMcPct.toFixed(1)}%`;
+          document.getElementById("kpiWeightedMcSub").textContent =
+            `MC Unit. Ponderada: ${formatBRL(m.avgWeightedMcUnit)} | ${m.items.length} item(ns)`;
+
+          document.getElementById("kpiBreakEvenRev").textContent =
+            m.weightedMcPct > 0 ? formatBRL(m.breakEvenRev) : "Inviável";
+          document.getElementById("kpiBreakEvenUnits").textContent =
+            m.avgWeightedMcUnit > 0
+              ? `~ ${Math.ceil(m.breakEvenUnits).toLocaleString("pt-BR")} unid. equivalentes/mês`
+              : "Margem de contribuição insuficiente";
+
+          const revEl = document.getElementById("kpiBaseRev");
+          revEl.textContent = formatBRL(m.totalRev);
+          const profEl = document.getElementById("kpiBaseProfit");
+          profEl.textContent = `Lucro Operacional Base: ${formatBRL(m.baseProfit)}`;
+          profEl.className =
+            "kpi-foot " + (m.baseProfit >= 0 ? "text-green" : "text-red");
+
+          document.getElementById("kpiLossImpact").textContent = formatBRL(
+            m.totalLoss,
+          );
+          document.getElementById("kpiLossSub").textContent =
+            m.totalMc > 0
+              ? `${((m.totalLoss / (m.totalMc + m.totalLoss)) * 100).toFixed(1)}% sobre a margem bruta`
+              : "Sem perdas registradas";
+
+          // Parecer
+          const alertBox = document.getElementById("viabilityAlert");
+          const titleEl = document.getElementById("viabilityTitle");
+          const textEl = document.getElementById("viabilityText");
+          alertBox.className = "alert-box";
+
+          const negativeItems = m.items.filter((i) => i.mcUnit <= 0);
+
+          if (m.items.length === 0) {
+            titleEl.textContent =
+              "Diagnóstico de Engenharia de Preços e Viabilidade";
+            textEl.textContent =
+              'Adicione itens ao mix ou clique em "Carregar Exemplo" para avaliar margem ponderada, ponto de equilíbrio e cenários.';
+          } else if (m.weightedMcPct <= 0 || m.baseProfit < 0) {
+            alertBox.classList.add("danger");
+            titleEl.textContent =
+              "ALERTA DE VIABILIDADE: Resultado Operacional Negativo no Cenário Base";
+            textEl.textContent = `Com o mix atual, a Margem de Contribuição ponderada é de ${m.weightedMcPct.toFixed(1)}% e o faturamento base (${formatBRL(m.totalRev)}) está ${m.totalRev < m.breakEvenRev ? "abaixo do Ponto de Equilíbrio (" + formatBRL(m.breakEvenRev) + ")" : "pressionado por custos fixos e perdas"}. Revise preços abaixo do sugerido, reduza perdas ou reforce itens de maior margem.`;
+          } else if (
+            negativeItems.length > 0 ||
+            m.totalLoss > m.fixedCost * 0.15
+          ) {
+            alertBox.classList.add("warn");
+            titleEl.textContent =
+              "ATENÇÃO GERENCIAL: Mix Positivo, mas com Distorções de Preço ou Perdas";
+            textEl.textContent = `O negócio gera lucro operacional base de ${formatBRL(m.baseProfit)}, porém há ${negativeItems.length} item(ns) com margem unitária nula/negativa e perdas estimadas em ${formatBRL(m.totalLoss)}/mês. Corrigir esses gargalos eleva a margem de segurança sem depender apenas de vender mais.`;
+          } else {
+            titleEl.textContent =
+              "VIÁVEL: Mix Equilibrado e Acima do Ponto de Equilíbrio";
+            textEl.textContent = `O mix atual alcança Margem de Contribuição ponderada de ${m.weightedMcPct.toFixed(1)}%, supera o Ponto de Equilíbrio de ${formatBRL(m.breakEvenRev)} e projeta Lucro Operacional Base de ${formatBRL(m.baseProfit)}/mês.`;
+          }
+
+          // Cenários (-20%, 0%, +20%)
+          const scenarios = [
+            {
+              key: "pess",
+              title: "Pessimista (−20% Vol.)",
+              factor: 0.8,
+              cls: "",
+            },
+            {
+              key: "base",
+              title: "Base (Mix Atual 100%)",
+              factor: 1.0,
+              cls: "base",
+            },
+            {
+              key: "otim",
+              title: "Otimista (+20% Vol.)",
+              factor: 1.2,
+              cls: "",
+            },
+          ];
+
+          document.getElementById("scenariosGrid").innerHTML = scenarios
+            .map((s) => {
+              const rev = m.totalRev * s.factor;
+              const mc = m.totalMc * s.factor;
+              const res = mc - m.fixedCost;
+              const resCls = res >= 0 ? "text-green" : "text-red";
+              return `
+            <div class="scenario-box ${s.cls}">
+              <div class="scenario-title">${s.title}</div>
+              <div class="scenario-line"><span>Faturamento:</span><strong>${formatBRL(rev)}</strong></div>
+              <div class="scenario-line"><span>MC Total:</span><strong>${formatBRL(mc)}</strong></div>
+              <div class="scenario-line"><span>Custos Fixos:</span><span>− ${formatBRL(m.fixedCost)}</span></div>
+              <div class="scenario-line" style="margin-top:0.25rem;padding-top:0.25rem;border-top:1px dashed #cbd5e1;">
+                <strong>Resultado:</strong><strong class="${resCls}">${formatBRL(res)}</strong>
+              </div>
+            </div>
+          `;
+            })
+            .join("");
+
+          // Tabela
+          if (m.items.length === 0) {
+            elMixBody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum item cadastrado no mix.</td></tr>`;
+          } else {
+            elMixBody.innerHTML = m.items
+              .map((it) => {
+                const ok =
+                  it.mcUnit > 0 && it.currentPrice >= it.suggestedPrice * 0.95;
+                const badge = ok
+                  ? '<span class="badge badge-ok">Margem Saudável</span>'
+                  : '<span class="badge badge-low">Revisar Preço</span>';
+                const mcCls = it.mcUnit >= 0 ? "text-green" : "text-red";
+
+                return `
+              <tr>
+                <td data-label="Item / Canal">
+                  <strong>${it.name}</strong><br/>
+                  <span class="badge badge-ch">${it.channel}</span> <span style="font-size:0.74rem;color:var(--text-muted);">Perda: ${it.lossPct}%</span>
+                </td>
+                <td data-label="Qtd / Mix %">
+                  <strong>${it.qty} un.</strong><br/>
+                  <span style="font-size:0.76rem;color:var(--text-muted);">${it.mixSharePct.toFixed(1)}% do vol.</span>
+                </td>
+                <td data-label="Atual vs. Sugerido">
+                  Atual: <strong>${formatBRL(it.currentPrice)}</strong><br/>
+                  Sug.: <span class="text-indigo">${formatBRL(it.suggestedPrice)}</span> ${badge}
+                </td>
+                <td data-label="MC Unit. / %" class="${mcCls}">
+                  ${formatBRL(it.mcUnit)}<br/>
+                  <span style="font-size:0.76rem;">(${it.mcPct.toFixed(1)}%)</span>
+                </td>
+                <td data-label="MC Total Mix" class="${mcCls}">
+                  ${formatBRL(it.mcTotal)}
+                </td>
+                <td data-label="Ação" class="no-print">
+                  <button type="button" class="btn btn-sm btn-danger-soft" onclick="window.__removeMixItem('${it.id}')">Excluir</button>
+                </td>
+              </tr>
+            `;
+              })
+              .join("");
+          }
+
+          drawMixChart(m);
+        }
+
+        function drawMixChart(m) {
+          const canvas = document.getElementById("mixChart");
+          if (!canvas) return;
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.max(280, rect.width) * dpr;
+          canvas.height = 215 * dpr;
+
+          const ctx = canvas.getContext("2d");
+          ctx.scale(dpr, dpr);
+          const w = Math.max(280, rect.width);
+          const h = 215;
+          ctx.clearRect(0, 0, w, h);
+
+          const bars = [
+            { label: "Fat. Base", val: m.totalRev, color: "#1e3a8a" },
+            { label: "Pto. Equil.", val: m.breakEvenRev, color: "#0d9488" },
+            {
+              label: "MC Total",
+              val: Math.max(0, m.totalMc),
+              color: "#047857",
+            },
+            { label: "Custos Fixos", val: m.fixedCost, color: "#d97706" },
+            {
+              label: "Lucro Base",
+              val: Math.max(0, m.baseProfit),
+              color: "#4338ca",
+            },
+          ];
+
+          const maxVal = Math.max(100, ...bars.map((b) => b.val));
+          const padX = 14;
+          const padTop = 26;
+          const padBot = 32;
+          const chartW = w - padX * 2;
+          const chartH = h - padTop - padBot;
+          const slotW = chartW / bars.length;
+          const barW = Math.min(44, slotW * 0.55);
+
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.beginPath();
+          ctx.moveTo(padX, padTop + chartH);
+          ctx.lineTo(w - padX, padTop + chartH);
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          bars.forEach((b, i) => {
+            const cx = padX + slotW * i + slotW / 2;
+            const bh = (b.val / maxVal) * chartH;
+            const y = padTop + chartH - bh;
+
+            ctx.fillStyle = b.color;
+            ctx.beginPath();
+            ctx.roundRect
+              ? ctx.roundRect(cx - barW / 2, y, barW, bh, [6, 6, 0, 0])
+              : ctx.rect(cx - barW / 2, y, barW, bh);
+            ctx.fill();
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 10px sans-serif";
+            const lbl =
+              b.val >= 1000
+                ? `R$${(b.val / 1000).toFixed(1)}k`
+                : `R$${b.val.toFixed(0)}`;
+            ctx.fillText(lbl, cx, y - 6);
+
+            ctx.fillStyle = "#475569";
+            ctx.font = "10px sans-serif";
+            ctx.fillText(b.label, cx, padTop + chartH + 16);
+          });
+        }
+
+        window.__removeMixItem = function (id) {
+          items = items.filter((i) => i.id !== id);
+          saveData();
+          renderAll();
+        };
+
+        elForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const cost = parseBRL(elCost.value);
+          const currentPrice = parseBRL(elCurrentPrice.value);
+          const qty = parseInt(elQty.value, 10) || 0;
+
+          if (!elName.value.trim() || qty <= 0 || currentPrice <= 0) {
+            alert("Preencha nome, quantidade e preço atual válidos.");
+            return;
+          }
+
+          items.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            name: elName.value.trim(),
+            channel: elChannel.value,
+            qty,
+            cost,
+            lossPct: parseFloat(elLossPct.value) || 0,
+            targetMargin: parseFloat(elTargetMargin.value) || 0,
+            currentPrice,
+          });
+
+          saveData();
+          renderAll();
+          elName.value = "";
+          elCost.value = "";
+          elCurrentPrice.value = "";
+          updateLivePreview();
+        });
+
+        [elBusiness, elFixedCost, elTaxPct].forEach((el) => {
+          el.addEventListener("change", () => {
+            config.business = elBusiness.value.trim() || "Negócio Parceiro";
+            config.fixedCost = parseBRL(elFixedCost.value);
+            config.taxPct = Math.min(
+              Math.max(parseFloat(elTaxPct.value) || 0, 0),
+              60,
+            );
+            saveData();
+            updateLivePreview();
+            renderAll();
+          });
+        });
+
+        [elQty, elLossPct, elTargetMargin].forEach((el) => {
+          el.addEventListener("input", updateLivePreview);
+        });
+
+        document.getElementById("btnLoadDemo").addEventListener("click", () => {
+          config = {
+            business: "Empório & Lanchonete Bom Sabor (MEI)",
+            fixedCost: 3400,
+            taxPct: 7.5,
+          };
+          items = [
+            {
+              id: "m1",
+              name: "Marmita Executiva",
+              channel: "Balcão / Loja",
+              qty: 420,
+              cost: 9.2,
+              lossPct: 4,
+              targetMargin: 28,
+              currentPrice: 21.0,
+            },
+            {
+              id: "m2",
+              name: "Salgado Assado / Lanche",
+              channel: "Balcão / Loja",
+              qty: 650,
+              cost: 3.1,
+              lossPct: 6,
+              targetMargin: 25,
+              currentPrice: 7.5,
+            },
+            {
+              id: "m3",
+              name: "Combo Delivery",
+              channel: "Delivery / App",
+              qty: 180,
+              cost: 13.5,
+              lossPct: 5,
+              targetMargin: 22,
+              currentPrice: 26.0,
+            },
+            {
+              id: "m4",
+              name: "Suco Natural / Bebida",
+              channel: "Balcão / Loja",
+              qty: 350,
+              cost: 2.8,
+              lossPct: 8,
+              targetMargin: 30,
+              currentPrice: 6.0,
+            },
+          ];
+          saveData();
+          loadData();
+          updateLivePreview();
+          renderAll();
+        });
+
+        document
+          .getElementById("btnClearItems")
+          .addEventListener("click", () => {
+            if (confirm("Deseja remover todos os itens do mix?")) {
+              items = [];
+              saveData();
+              renderAll();
+            }
+          });
+
+        document
+          .getElementById("btnExportJson")
+          .addEventListener("click", () => {
+            const blob = new Blob(
+              [JSON.stringify({ config, items }, null, 2)],
+              { type: "application/json" },
+            );
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `engenharia-precos-mix-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+
+        document
+          .getElementById("inputImportJson")
+          .addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              try {
+                const data = JSON.parse(ev.target.result);
+                if (Array.isArray(data.items)) items = data.items;
+                if (data.config) config = { ...config, ...data.config };
+                saveData();
+                loadData();
+                updateLivePreview();
+                renderAll();
+              } catch {
+                alert("Arquivo JSON inválido.");
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = "";
+          });
+
+        maskCurrency(elFixedCost);
+        maskCurrency(elCost);
+        maskCurrency(elCurrentPrice);
+        loadData();
+        updateLivePreview();
+        renderAll();
+
+        window.addEventListener("resize", () => drawMixChart(calculateMix()));
+      })();
+    </script>
+  </body>
+</html>

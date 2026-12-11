@@ -1,0 +1,2240 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Controle de Caixa & Separação PF/PJ — Fluxo de Caixa Simplificado
+    </title>
+    <style>
+      /* ==========================================================================
+       DESIGN TOKENS & VARIÁVEIS DE TEMA (100% OFFLINE / SEM DEPENDÊNCIAS)
+       ========================================================================== */
+      :root {
+        --bg-page: #f4f6f9;
+        --bg-card: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+
+        /* Cores Semânticas Contábeis */
+        --brand-primary: #1e3a8a;
+        --brand-hover: #1d4ed8;
+        --pj-in-bg: #dcfce7;
+        --pj-in-text: #166534;
+        --pj-in-border: #86efac;
+
+        --pj-out-bg: #fef3c7;
+        --pj-out-text: #92400e;
+        --pj-out-border: #fcd34d;
+
+        --pf-out-bg: #f3e8ff;
+        --pf-out-text: #6b21a8;
+        --pf-out-border: #d8b4fe;
+
+        --danger-bg: #fee2e2;
+        --danger-text: #991b1b;
+        --danger-border: #fca5a5;
+
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          Cantarell, sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        padding-bottom: 3rem;
+      }
+
+      /* Garante que filhos de Grid/Flex nunca estourem a largura no mobile */
+      .container,
+      .topbar-grid,
+      .toolbar,
+      .kpi-grid,
+      .kpi-card,
+      .diagnostic-grid,
+      .workspace-grid,
+      .card,
+      .filters-bar,
+      .form-group,
+      .type-selector,
+      .table-wrapper,
+      .table-footer-summary {
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      /* ==========================================================================
+       CABEÇALHO E BARRA DE AÇÕES (MOBILE-FIRST)
+       ========================================================================== */
+      .topbar {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        color: #ffffff;
+        padding: 1.15rem 0;
+        box-shadow: var(--shadow-md);
+        width: 100%;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 0 0.85rem;
+      }
+
+      @media (min-width: 640px) {
+        .container {
+          padding: 0 1.25rem;
+        }
+        .topbar {
+          padding: 1.5rem 0;
+        }
+      }
+
+      .topbar-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      @media (min-width: 820px) {
+        .topbar-grid {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+        }
+      }
+
+      .brand-title {
+        font-size: clamp(1.15rem, 4.5vw, 1.45rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        line-height: 1.25;
+      }
+
+      .brand-badge {
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.18rem 0.5rem;
+        border-radius: 999px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .brand-subtitle {
+        font-size: 0.84rem;
+        color: #cbd5e1;
+        margin-top: 0.25rem;
+      }
+
+      .business-box {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.35rem;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.55rem 0.75rem;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        width: 100%;
+      }
+
+      @media (min-width: 540px) {
+        .business-box {
+          flex-direction: row;
+          align-items: center;
+          width: auto;
+        }
+      }
+
+      .business-box label {
+        font-size: 0.78rem;
+        color: #cbd5e1;
+        white-space: nowrap;
+      }
+
+      .business-box input {
+        background: rgba(255, 255, 255, 0.96);
+        border: none;
+        border-radius: 6px;
+        padding: 0.45rem 0.65rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        width: 100%;
+        min-width: 0;
+      }
+
+      @media (min-width: 540px) {
+        .business-box input {
+          min-width: 220px;
+        }
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+        margin-top: 1rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+      }
+
+      .toolbar .btn-span-full {
+        grid-column: 1 / -1;
+      }
+
+      @media (min-width: 768px) {
+        .toolbar {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+        }
+        .toolbar .btn-span-full {
+          grid-column: auto;
+        }
+      }
+
+      /* ==========================================================================
+       BOTÕES E CONTROLES
+       ========================================================================== */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.55rem 0.7rem;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.15s ease;
+        text-decoration: none;
+        text-align: center;
+        line-height: 1.25;
+        min-width: 0;
+        max-width: 100%;
+        word-break: break-word;
+      }
+
+      @media (min-width: 640px) {
+        .btn {
+          padding: 0.55rem 0.95rem;
+          font-size: 0.85rem;
+        }
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn-light {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+
+      .btn-light:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+
+      .btn-primary {
+        background: var(--brand-primary);
+        color: #ffffff;
+        width: 100%;
+      }
+
+      .btn-primary:hover {
+        background: var(--brand-hover);
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border-color);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+
+      .btn-danger-ghost {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+        padding: 0.35rem 0.65rem;
+        border-radius: 6px;
+        font-size: 0.78rem;
+      }
+
+      .btn-danger-ghost:hover {
+        background: var(--danger-bg);
+      }
+
+      /* ==========================================================================
+       CARDS DE INDICADORES (KPIs) — MOBILE-FIRST (1 -> 2 -> 5 COLUNAS)
+       ========================================================================== */
+      .section-gap {
+        margin-top: 1.15rem;
+      }
+
+      @media (min-width: 640px) {
+        .section-gap {
+          margin-top: 1.5rem;
+        }
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 480px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 0.9rem;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .kpi-grid {
+          grid-template-columns: repeat(5, 1fr);
+          gap: 1rem;
+        }
+      }
+
+      .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1rem 1.05rem;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .kpi-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--brand-primary);
+      }
+
+      .kpi-card.kpi-in::before {
+        background: #16a34a;
+      }
+      .kpi-card.kpi-out-pj::before {
+        background: #d97706;
+      }
+      .kpi-card.kpi-result::before {
+        background: #2563eb;
+      }
+      .kpi-card.kpi-pf::before {
+        background: #9333ea;
+      }
+      .kpi-card.kpi-cash::before {
+        background: #0f172a;
+      }
+
+      .kpi-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .kpi-value {
+        font-size: clamp(1.2rem, 4.8vw, 1.45rem);
+        font-weight: 800;
+        margin: 0.3rem 0 0.15rem;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+
+      .kpi-hint {
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+      }
+
+      /* ==========================================================================
+       PAINEL DE DIAGNÓSTICO CONTÁBIL + GRÁFICO CANVAS RESPONSIVO
+       ========================================================================== */
+      .diagnostic-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+      }
+
+      @media (min-width: 900px) {
+        .diagnostic-grid {
+          grid-template-columns: 1.35fr 1fr;
+          gap: 1rem;
+        }
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        box-shadow: var(--shadow-sm);
+        width: 100%;
+      }
+
+      @media (min-width: 640px) {
+        .card {
+          padding: 1.25rem;
+        }
+      }
+
+      .card-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.85rem;
+        gap: 0.45rem;
+      }
+
+      .card-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .alert-banner {
+        border-radius: var(--radius-md);
+        padding: 0.9rem 1rem;
+        border-left: 5px solid;
+        transition: all 0.2s ease;
+      }
+
+      .alert-banner.status-green {
+        background: #f0fdf4;
+        border-color: #16a34a;
+        color: #14532d;
+      }
+
+      .alert-banner.status-yellow {
+        background: #fffbeb;
+        border-color: #d97706;
+        color: #78350f;
+      }
+
+      .alert-banner.status-red {
+        background: #fef2f2;
+        border-color: #dc2626;
+        color: #7f1d1d;
+      }
+
+      .alert-banner.status-neutral {
+        background: #f8fafc;
+        border-color: #64748b;
+        color: #334155;
+      }
+
+      .alert-title {
+        font-weight: 700;
+        font-size: 0.94rem;
+        margin-bottom: 0.3rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.4rem;
+      }
+
+      .alert-desc {
+        font-size: 0.85rem;
+        line-height: 1.5;
+      }
+
+      .metric-pills {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        margin-top: 0.8rem;
+      }
+
+      @media (min-width: 540px) {
+        .metric-pills {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+      }
+
+      .pill {
+        font-size: 0.76rem;
+        font-weight: 600;
+        padding: 0.32rem 0.6rem;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+      }
+
+      .canvas-container {
+        width: 100%;
+        max-width: 100%;
+        position: relative;
+        height: 185px;
+      }
+
+      .canvas-container canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* ==========================================================================
+       LAYOUT PRINCIPAL: FORMULÁRIO + HISTÓRICO
+       ========================================================================== */
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        align-items: start;
+      }
+
+      @media (min-width: 980px) {
+        .workspace-grid {
+          grid-template-columns: 350px 1fr;
+          gap: 1.25rem;
+        }
+      }
+
+      .form-group {
+        margin-bottom: 0.85rem;
+        width: 100%;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.3rem;
+      }
+
+      .form-control {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0.6rem 0.7rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        background: #ffffff;
+        transition: border-color 0.15s;
+      }
+
+      .form-control:focus {
+        outline: none;
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+      }
+
+      /* Seletor visual de Classificação Contábil PF / PJ */
+      .type-selector {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.45rem;
+        width: 100%;
+      }
+
+      .type-option {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .type-option input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .type-option label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        padding: 0.6rem 0.72rem;
+        border: 1.5px solid var(--border-color);
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 0;
+        font-size: 0.84rem;
+        font-weight: 600;
+        background: #ffffff;
+        transition: all 0.15s ease;
+        width: 100%;
+      }
+
+      .type-option small {
+        font-weight: 500;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      .type-option input[value="PJ_IN"]:checked + label {
+        background: var(--pj-in-bg);
+        border-color: #16a34a;
+        color: var(--pj-in-text);
+      }
+
+      .type-option input[value="PJ_OUT"]:checked + label {
+        background: var(--pj-out-bg);
+        border-color: #d97706;
+        color: var(--pj-out-text);
+      }
+
+      .type-option input[value="PF_OUT"]:checked + label {
+        background: var(--pf-out-bg);
+        border-color: #9333ea;
+        color: var(--pf-out-text);
+      }
+
+      /* Filtros */
+      .filters-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        margin-bottom: 0.9rem;
+        width: 100%;
+      }
+
+      @media (min-width: 680px) {
+        .filters-bar {
+          grid-template-columns: 155px 185px 1fr;
+          gap: 0.65rem;
+        }
+      }
+
+      /* ==========================================================================
+       TABELA RESPONSIVA -> CARTÕES LIMPOS NO MOBILE (< 768px)
+       ========================================================================== */
+      .table-wrapper {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+        text-align: left;
+      }
+
+      /* Layout Mobile (< 768px): cada <tr> vira um card vertical sem overflow horizontal */
+      @media (max-width: 767px) {
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody {
+          display: flex;
+          flex-direction: column;
+          gap: 0.7rem;
+        }
+
+        tbody tr {
+          background: #ffffff;
+          border: 1px solid var(--border-color);
+          border-radius: var(--radius-md);
+          padding: 0.8rem 0.85rem;
+          box-shadow: var(--shadow-sm);
+        }
+
+        tbody tr.empty-row {
+          padding: 0;
+          border: none;
+          box-shadow: none;
+        }
+
+        tbody td {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 0.75rem;
+          padding: 0.32rem 0;
+          border-bottom: 1px dashed #e2e8f0;
+          text-align: right;
+          word-break: break-word;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          font-size: 0.72rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.03em;
+          color: var(--text-muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+
+        tbody td:last-child {
+          border-bottom: none;
+          padding-top: 0.55rem;
+          padding-bottom: 0;
+          justify-content: flex-end;
+        }
+
+        tbody td:last-child::before {
+          display: none;
+        }
+
+        tbody tr.empty-row td {
+          display: block;
+          text-align: center;
+          border: none;
+        }
+
+        tbody tr.empty-row td::before {
+          display: none;
+        }
+      }
+
+      /* Layout Desktop (>= 768px): tabela tradicional alinhada */
+      @media (min-width: 768px) {
+        .table-wrapper {
+          overflow-x: auto;
+          border: 1px solid var(--border-color);
+          border-radius: var(--radius-md);
+        }
+
+        thead {
+          background: var(--bg-subtle);
+          border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+          padding: 0.75rem 0.8rem;
+          font-size: 0.74rem;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: var(--text-muted);
+          font-weight: 700;
+          white-space: nowrap;
+        }
+
+        td {
+          padding: 0.72rem 0.8rem;
+          border-bottom: 1px solid var(--border-color);
+          vertical-align: middle;
+        }
+
+        tbody tr:hover {
+          background: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+          border-bottom: none;
+        }
+
+        .text-right {
+          text-align: right;
+        }
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        white-space: nowrap;
+        border: 1px solid transparent;
+      }
+
+      .badge-pj-in {
+        background: var(--pj-in-bg);
+        color: var(--pj-in-text);
+        border-color: var(--pj-in-border);
+      }
+
+      .badge-pj-out {
+        background: var(--pj-out-bg);
+        color: var(--pj-out-text);
+        border-color: var(--pj-out-border);
+      }
+
+      .badge-pf-out {
+        background: var(--pf-out-bg);
+        color: var(--pf-out-text);
+        border-color: var(--pf-out-border);
+      }
+
+      .font-mono {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+      .val-pos {
+        color: #15803d;
+      }
+      .val-neg-pj {
+        color: #b45309;
+      }
+      .val-neg-pf {
+        color: #7e22ce;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 2rem 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.88rem;
+      }
+
+      .table-footer-summary {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        margin-top: 0.85rem;
+        padding: 0.75rem 0.9rem;
+        background: var(--bg-subtle);
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        font-size: 0.84rem;
+      }
+
+      @media (min-width: 600px) {
+        .table-footer-summary {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+        }
+      }
+
+      /* ==========================================================================
+       NOTIFICAÇÃO TOAST & MODAL DE CONFIRMAÇÃO CUSTOMIZADO
+       ========================================================================== */
+      .toast-container {
+        position: fixed;
+        bottom: 1rem;
+        left: 0.85rem;
+        right: 0.85rem;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.5rem;
+        pointer-events: none;
+      }
+
+      .toast {
+        background: #0f172a;
+        color: #ffffff;
+        padding: 0.72rem 0.95rem;
+        border-radius: 8px;
+        font-size: 0.84rem;
+        font-weight: 500;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+        border-left: 4px solid #38bdf8;
+        max-width: 100%;
+        width: auto;
+        pointer-events: auto;
+        animation: slideIn 0.2s ease;
+      }
+
+      .toast.error {
+        border-left-color: #ef4444;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(12px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9998;
+        padding: 1rem;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-box {
+        background: #ffffff;
+        border-radius: var(--radius-lg);
+        max-width: 430px;
+        width: 100%;
+        padding: 1.4rem;
+        box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+      }
+
+      .modal-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+
+      .modal-text {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.2rem;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.6rem;
+      }
+
+      .print-only-header {
+        display: none;
+      }
+
+      /* ==========================================================================
+       ESTILOS DE IMPRESSÃO / RELATÓRIO GERENCIAL PDF (@media print)
+       ========================================================================== */
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+          font-size: 11pt;
+        }
+
+        .topbar,
+        .no-print,
+        .form-column,
+        .filters-bar,
+        .col-actions,
+        .toast-container,
+        .modal-backdrop {
+          display: none !important;
+        }
+
+        .print-only-header {
+          display: block;
+          border-bottom: 2px solid #0f172a;
+          padding-bottom: 0.75rem;
+          margin-bottom: 1.2rem;
+        }
+
+        .print-only-header h1 {
+          font-size: 16pt;
+          color: #0f172a;
+        }
+
+        .print-only-header p {
+          font-size: 9.5pt;
+          color: #475569;
+          margin-top: 0.2rem;
+        }
+
+        .container {
+          max-width: 100%;
+          padding: 0;
+        }
+
+        .workspace-grid {
+          display: block;
+        }
+
+        .card,
+        .kpi-card {
+          box-shadow: none;
+          border: 1px solid #cbd5e1;
+          break-inside: avoid;
+        }
+
+        .kpi-grid {
+          grid-template-columns: repeat(5, 1fr);
+          gap: 0.5rem;
+        }
+
+        .kpi-value {
+          font-size: 11.5pt;
+        }
+
+        .diagnostic-grid {
+          grid-template-columns: 1fr;
+          margin-bottom: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- CABEÇALHO EXCLUSIVO PARA IMPRESSÃO / RELATÓRIO GERENCIAL -->
+    <div class="container print-only-header">
+      <h1>Relatório Gerencial de Fluxo de Caixa &amp; Separação PF/PJ</h1>
+      <p id="printMetaInfo">
+        Empreendimento: Não informado | Emitido em: --/--/----
+      </p>
+      <p>
+        <em
+          >Projeto de Extensão II — Ciências Contábeis (Programa de Inovação e
+          Empreendedorismo)</em
+        >
+      </p>
+    </div>
+
+    <!-- CABEÇALHO INTERATIVO DA APLICAÇÃO -->
+    <header class="topbar">
+      <div class="container">
+        <div class="topbar-grid">
+          <div>
+            <div class="brand-title">
+              <span>Controle de Caixa &amp; Separação PF/PJ</span>
+              <span class="brand-badge">Extensão Contábil</span>
+            </div>
+            <p class="brand-subtitle">
+              Fluxo de Caixa Simplificado — Princípio da Entidade
+            </p>
+          </div>
+
+          <div class="business-box">
+            <label for="businessName">Negócio / MEI:</label>
+            <input
+              type="text"
+              id="businessName"
+              placeholder="Ex.: Mercearia &amp; Padaria Silva MEI"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="toolbar no-print">
+          <button type="button" class="btn btn-light" id="btnLoadSample">
+            📊 Carregar Exemplo
+          </button>
+          <button type="button" class="btn btn-light" id="btnPrintReport">
+            🖨️ Imprimir / PDF
+          </button>
+          <button type="button" class="btn btn-light" id="btnExportJson">
+            💾 Exportar JSON
+          </button>
+          <button type="button" class="btn btn-light" id="btnImportJson">
+            📂 Importar JSON
+          </button>
+          <input
+            type="file"
+            id="fileImportInput"
+            accept=".json,application/json"
+            hidden
+          />
+          <button
+            type="button"
+            class="btn btn-light btn-span-full"
+            id="btnClearAll"
+          >
+            🗑️ Limpar Dados
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 1. CARDS DE INDICADORES FINANCEIROS (KPIs) -->
+      <section class="section-gap" aria-label="Indicadores Financeiros">
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-in">
+            <div class="kpi-label">Receitas Operacionais (PJ)</div>
+            <div class="kpi-value" id="kpiReceitasPJ">R$ 0,00</div>
+            <div class="kpi-hint">Entradas da atividade do negócio</div>
+          </div>
+
+          <div class="kpi-card kpi-out-pj">
+            <div class="kpi-label">Despesas Operacionais (PJ)</div>
+            <div class="kpi-value" id="kpiDespesasPJ">R$ 0,00</div>
+            <div class="kpi-hint">Custos, insumos, taxas e contas PJ</div>
+          </div>
+
+          <div class="kpi-card kpi-result">
+            <div class="kpi-label">Lucro Operacional (PJ)</div>
+            <div class="kpi-value" id="kpiResultadoPJ">R$ 0,00</div>
+            <div class="kpi-hint">Receitas PJ menos Despesas PJ</div>
+          </div>
+
+          <div class="kpi-card kpi-pf">
+            <div class="kpi-label">Retiradas / Gastos (PF)</div>
+            <div class="kpi-value" id="kpiRetiradasPF">R$ 0,00</div>
+            <div class="kpi-hint">
+              Pró-labore e contas pessoais pagas no caixa
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-cash">
+            <div class="kpi-label">Saldo Líquido em Caixa</div>
+            <div class="kpi-value" id="kpiSaldoFinal">R$ 0,00</div>
+            <div class="kpi-hint">Disponibilidade real após retiradas PF</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. DIAGNÓSTICO CONTÁBIL AUTOMÁTICO & GRÁFICO COMPARATIVO -->
+      <section
+        class="section-gap diagnostic-grid"
+        aria-label="Diagnóstico Contábil"
+      >
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              Diagnóstico Contábil — Princípio da Entidade
+            </h2>
+            <span class="badge" id="entityStatusBadge">Aguardando dados</span>
+          </div>
+
+          <div class="alert-banner status-neutral" id="diagnosticBanner">
+            <div class="alert-title" id="diagnosticTitle">
+              Sem movimentações registradas no período selecionado
+            </div>
+            <p class="alert-desc" id="diagnosticDesc">
+              Registre as entradas e saídas separando o que pertence à empresa
+              (PJ) e o que é gasto pessoal do titular (PF) para avaliar a saúde
+              do caixa.
+            </p>
+            <div class="metric-pills">
+              <span class="pill" id="pillComprometimento"
+                >Comprometimento PF sobre Lucro PJ: 0,0%</span
+              >
+              <span class="pill" id="pillMargem"
+                >Margem Operacional PJ: 0,0%</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Comparativo Visual PJ vs. PF</h2>
+          </div>
+
+          <div class="canvas-container" id="chartContainer">
+            <canvas
+              id="comparisonCanvas"
+              aria-label="Gráfico comparativo entre Receitas PJ, Despesas PJ e Retiradas PF"
+            ></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ÁREA DE LANÇAMENTO E HISTÓRICO -->
+      <section class="section-gap workspace-grid">
+        <!-- FORMULÁRIO DE NOVO LANÇAMENTO -->
+        <div class="card form-column no-print">
+          <div class="card-header">
+            <h2 class="card-title">Novo Lançamento</h2>
+          </div>
+
+          <form id="entryForm" novalidate>
+            <div class="form-group">
+              <label>Classificação Contábil (Entidade) *</label>
+              <div class="type-selector">
+                <div class="type-option">
+                  <input
+                    type="radio"
+                    name="entryType"
+                    id="typePjIn"
+                    value="PJ_IN"
+                    checked
+                  />
+                  <label for="typePjIn">
+                    <span>+ Entrada PJ (Receita)</span>
+                    <small>Empresa</small>
+                  </label>
+                </div>
+                <div class="type-option">
+                  <input
+                    type="radio"
+                    name="entryType"
+                    id="typePjOut"
+                    value="PJ_OUT"
+                  />
+                  <label for="typePjOut">
+                    <span>- Saída PJ (Custo/Despesa)</span>
+                    <small>Empresa</small>
+                  </label>
+                </div>
+                <div class="type-option">
+                  <input
+                    type="radio"
+                    name="entryType"
+                    id="typePfOut"
+                    value="PF_OUT"
+                  />
+                  <label for="typePfOut">
+                    <span>- Saída PF (Retirada/Pessoal)</span>
+                    <small>Sócio / Titular</small>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="entryDate">Data *</label>
+              <input type="date" id="entryDate" class="form-control" required />
+            </div>
+
+            <div class="form-group">
+              <label for="entryDesc">Descrição do Lançamento *</label>
+              <input
+                type="text"
+                id="entryDesc"
+                class="form-control"
+                placeholder="Ex.: Venda balcão, Fornecedor, Conta de luz..."
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="entryCategory">Categoria *</label>
+              <select id="entryCategory" class="form-control" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="entryPayment">Forma de Pagamento *</label>
+              <select id="entryPayment" class="form-control" required>
+                <option value="Pix">Pix</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Cartão de Débito">Cartão de Débito</option>
+                <option value="Cartão de Crédito">Cartão de Crédito</option>
+                <option value="Boleto / Transferência">
+                  Boleto / Transferência
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="entryAmount">Valor (R$) *</label>
+              <input
+                type="text"
+                id="entryAmount"
+                class="form-control"
+                inputmode="numeric"
+                placeholder="R$ 0,00"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary"
+              style="padding: 0.72rem"
+            >
+              + Registrar Lançamento
+            </button>
+          </form>
+        </div>
+
+        <!-- HISTÓRICO DE MOVIMENTAÇÕES E FILTROS -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Histórico de Movimentações</h2>
+            <span
+              style="font-size: 0.8rem; color: var(--text-muted)"
+              id="filteredCountLabel"
+            >
+              0 registros
+            </span>
+          </div>
+
+          <div class="filters-bar no-print">
+            <select
+              id="filterMonth"
+              class="form-control"
+              aria-label="Filtrar por mês"
+            >
+              <option value="ALL">Todos os períodos</option>
+            </select>
+
+            <select
+              id="filterType"
+              class="form-control"
+              aria-label="Filtrar por classificação"
+            >
+              <option value="ALL">Todas as classificações</option>
+              <option value="PJ_IN">Entrada PJ (Receita)</option>
+              <option value="PJ_OUT">Saída PJ (Despesa)</option>
+              <option value="PF_OUT">Saída PF (Retirada)</option>
+            </select>
+
+            <input
+              type="search"
+              id="filterSearch"
+              class="form-control"
+              placeholder="Buscar por descrição, categoria ou pagamento..."
+              aria-label="Buscar lançamentos"
+            />
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Classificação</th>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th>Pagamento</th>
+                  <th class="text-right">Valor</th>
+                  <th class="text-right col-actions">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="entriesTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer-summary">
+            <span>
+              Exibindo <strong id="summaryRecords">0</strong> lançamento(s) no
+              filtro atual
+            </span>
+            <span>
+              Saldo líquido do recorte:
+              <strong id="summaryNet" class="font-mono">R$ 0,00</strong>
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- CONTAINER DE NOTIFICAÇÕES -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO (SUBSTITUI window.confirm) -->
+    <div
+      class="modal-backdrop"
+      id="confirmModal"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-box">
+        <div class="modal-title" id="modalTitle">Confirmar ação</div>
+        <p class="modal-text" id="modalText">Deseja realmente continuar?</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="modalCancelBtn">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-primary" id="modalConfirmBtn">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ========================================================================
+         CHAVES DE PERSISTÊNCIA E CONFIGURAÇÕES CONTÁBEIS
+         ======================================================================== */
+        const STORAGE_KEY_ENTRIES = "extensao_contabil_fluxo_pf_pj_v1";
+        const STORAGE_KEY_BUSINESS = "extensao_contabil_nome_negocio_v1";
+
+        const CATEGORIES_BY_TYPE = {
+          PJ_IN: [
+            "Vendas de Mercadorias",
+            "Prestação de Serviços",
+            "Recebimento de Clientes / Fiado",
+            "Outras Receitas Operacionais",
+          ],
+          PJ_OUT: [
+            "Fornecedores / Compra de Mercadorias",
+            "Insumos e Embalagens",
+            "Aluguel, Água, Luz e Internet (Loja)",
+            "Impostos / Guia DAS MEI",
+            "Taxas de Maquininha / Bancárias",
+            "Manutenção e Despesas Gerais PJ",
+          ],
+          PF_OUT: [
+            "Pró-Labore / Retirada Planejada",
+            "Supermercado / Alimentação Pessoal",
+            "Contas Residenciais do Sócio",
+            "Lazer / Compras Pessoais no Caixa",
+            "Outras Retiradas PF",
+          ],
+        };
+
+        const TYPE_META = {
+          PJ_IN: {
+            label: "Entrada PJ",
+            badgeClass: "badge-pj-in",
+            valClass: "val-pos",
+            sign: "+",
+          },
+          PJ_OUT: {
+            label: "Saída PJ",
+            badgeClass: "badge-pj-out",
+            valClass: "val-neg-pj",
+            sign: "-",
+          },
+          PF_OUT: {
+            label: "Saída PF",
+            badgeClass: "badge-pf-out",
+            valClass: "val-neg-pf",
+            sign: "-",
+          },
+        };
+
+        /* ========================================================================
+         ESTADO DA APLICAÇÃO
+         ======================================================================== */
+        let entries = [];
+        let pendingModalAction = null;
+
+        /* ========================================================================
+         REFERÊNCIAS DOM
+         ======================================================================== */
+        const elBusinessName = document.getElementById("businessName");
+        const elEntryForm = document.getElementById("entryForm");
+        const elEntryDate = document.getElementById("entryDate");
+        const elEntryDesc = document.getElementById("entryDesc");
+        const elEntryCategory = document.getElementById("entryCategory");
+        const elEntryPayment = document.getElementById("entryPayment");
+        const elEntryAmount = document.getElementById("entryAmount");
+
+        const elFilterMonth = document.getElementById("filterMonth");
+        const elFilterType = document.getElementById("filterType");
+        const elFilterSearch = document.getElementById("filterSearch");
+        const elTableBody = document.getElementById("entriesTableBody");
+        const elChartContainer = document.getElementById("chartContainer");
+        const elComparisonCanvas = document.getElementById("comparisonCanvas");
+
+        const elConfirmModal = document.getElementById("confirmModal");
+        const elModalTitle = document.getElementById("modalTitle");
+        const elModalText = document.getElementById("modalText");
+        const elModalConfirmBtn = document.getElementById("modalConfirmBtn");
+        const elModalCancelBtn = document.getElementById("modalCancelBtn");
+
+        let lastChartValues = { receitasPJ: 0, despesasPJ: 0, retiradasPF: 0 };
+
+        /* ========================================================================
+         UTILITÁRIOS DE FORMATAÇÃO E NOTIFICAÇÃO
+         ======================================================================== */
+        function formatBRL(value) {
+          const num = Number(value) || 0;
+          return num.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        }
+
+        function parseBRLInput(raw) {
+          const digits = String(raw || "").replace(/\D/g, "");
+          if (!digits) return 0;
+          return parseInt(digits, 10) / 100;
+        }
+
+        function formatDateBR(isoDate) {
+          if (!isoDate || !isoDate.includes("-")) return isoDate || "";
+          const [y, m, d] = isoDate.split("-");
+          return `${d}/${m}/${y}`;
+        }
+
+        function getTodayISO() {
+          const now = new Date();
+          const offset = now.getTimezoneOffset() * 60000;
+          return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+        }
+
+        function showToast(message, isError = false) {
+          const container = document.getElementById("toastContainer");
+          const toast = document.createElement("div");
+          toast.className = "toast" + (isError ? " error" : "");
+          toast.textContent = message;
+          container.appendChild(toast);
+          setTimeout(() => {
+            toast.style.opacity = "0";
+            toast.style.transition = "opacity 0.25s ease";
+            setTimeout(() => toast.remove(), 260);
+          }, 3200);
+        }
+
+        function openConfirmModal(title, text, onConfirm) {
+          elModalTitle.textContent = title;
+          elModalText.textContent = text;
+          pendingModalAction = onConfirm;
+          elConfirmModal.classList.add("open");
+        }
+
+        function closeConfirmModal() {
+          elConfirmModal.classList.remove("open");
+          pendingModalAction = null;
+        }
+
+        function escapeHTML(str) {
+          return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        /* ========================================================================
+         PERSISTÊNCIA EM LOCALSTORAGE
+         ======================================================================== */
+        function loadState() {
+          try {
+            const savedBusiness = localStorage.getItem(STORAGE_KEY_BUSINESS);
+            if (savedBusiness) elBusinessName.value = savedBusiness;
+
+            const savedEntries = localStorage.getItem(STORAGE_KEY_ENTRIES);
+            entries = savedEntries ? JSON.parse(savedEntries) : [];
+            if (!Array.isArray(entries)) entries = [];
+          } catch (err) {
+            entries = [];
+            showToast("Não foi possível ler os dados salvos localmente.", true);
+          }
+        }
+
+        function saveEntries() {
+          try {
+            localStorage.setItem(STORAGE_KEY_ENTRIES, JSON.stringify(entries));
+          } catch (err) {
+            showToast(
+              "Erro ao salvar no navegador (verifique o armazenamento local).",
+              true,
+            );
+          }
+        }
+
+        function saveBusinessName() {
+          try {
+            localStorage.setItem(
+              STORAGE_KEY_BUSINESS,
+              elBusinessName.value.trim(),
+            );
+          } catch (err) {
+            /* Ignora falha silenciosa de quota */
+          }
+        }
+
+        /* ========================================================================
+         ATUALIZAÇÃO DINÂMICA DE CATEGORIAS E MESES
+         ======================================================================== */
+        function updateCategoryOptions() {
+          const selectedRadio = document.querySelector(
+            'input[name="entryType"]:checked',
+          );
+          const type = selectedRadio ? selectedRadio.value : "PJ_IN";
+          const list = CATEGORIES_BY_TYPE[type] || [];
+
+          elEntryCategory.innerHTML = list
+            .map(
+              (cat) =>
+                `<option value="${escapeHTML(cat)}">${escapeHTML(cat)}</option>`,
+            )
+            .join("");
+        }
+
+        function refreshMonthFilterOptions() {
+          const currentVal = elFilterMonth.value;
+          const monthsSet = new Set();
+
+          entries.forEach((item) => {
+            if (item.date && item.date.length >= 7) {
+              monthsSet.add(item.date.slice(0, 7));
+            }
+          });
+
+          const sortedMonths = Array.from(monthsSet).sort().reverse();
+          const monthNames = [
+            "Jan",
+            "Fev",
+            "Mar",
+            "Abr",
+            "Mai",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Out",
+            "Nov",
+            "Dez",
+          ];
+
+          let optionsHtml = `<option value="ALL">Todos os períodos</option>`;
+          sortedMonths.forEach((ym) => {
+            const [y, m] = ym.split("-");
+            const label = `${monthNames[parseInt(m, 10) - 1] || m}/${y}`;
+            optionsHtml += `<option value="${ym}">${label}</option>`;
+          });
+
+          elFilterMonth.innerHTML = optionsHtml;
+          if (sortedMonths.includes(currentVal) || currentVal === "ALL") {
+            elFilterMonth.value = currentVal;
+          }
+        }
+
+        /* ========================================================================
+         CÁLCULOS CONTÁBEIS, DIAGNÓSTICO E RENDERIZAÇÃO
+         ======================================================================== */
+        function getFilteredEntries() {
+          const monthFilter = elFilterMonth.value;
+          const typeFilter = elFilterType.value;
+          const query = elFilterSearch.value.trim().toLowerCase();
+
+          return entries
+            .filter((item) => {
+              if (
+                monthFilter !== "ALL" &&
+                (!item.date || !item.date.startsWith(monthFilter))
+              ) {
+                return false;
+              }
+              if (typeFilter !== "ALL" && item.type !== typeFilter) {
+                return false;
+              }
+              if (query) {
+                const hay =
+                  `${item.desc} ${item.category} ${item.payment}`.toLowerCase();
+                if (!hay.includes(query)) return false;
+              }
+              return true;
+            })
+            .sort((a, b) => b.date.localeCompare(a.date));
+        }
+
+        function renderAll() {
+          refreshMonthFilterOptions();
+
+          // KPIs e Diagnóstico consideram o mês selecionado (independente do filtro de busca/tipo da tabela)
+          const monthFilter = elFilterMonth.value;
+          const periodEntries = entries.filter((item) =>
+            monthFilter === "ALL"
+              ? true
+              : item.date && item.date.startsWith(monthFilter),
+          );
+
+          let receitasPJ = 0;
+          let despesasPJ = 0;
+          let retiradasPF = 0;
+
+          periodEntries.forEach((item) => {
+            const val = Number(item.amount) || 0;
+            if (item.type === "PJ_IN") receitasPJ += val;
+            else if (item.type === "PJ_OUT") despesasPJ += val;
+            else if (item.type === "PF_OUT") retiradasPF += val;
+          });
+
+          const lucroOperacionalPJ = receitasPJ - despesasPJ;
+          const saldoCaixa = lucroOperacionalPJ - retiradasPF;
+
+          // Atualiza KPIs
+          document.getElementById("kpiReceitasPJ").textContent =
+            formatBRL(receitasPJ);
+          document.getElementById("kpiDespesasPJ").textContent =
+            formatBRL(despesasPJ);
+
+          const elResPJ = document.getElementById("kpiResultadoPJ");
+          elResPJ.textContent = formatBRL(lucroOperacionalPJ);
+          elResPJ.style.color = lucroOperacionalPJ < 0 ? "#dc2626" : "#0f172a";
+
+          document.getElementById("kpiRetiradasPF").textContent =
+            formatBRL(retiradasPF);
+
+          const elSaldo = document.getElementById("kpiSaldoFinal");
+          elSaldo.textContent = formatBRL(saldoCaixa);
+          elSaldo.style.color = saldoCaixa < 0 ? "#dc2626" : "#15803d";
+
+          // Atualiza Gráfico Canvas Responsivo
+          lastChartValues = { receitasPJ, despesasPJ, retiradasPF };
+          drawComparisonChart();
+
+          // Diagnóstico do Princípio da Entidade Contábil
+          updateEntityDiagnostic(
+            receitasPJ,
+            despesasPJ,
+            lucroOperacionalPJ,
+            retiradasPF,
+          );
+
+          // Renderiza Tabela Filtrada
+          const visibleEntries = getFilteredEntries();
+          renderTable(visibleEntries);
+        }
+
+        /* ========================================================================
+         GRÁFICO COMPARATIVO EM CANVAS HTML5 RESPONSIVO (HiDPI)
+         ======================================================================== */
+        function drawComparisonChart() {
+          if (!elComparisonCanvas || !elChartContainer) return;
+          const rect = elChartContainer.getBoundingClientRect();
+          const width = Math.max(220, Math.floor(rect.width));
+          const height = Math.max(170, Math.floor(rect.height));
+          const dpr = window.devicePixelRatio || 1;
+
+          elComparisonCanvas.width = width * dpr;
+          elComparisonCanvas.height = height * dpr;
+
+          const ctx = elComparisonCanvas.getContext("2d");
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, width, height);
+
+          const { receitasPJ, despesasPJ, retiradasPF } = lastChartValues;
+          const maxVal = Math.max(receitasPJ, despesasPJ, retiradasPF, 1);
+
+          const items = [
+            { label: "Receitas (PJ)", value: receitasPJ, color: "#16a34a" },
+            { label: "Despesas (PJ)", value: despesasPJ, color: "#d97706" },
+            { label: "Retiradas (PF)", value: retiradasPF, color: "#9333ea" },
+          ];
+
+          const rowHeight = height / items.length;
+          const barHeight = 14;
+
+          items.forEach((item, idx) => {
+            const topY = idx * rowHeight + 8;
+
+            // Rótulo à esquerda
+            ctx.fillStyle = "#334155";
+            ctx.font =
+              "600 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            ctx.fillText(item.label, 0, topY);
+
+            // Valor formatado à direita
+            ctx.fillStyle = "#0f172a";
+            ctx.font =
+              "700 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(formatBRL(item.value), width, topY);
+
+            // Trilha de fundo
+            const trackY = topY + 20;
+            ctx.fillStyle = "#e2e8f0";
+            drawRoundedRect(ctx, 0, trackY, width, barHeight, 7);
+            ctx.fill();
+
+            // Barra preenchida
+            const pct = Math.min(1, item.value / maxVal);
+            const fillW = item.value > 0 ? Math.max(8, width * pct) : 0;
+            if (fillW > 0) {
+              ctx.fillStyle = item.color;
+              drawRoundedRect(ctx, 0, trackY, fillW, barHeight, 7);
+              ctx.fill();
+            }
+          });
+        }
+
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+          const radius = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          ctx.moveTo(x + radius, y);
+          ctx.lineTo(x + w - radius, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+          ctx.lineTo(x + w, y + h - radius);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+          ctx.lineTo(x + radius, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+          ctx.lineTo(x, y + radius);
+          ctx.quadraticCurveTo(x, y, x + radius, y);
+          ctx.closePath();
+        }
+
+        function updateEntityDiagnostic(
+          receitasPJ,
+          despesasPJ,
+          lucroPJ,
+          retiradasPF,
+        ) {
+          const banner = document.getElementById("diagnosticBanner");
+          const badge = document.getElementById("entityStatusBadge");
+          const title = document.getElementById("diagnosticTitle");
+          const desc = document.getElementById("diagnosticDesc");
+          const pillComp = document.getElementById("pillComprometimento");
+          const pillMargem = document.getElementById("pillMargem");
+
+          banner.className = "alert-banner";
+
+          if (receitasPJ === 0 && despesasPJ === 0 && retiradasPF === 0) {
+            banner.classList.add("status-neutral");
+            badge.className = "badge";
+            badge.textContent = "Aguardando dados";
+            title.textContent =
+              "Sem movimentações registradas no período selecionado";
+            desc.textContent =
+              "Registre as entradas e saídas separando o que pertence à empresa (PJ) e o que é gasto pessoal do titular (PF) para avaliar a saúde do caixa.";
+            pillComp.textContent = "Comprometimento PF sobre Lucro PJ: 0,0%";
+            pillMargem.textContent = "Margem Operacional PJ: 0,0%";
+            return;
+          }
+
+          const margemOp = receitasPJ > 0 ? (lucroPJ / receitasPJ) * 100 : 0;
+          pillMargem.textContent = `Margem Operacional PJ: ${margemOp.toFixed(1)}%`;
+
+          if (lucroPJ <= 0) {
+            banner.classList.add("status-red");
+            badge.className = "badge badge-pf-out";
+            badge.textContent = "Alerta Crítico";
+            title.textContent =
+              "🚨 Prejuízo Operacional ou Confusão Patrimonial Grave";
+            desc.textContent =
+              retiradasPF > 0
+                ? `A operação PJ ainda não gerou lucro suficiente (${formatBRL(lucroPJ)}), mas houve ${formatBRL(retiradasPF)} em retiradas pessoais (PF). Recomenda-se suspender retiradas extras até equilibrar os custos do negócio.`
+                : `As despesas operacionais (${formatBRL(despesasPJ)}) superaram as receitas (${formatBRL(receitasPJ)}). Revise preços, custos fixos e insumos antes de realizar retiradas.`;
+            pillComp.textContent =
+              "Comprometimento PF sobre Lucro PJ: Acima de 100%";
+            return;
+          }
+
+          const ratioPF = (retiradasPF / lucroPJ) * 100;
+          pillComp.textContent = `Comprometimento PF sobre Lucro PJ: ${ratioPF.toFixed(1)}%`;
+
+          if (ratioPF > 100) {
+            banner.classList.add("status-red");
+            badge.className = "badge badge-pf-out";
+            badge.textContent = "Risco de Caixa";
+            title.textContent =
+              "🚨 Alerta de Confusão Patrimonial (Retiradas PF > Lucro PJ)";
+            desc.textContent = `As retiradas pessoais (${formatBRL(retiradasPF)}) consumiram ${ratioPF.toFixed(1)}% do lucro operacional da empresa (${formatBRL(lucroPJ)}), descapitalizando o caixa. Defina um pró-labore fixo abaixo do lucro mensal.`;
+          } else if (ratioPF > 70) {
+            banner.classList.add("status-yellow");
+            badge.className = "badge badge-pj-out";
+            badge.textContent = "Atenção";
+            title.textContent =
+              "⚠️ Atenção: Baixa Retenção para Capital de Giro";
+            desc.textContent = `As retiradas PF (${formatBRL(retiradasPF)}) representam ${ratioPF.toFixed(1)}% do lucro PJ. Embora o caixa não esteja negativo, sobra pouca reserva para reposição de estoque e imprevistos.`;
+          } else {
+            banner.classList.add("status-green");
+            badge.className = "badge badge-pj-in";
+            badge.textContent = "Saudável";
+            title.textContent =
+              "✅ Separação PF/PJ Saudável (Princípio da Entidade Respeitado)";
+            desc.textContent = `Excelente! As retiradas pessoais (${formatBRL(retiradasPF)}) representam ${ratioPF.toFixed(1)}% do lucro operacional PJ (${formatBRL(lucroPJ)}), preservando ${(100 - ratioPF).toFixed(1)}% do resultado para capital de giro e crescimento.`;
+          }
+        }
+
+        function renderTable(list) {
+          document.getElementById("filteredCountLabel").textContent =
+            `${list.length} registro(s)`;
+          document.getElementById("summaryRecords").textContent = String(
+            list.length,
+          );
+
+          if (list.length === 0) {
+            elTableBody.innerHTML = `
+            <tr class="empty-row">
+              <td colspan="7">
+                <div class="empty-state">
+                  <strong>Nenhum lançamento encontrado para este filtro.</strong><br />
+                  <span>Adicione uma movimentação no formulário acima ou toque em "Carregar Exemplo".</span>
+                </div>
+              </td>
+            </tr>
+          `;
+            const elNet = document.getElementById("summaryNet");
+            elNet.textContent = "R$ 0,00";
+            elNet.style.color = "#0f172a";
+            return;
+          }
+
+          let netFiltered = 0;
+          const rowsHtml = list
+            .map((item) => {
+              const meta = TYPE_META[item.type] || TYPE_META.PJ_IN;
+              const amount = Number(item.amount) || 0;
+              netFiltered += item.type === "PJ_IN" ? amount : -amount;
+
+              return `
+              <tr>
+                <td data-label="Data">${escapeHTML(formatDateBR(item.date))}</td>
+                <td data-label="Classificação"><span class="badge ${meta.badgeClass}">${meta.label}</span></td>
+                <td data-label="Descrição"><strong>${escapeHTML(item.desc)}</strong></td>
+                <td data-label="Categoria">${escapeHTML(item.category)}</td>
+                <td data-label="Pagamento">${escapeHTML(item.payment)}</td>
+                <td data-label="Valor" class="text-right font-mono ${meta.valClass}">
+                  ${meta.sign} ${formatBRL(amount)}
+                </td>
+                <td class="text-right col-actions">
+                  <button
+                    type="button"
+                    class="btn btn-danger-ghost"
+                    data-delete-id="${escapeHTML(item.id)}"
+                    title="Excluir lançamento"
+                  >
+                    Excluir
+                  </button>
+                </td>
+              </tr>
+            `;
+            })
+            .join("");
+
+          elTableBody.innerHTML = rowsHtml;
+
+          const elNet = document.getElementById("summaryNet");
+          elNet.textContent = formatBRL(netFiltered);
+          elNet.style.color = netFiltered < 0 ? "#dc2626" : "#15803d";
+        }
+
+        /* ========================================================================
+         DADOS DE EXEMPLO REALISTAS PARA DEMONSTRAÇÃO DO PROTÓTIPO
+         ======================================================================== */
+        function getSampleEntries() {
+          const ym = getTodayISO().slice(0, 7);
+          return [
+            {
+              id: "sample-1",
+              date: `${ym}-02`,
+              type: "PJ_IN",
+              desc: "Vendas da primeira semana (balcão e Pix)",
+              category: "Vendas de Mercadorias",
+              payment: "Pix",
+              amount: 3450.0,
+            },
+            {
+              id: "sample-2",
+              date: `${ym}-04`,
+              type: "PJ_OUT",
+              desc: "Reposição de estoque — Distribuidora Central",
+              category: "Fornecedores / Compra de Mercadorias",
+              payment: "Boleto / Transferência",
+              amount: 1420.0,
+            },
+            {
+              id: "sample-3",
+              date: `${ym}-06`,
+              type: "PF_OUT",
+              desc: "Compra de supermercado da família paga com Pix da loja",
+              category: "Supermercado / Alimentação Pessoal",
+              payment: "Pix",
+              amount: 480.0,
+            },
+            {
+              id: "sample-4",
+              date: `${ym}-08`,
+              type: "PJ_OUT",
+              desc: "Pagamento guia mensal DAS MEI",
+              category: "Impostos / Guia DAS MEI",
+              payment: "Pix",
+              amount: 75.9,
+            },
+            {
+              id: "sample-5",
+              date: `${ym}-10`,
+              type: "PJ_IN",
+              desc: "Vendas segunda semana (cartão e dinheiro)",
+              category: "Vendas de Mercadorias",
+              payment: "Cartão de Débito",
+              amount: 2890.0,
+            },
+            {
+              id: "sample-6",
+              date: `${ym}-12`,
+              type: "PJ_OUT",
+              desc: "Energia elétrica e internet do ponto comercial",
+              category: "Aluguel, Água, Luz e Internet (Loja)",
+              payment: "Boleto / Transferência",
+              amount: 360.0,
+            },
+            {
+              id: "sample-7",
+              date: `${ym}-15`,
+              type: "PF_OUT",
+              desc: "Retirada de Pró-Labore quinzenal do titular",
+              category: "Pró-Labore / Retirada Planejada",
+              payment: "Pix",
+              amount: 1500.0,
+            },
+          ];
+        }
+
+        /* ========================================================================
+         EVENTOS E INTERAÇÕES
+         ======================================================================== */
+        // Máscara monetária BRL no campo de valor
+        elEntryAmount.addEventListener("input", function () {
+          const val = parseBRLInput(this.value);
+          this.value = val === 0 ? "" : formatBRL(val);
+        });
+
+        // Troca de categorias conforme classificação PJ/PF
+        document
+          .querySelectorAll('input[name="entryType"]')
+          .forEach((radio) => {
+            radio.addEventListener("change", updateCategoryOptions);
+          });
+
+        // Salvar nome do negócio
+        elBusinessName.addEventListener("input", saveBusinessName);
+
+        // Submissão de novo lançamento
+        elEntryForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const selectedRadio = document.querySelector(
+            'input[name="entryType"]:checked',
+          );
+          const type = selectedRadio ? selectedRadio.value : "PJ_IN";
+          const date = elEntryDate.value;
+          const desc = elEntryDesc.value.trim();
+          const category = elEntryCategory.value;
+          const payment = elEntryPayment.value;
+          const amount = parseBRLInput(elEntryAmount.value);
+
+          if (!date) {
+            showToast("Informe a data do lançamento.", true);
+            elEntryDate.focus();
+            return;
+          }
+          if (!desc) {
+            showToast("Informe a descrição do lançamento.", true);
+            elEntryDesc.focus();
+            return;
+          }
+          if (amount <= 0) {
+            showToast("Informe um valor maior que R$ 0,00.", true);
+            elEntryAmount.focus();
+            return;
+          }
+
+          const newEntry = {
+            id:
+              "lanc-" +
+              Date.now() +
+              "-" +
+              Math.random().toString(36).slice(2, 6),
+            date,
+            type,
+            desc,
+            category,
+            payment,
+            amount,
+          };
+
+          entries.unshift(newEntry);
+          saveEntries();
+          renderAll();
+
+          elEntryDesc.value = "";
+          elEntryAmount.value = "";
+          elEntryDesc.focus();
+          showToast("Lançamento registrado com sucesso!");
+        });
+
+        // Exclusão individual via delegação de eventos
+        elTableBody.addEventListener("click", function (e) {
+          const btn = e.target.closest("[data-delete-id]");
+          if (!btn) return;
+          const id = btn.getAttribute("data-delete-id");
+          openConfirmModal(
+            "Excluir lançamento",
+            "Tem certeza que deseja remover este registro do fluxo de caixa?",
+            () => {
+              entries = entries.filter((item) => item.id !== id);
+              saveEntries();
+              renderAll();
+              showToast("Lançamento excluído.");
+            },
+          );
+        });
+
+        // Filtros em tempo real
+        elFilterMonth.addEventListener("change", renderAll);
+        elFilterType.addEventListener("change", renderAll);
+        elFilterSearch.addEventListener("input", renderAll);
+
+        // Carregar dados de exemplo
+        document
+          .getElementById("btnLoadSample")
+          .addEventListener("click", function () {
+            const applySample = () => {
+              if (!elBusinessName.value.trim()) {
+                elBusinessName.value = "Comércio Local Exemplo MEI";
+                saveBusinessName();
+              }
+              entries = getSampleEntries();
+              saveEntries();
+              elFilterMonth.value = "ALL";
+              elFilterType.value = "ALL";
+              elFilterSearch.value = "";
+              renderAll();
+              showToast("Dados de exemplo carregados para demonstração!");
+            };
+
+            if (entries.length > 0) {
+              openConfirmModal(
+                "Substituir dados atuais?",
+                "Já existem lançamentos registrados. Deseja substituí-los pelos dados de exemplo?",
+                applySample,
+              );
+            } else {
+              applySample();
+            }
+          });
+
+        // Exportar backup JSON
+        document
+          .getElementById("btnExportJson")
+          .addEventListener("click", function () {
+            const payload = {
+              app: "Painel Controle de Caixa & Separação PF/PJ",
+              exportedAt: new Date().toISOString(),
+              businessName: elBusinessName.value.trim(),
+              entries,
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], {
+              type: "application/json",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `backup-fluxo-caixa-pf-pj-${getTodayISO()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast("Backup (.json) exportado com sucesso!");
+          });
+
+        // Importar backup JSON
+        const elFileImport = document.getElementById("fileImportInput");
+        document
+          .getElementById("btnImportJson")
+          .addEventListener("click", () => elFileImport.click());
+
+        elFileImport.addEventListener("change", function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            try {
+              const parsed = JSON.parse(evt.target.result);
+              if (!parsed || !Array.isArray(parsed.entries)) {
+                throw new Error("Formato inválido");
+              }
+              entries = parsed.entries;
+              if (typeof parsed.businessName === "string") {
+                elBusinessName.value = parsed.businessName;
+                saveBusinessName();
+              }
+              saveEntries();
+              renderAll();
+              showToast(`Backup importado (${entries.length} lançamentos)!`);
+            } catch (err) {
+              showToast("Arquivo JSON inválido ou incompatível.", true);
+            } finally {
+              elFileImport.value = "";
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Imprimir / Gerar PDF
+        document
+          .getElementById("btnPrintReport")
+          .addEventListener("click", function () {
+            const biz =
+              elBusinessName.value.trim() || "Empreendimento não identificado";
+            const today = formatDateBR(getTodayISO());
+            document.getElementById("printMetaInfo").textContent =
+              `Empreendimento: ${biz} | Emitido em: ${today}`;
+            window.print();
+          });
+
+        // Limpar todos os dados
+        document
+          .getElementById("btnClearAll")
+          .addEventListener("click", function () {
+            if (entries.length === 0) {
+              showToast("Não há lançamentos para limpar.");
+              return;
+            }
+            openConfirmModal(
+              "Limpar todos os lançamentos",
+              "Essa ação apagará todos os registros salvos neste navegador. Recomendamos exportar um backup antes. Deseja continuar?",
+              () => {
+                entries = [];
+                saveEntries();
+                renderAll();
+                showToast("Todos os lançamentos foram removidos.");
+              },
+            );
+          });
+
+        // Eventos do modal de confirmação
+        elModalCancelBtn.addEventListener("click", closeConfirmModal);
+        elConfirmModal.addEventListener("click", function (e) {
+          if (e.target === elConfirmModal) closeConfirmModal();
+        });
+        elModalConfirmBtn.addEventListener("click", function () {
+          if (typeof pendingModalAction === "function") {
+            pendingModalAction();
+          }
+          closeConfirmModal();
+        });
+
+        /* ========================================================================
+         INICIALIZAÇÃO E OBSERVADOR DE REDIMENSIONAMENTO DO CANVAS
+         ======================================================================== */
+        if (typeof ResizeObserver !== "undefined" && elChartContainer) {
+          const ro = new ResizeObserver(() => drawComparisonChart());
+          ro.observe(elChartContainer);
+        } else {
+          window.addEventListener("resize", drawComparisonChart);
+        }
+
+        elEntryDate.value = getTodayISO();
+        updateCategoryOptions();
+        loadState();
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>

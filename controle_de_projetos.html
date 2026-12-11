@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Controle de Projetos, Horas e Parcelas por Cliente</title>
+    <style>
+      :root {
+        --bg-page: #f1f5f9;
+        --bg-card: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #4338ca;
+        --primary-hover: #3730a3;
+        --green: #047857;
+        --green-bg: #ecfdf5;
+        --green-border: #a7f3d0;
+        --red: #b91c1c;
+        --red-bg: #fef2f2;
+        --red-border: #fecaca;
+        --amber: #b45309;
+        --amber-bg: #fffbeb;
+        --amber-border: #fde68a;
+        --blue: #0369a1;
+        --blue-bg: #e0f2fe;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        padding-bottom: 2.5rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 0.85rem;
+        min-width: 0;
+      }
+
+      /* Header */
+      header {
+        background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+        color: #ffffff;
+        padding: 1.15rem 0;
+        margin-bottom: 1.1rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+      }
+
+      .header-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        min-width: 0;
+      }
+
+      .header-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #e0e7ff;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        margin-bottom: 0.35rem;
+        max-width: 100%;
+      }
+
+      header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.25;
+        word-wrap: break-word;
+      }
+
+      header p {
+        font-size: 0.82rem;
+        color: #c7d2fe;
+        margin-top: 0.2rem;
+      }
+
+      .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .header-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+        header h1 {
+          font-size: 1.45rem;
+        }
+        .header-actions {
+          display: flex;
+          flex-wrap: wrap;
+          width: auto;
+          justify-content: flex-end;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.56rem 0.78rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.25;
+        min-width: 0;
+      }
+
+      .btn-header {
+        background: rgba(255, 255, 255, 0.13);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+
+      .btn-header:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .btn-header-accent {
+        background: #10b981;
+        color: #06281e;
+        border-color: #10b981;
+      }
+
+      .btn-header-accent:hover {
+        background: #34d399;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+        width: 100%;
+        padding: 0.72rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+
+      .btn-sm {
+        padding: 0.34rem 0.56rem;
+        font-size: 0.73rem;
+        border-radius: 6px;
+      }
+
+      .btn-danger-soft {
+        background: var(--red-bg);
+        color: var(--red);
+        border-color: var(--red-border);
+      }
+
+      .btn-success-soft {
+        background: var(--green-bg);
+        color: var(--green);
+        border-color: var(--green-border);
+      }
+
+      .btn-warn-soft {
+        background: var(--amber-bg);
+        color: var(--amber);
+        border-color: var(--amber-border);
+      }
+
+      /* Cards & Grids */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1rem;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .card-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        margin-bottom: 0.85rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      @media (min-width: 640px) {
+        .card-header {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .card-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .card-subtitle {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 960px) {
+        .grid-2 {
+          grid-template-columns: 400px 1fr;
+          align-items: start;
+        }
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 540px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.9rem;
+        box-shadow: var(--shadow);
+        border-left: 4px solid var(--primary);
+        min-width: 0;
+      }
+
+      .kpi-card.green {
+        border-left-color: var(--green);
+      }
+      .kpi-card.amber {
+        border-left-color: var(--amber);
+      }
+      .kpi-card.blue {
+        border-left-color: var(--blue);
+      }
+
+      .kpi-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--text-secondary);
+      }
+
+      .kpi-value {
+        font-size: 1.28rem;
+        font-weight: 800;
+        margin: 0.25rem 0;
+        word-break: break-word;
+      }
+
+      .kpi-foot {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      /* Form Controls */
+      .form-group {
+        margin-bottom: 0.72rem;
+        min-width: 0;
+      }
+
+      label {
+        display: block;
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.25rem;
+      }
+
+      input,
+      select {
+        width: 100%;
+        max-width: 100%;
+        padding: 0.54rem 0.68rem;
+        font-size: 0.88rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--text-primary);
+        min-width: 0;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.14);
+      }
+
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+
+      @media (min-width: 440px) {
+        .form-row-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      /* Progress Bar */
+      .progress-track {
+        width: 100%;
+        height: 7px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-top: 0.25rem;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--primary);
+        border-radius: 999px;
+        transition: width 0.2s ease;
+      }
+
+      .progress-fill.over {
+        background: var(--red);
+      }
+
+      /* Filter Bar */
+      .filter-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        margin-bottom: 0.85rem;
+      }
+
+      @media (min-width: 640px) {
+        .filter-bar {
+          grid-template-columns: 1fr 1.4fr;
+        }
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-block;
+        padding: 0.16rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.71rem;
+        font-weight: 700;
+      }
+
+      .badge-active {
+        background: var(--blue-bg);
+        color: var(--blue);
+      }
+      .badge-done {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+      .badge-over {
+        background: var(--red-bg);
+        color: var(--red);
+      }
+
+      /* Responsive Table -> Mobile Cards (< 768px) */
+      .table-wrap {
+        width: 100%;
+        min-width: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      @media (max-width: 767px) {
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody tr {
+          background: var(--bg-subtle);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 0.7rem;
+          margin-bottom: 0.65rem;
+        }
+
+        tbody td {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.28rem 0;
+          border-bottom: 1px dashed #e2e8f0;
+          font-size: 0.82rem;
+          text-align: right;
+        }
+
+        tbody td:last-child {
+          border-bottom: none;
+          padding-top: 0.45rem;
+          justify-content: flex-end;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          font-weight: 600;
+          color: var(--text-muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+      }
+
+      @media (min-width: 768px) {
+        th {
+          text-align: left;
+          font-size: 0.72rem;
+          text-transform: uppercase;
+          color: var(--text-muted);
+          padding: 0.6rem 0.5rem;
+          border-bottom: 2px solid var(--border);
+        }
+
+        td {
+          padding: 0.6rem 0.5rem;
+          font-size: 0.82rem;
+          border-bottom: 1px solid var(--border);
+          vertical-align: middle;
+        }
+
+        tbody tr:hover {
+          background: var(--bg-subtle);
+        }
+      }
+
+      .text-green {
+        color: var(--green);
+        font-weight: 700;
+      }
+      .text-red {
+        color: var(--red);
+        font-weight: 700;
+      }
+      .text-amber {
+        color: var(--amber);
+        font-weight: 700;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 1.5rem 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+        }
+        header {
+          background: #1e1b4b !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .card,
+        .kpi-card {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-inner">
+        <div>
+          <span class="header-badge"
+            >Solução para Consultores, Designers, Criadores & Freelancers</span
+          >
+          <h1>Controle de Projetos, Horas & Parcelas por Cliente</h1>
+          <p>
+            Apontamento de Horas vs. Estimativa, Valor Efetivo por Hora e
+            Acompanhamento de Parcelas Recebidas/A Receber
+          </p>
+        </div>
+        <div class="header-actions no-print">
+          <button type="button" class="btn btn-header-accent" id="btnLoadDemo">
+            Carregar Exemplo
+          </button>
+          <button type="button" class="btn btn-header" onclick="window.print()">
+            Imprimir / PDF
+          </button>
+          <button type="button" class="btn btn-header" id="btnExportJson">
+            Backup JSON
+          </button>
+          <label class="btn btn-header" style="margin: 0; cursor: pointer">
+            Restaurar JSON
+            <input
+              type="file"
+              id="inputImportJson"
+              accept=".json"
+              style="display: none"
+            />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="kpi-label">Total Recebido</div>
+          <div class="kpi-value text-green" id="kpiReceived">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiContractTotal">Contratos: R$ 0,00</div>
+        </div>
+
+        <div class="kpi-card amber">
+          <div class="kpi-label">Saldo a Receber (Parcelas)</div>
+          <div class="kpi-value text-amber" id="kpiPending">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiInstallmentsSub">
+            0 parcela(s) restante(s)
+          </div>
+        </div>
+
+        <div class="kpi-card blue">
+          <div class="kpi-label">Horas Apontadas vs. Estimadas</div>
+          <div class="kpi-value" id="kpiHours">0h / 0h</div>
+          <div class="kpi-foot" id="kpiHoursSub">
+            0% do escopo de horas utilizado
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Valor Efetivo Médio / Hora</div>
+          <div class="kpi-value" id="kpiEffectiveRate">R$ 0,00/h</div>
+          <div class="kpi-foot" id="kpiProjectsCount">
+            0 projeto(s) cadastrado(s)
+          </div>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <!-- Formulário de Projeto -->
+        <section class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">1. Novo Projeto / Contrato</h2>
+              <p class="card-subtitle">
+                Defina escopo em horas, valor fechado e parcelamento
+              </p>
+            </div>
+          </div>
+
+          <form id="projForm">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prClient">Cliente *</label>
+                <input
+                  type="text"
+                  id="prClient"
+                  required
+                  placeholder="Ex.: Clínica Vida, Marca Sol..."
+                />
+              </div>
+              <div class="form-group">
+                <label for="prTitle">Projeto / Entrega *</label>
+                <input
+                  type="text"
+                  id="prTitle"
+                  required
+                  placeholder="Ex.: Identidade Visual, Campanha..."
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prValue">Valor Total do Contrato (R$) *</label>
+                <input type="text" id="prValue" required placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label for="prEstHours">Horas Estimadas *</label>
+                <input
+                  type="number"
+                  id="prEstHours"
+                  min="1"
+                  step="0.5"
+                  value="20"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prInstallmentsTotal">Total de Parcelas *</label>
+                <select id="prInstallmentsTotal">
+                  <option value="1">1x (À vista / Única)</option>
+                  <option value="2" selected>
+                    2x (50% entrada + 50% entrega)
+                  </option>
+                  <option value="3">3x mensais</option>
+                  <option value="4">4x mensais</option>
+                  <option value="6">6x mensais</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="prInstallmentsPaid">Parcelas Já Recebidas</label>
+                <input
+                  type="number"
+                  id="prInstallmentsPaid"
+                  min="0"
+                  max="6"
+                  step="1"
+                  value="0"
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prDueDate">Próximo Vencimento / Prazo</label>
+                <input type="date" id="prDueDate" />
+              </div>
+              <div class="form-group">
+                <label for="prStatus">Etapa do Projeto</label>
+                <select id="prStatus">
+                  <option value="andamento">Em Andamento</option>
+                  <option value="concluido">Concluído</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              + Adicionar Projeto
+            </button>
+          </form>
+        </section>
+
+        <!-- Coluna Direita: Lista de Projetos -->
+        <section class="card" style="min-width: 0">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                2. Carteira de Projetos, Horas & Parcelas
+              </h2>
+              <p class="card-subtitle">
+                Aponte horas (+2h), marque parcela recebida ou conclua entregas
+                com 1 clique
+              </p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-outline btn-sm no-print"
+              id="btnClearAll"
+            >
+              Limpar Tudo
+            </button>
+          </div>
+
+          <div class="filter-bar no-print">
+            <select id="filterStatus">
+              <option value="all">Todos os Projetos</option>
+              <option value="andamento">Em Andamento</option>
+              <option value="concluido">Concluídos</option>
+            </select>
+            <input
+              type="text"
+              id="filterSearch"
+              placeholder="Buscar cliente ou projeto..."
+            />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cliente / Projeto</th>
+                  <th>Horas (Real / Est.)</th>
+                  <th>Contrato / Recebido</th>
+                  <th>Parcelas / Prazo</th>
+                  <th>Status</th>
+                  <th class="no-print">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="projTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = "freela_mvp_projetos_horas_parcelas_v1";
+        let projects = [];
+
+        const elForm = document.getElementById("projForm");
+        const elClient = document.getElementById("prClient");
+        const elTitle = document.getElementById("prTitle");
+        const elValue = document.getElementById("prValue");
+        const elEstHours = document.getElementById("prEstHours");
+        const elInstTotal = document.getElementById("prInstallmentsTotal");
+        const elInstPaid = document.getElementById("prInstallmentsPaid");
+        const elDueDate = document.getElementById("prDueDate");
+        const elStatus = document.getElementById("prStatus");
+
+        const elFilterStatus = document.getElementById("filterStatus");
+        const elFilterSearch = document.getElementById("filterSearch");
+
+        function formatBRL(v) {
+          return Number(v || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        }
+
+        function parseBRL(str) {
+          if (typeof str === "number") return str;
+          const clean = String(str || "")
+            .replace(/[^\d,-]/g, "")
+            .replace(/\./g, "")
+            .replace(",", ".");
+          const n = parseFloat(clean);
+          return isNaN(n) ? 0 : n;
+        }
+
+        function maskCurrency(input) {
+          input.addEventListener("input", () => {
+            const digits = input.value.replace(/\D/g, "");
+            if (!digits) {
+              input.value = "";
+              return;
+            }
+            const num = parseInt(digits, 10) / 100;
+            input.value = num.toLocaleString("pt-BR", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+          });
+        }
+
+        function todayISO(offsetDays = 0) {
+          const d = new Date();
+          d.setDate(d.getDate() + offsetDays);
+          return d.toISOString().split("T")[0];
+        }
+
+        function formatDateBR(iso) {
+          if (!iso) return "-";
+          const [y, m, d] = iso.split("-");
+          return `${d}/${m}/${y}`;
+        }
+
+        function saveData() {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+        }
+
+        function loadData() {
+          try {
+            const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (Array.isArray(raw)) projects = raw;
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+
+        function calcProject(p) {
+          const val = Math.max(0, Number(p.value) || 0);
+          const estH = Math.max(0.5, Number(p.estHours) || 1);
+          const realH = Math.max(0, Number(p.realHours) || 0);
+          const instTotal = Math.max(1, parseInt(p.instTotal, 10) || 1);
+          const instPaid = Math.min(
+            Math.max(0, parseInt(p.instPaid, 10) || 0),
+            instTotal,
+          );
+
+          const received = (val / instTotal) * instPaid;
+          const pending = Math.max(0, val - received);
+          const effectiveRate = realH > 0 ? val / realH : val / estH;
+          const hoursPct = (realH / estH) * 100;
+
+          return {
+            ...p,
+            val,
+            estH,
+            realH,
+            instTotal,
+            instPaid,
+            received,
+            pending,
+            effectiveRate,
+            hoursPct,
+          };
+        }
+
+        function renderAll() {
+          const list = projects.map(calcProject);
+
+          const totalContract = list.reduce((s, p) => s + p.val, 0);
+          const totalReceived = list.reduce((s, p) => s + p.received, 0);
+          const totalPending = list.reduce((s, p) => s + p.pending, 0);
+          const remInstallments = list.reduce(
+            (s, p) => s + Math.max(0, p.instTotal - p.instPaid),
+            0,
+          );
+
+          const sumRealH = list.reduce((s, p) => s + p.realH, 0);
+          const sumEstH = list.reduce((s, p) => s + p.estH, 0);
+          const hoursUsePct = sumEstH > 0 ? (sumRealH / sumEstH) * 100 : 0;
+          const avgEffectiveRate = sumRealH > 0 ? totalContract / sumRealH : 0;
+
+          document.getElementById("kpiReceived").textContent =
+            formatBRL(totalReceived);
+          document.getElementById("kpiContractTotal").textContent =
+            `Contratos: ${formatBRL(totalContract)}`;
+
+          document.getElementById("kpiPending").textContent =
+            formatBRL(totalPending);
+          document.getElementById("kpiInstallmentsSub").textContent =
+            `${remInstallments} parcela(s) a receber`;
+
+          document.getElementById("kpiHours").textContent =
+            `${sumRealH}h / ${sumEstH}h`;
+          document.getElementById("kpiHoursSub").textContent =
+            `${hoursUsePct.toFixed(0)}% das horas estimadas`;
+
+          document.getElementById("kpiEffectiveRate").textContent =
+            `${formatBRL(avgEffectiveRate)}/h`;
+          document.getElementById("kpiProjectsCount").textContent =
+            `${list.length} projeto(s) na carteira`;
+
+          const fStatus = elFilterStatus.value;
+          const fQuery = elFilterSearch.value.trim().toLowerCase();
+
+          const filtered = list.filter((p) => {
+            if (fStatus !== "all" && p.status !== fStatus) return false;
+            if (
+              fQuery &&
+              !p.client.toLowerCase().includes(fQuery) &&
+              !p.title.toLowerCase().includes(fQuery)
+            )
+              return false;
+            return true;
+          });
+
+          const tbody = document.getElementById("projTableBody");
+          if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum projeto encontrado.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = filtered
+            .map((p) => {
+              const isOver = p.realH > p.estH;
+              const statusBadge =
+                p.status === "concluido"
+                  ? '<span class="badge badge-done">Concluído</span>'
+                  : isOver
+                    ? '<span class="badge badge-over">Horas Excedidas</span>'
+                    : '<span class="badge badge-active">Em Andamento</span>';
+
+              const fillWidth = Math.min(100, p.hoursPct);
+              const payBtn =
+                p.instPaid < p.instTotal
+                  ? `<button type="button" class="btn btn-sm btn-success-soft" onclick="window.__payInstallment('${p.id}')">+1 Parc.</button>`
+                  : "";
+
+              const doneBtn =
+                p.status !== "concluido"
+                  ? `<button type="button" class="btn btn-sm btn-outline" onclick="window.__completeProj('${p.id}')">Concluir</button>`
+                  : "";
+
+              return `
+            <tr>
+              <td data-label="Cliente / Projeto">
+                <strong>${p.title}</strong><br/>
+                <span style="font-size:0.76rem;color:var(--text-muted);">${p.client}</span>
+              </td>
+              <td data-label="Horas (Real / Est.)">
+                <strong class="${isOver ? "text-red" : ""}">${p.realH}h / ${p.estH}h</strong> <span style="font-size:0.73rem;color:var(--text-muted);">(${formatBRL(p.effectiveRate)}/h)</span>
+                <div class="progress-track"><div class="progress-fill ${isOver ? "over" : ""}" style="width:${fillWidth}%"></div></div>
+              </td>
+              <td data-label="Contrato / Recebido">
+                <strong>${formatBRL(p.val)}</strong><br/>
+                <span style="font-size:0.74rem;color:var(--green);">Rec.: ${formatBRL(p.received)}</span>
+              </td>
+              <td data-label="Parcelas / Prazo">
+                <strong>${p.instPaid}/${p.instTotal} pagas</strong><br/>
+                <span style="font-size:0.74rem;color:var(--text-muted);">Prazo: ${formatDateBR(p.dueDate)}</span>
+              </td>
+              <td data-label="Status">${statusBadge}</td>
+              <td data-label="Ações" class="no-print">
+                <div style="display:flex;flex-wrap:wrap;gap:0.28rem;justify-content:flex-end;">
+                  <button type="button" class="btn btn-sm btn-warn-soft" onclick="window.__addHours('${p.id}', 2)">+2h</button>
+                  ${payBtn}
+                  ${doneBtn}
+                  <button type="button" class="btn btn-sm btn-danger-soft" onclick="window.__deleteProj('${p.id}')">Excluir</button>
+                </div>
+              </td>
+            </tr>
+          `;
+            })
+            .join("");
+        }
+
+        window.__addHours = function (id, delta) {
+          const p = projects.find((x) => x.id === id);
+          if (p) {
+            p.realHours = Math.max(0, (Number(p.realHours) || 0) + delta);
+            saveData();
+            renderAll();
+          }
+        };
+
+        window.__payInstallment = function (id) {
+          const p = projects.find((x) => x.id === id);
+          if (p && p.instPaid < p.instTotal) {
+            p.instPaid += 1;
+            saveData();
+            renderAll();
+          }
+        };
+
+        window.__completeProj = function (id) {
+          const p = projects.find((x) => x.id === id);
+          if (p) {
+            p.status = "concluido";
+            saveData();
+            renderAll();
+          }
+        };
+
+        window.__deleteProj = function (id) {
+          projects = projects.filter((x) => x.id !== id);
+          saveData();
+          renderAll();
+        };
+
+        elForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const val = parseBRL(elValue.value);
+          const estHours = parseFloat(elEstHours.value) || 0;
+          if (
+            !elClient.value.trim() ||
+            !elTitle.value.trim() ||
+            val <= 0 ||
+            estHours <= 0
+          ) {
+            alert(
+              "Preencha cliente, projeto, valor do contrato e horas estimadas válidos.",
+            );
+            return;
+          }
+
+          const instTotal = parseInt(elInstTotal.value, 10) || 1;
+          const instPaid = Math.min(
+            Math.max(0, parseInt(elInstPaid.value, 10) || 0),
+            instTotal,
+          );
+
+          projects.unshift({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            client: elClient.value.trim(),
+            title: elTitle.value.trim(),
+            value: val,
+            estHours,
+            realHours: 0,
+            instTotal,
+            instPaid,
+            dueDate: elDueDate.value || todayISO(15),
+            status: elStatus.value,
+          });
+
+          saveData();
+          renderAll();
+          elForm.reset();
+          elEstHours.value = "20";
+          elInstPaid.value = "0";
+          elDueDate.value = todayISO(15);
+        });
+
+        elFilterStatus.addEventListener("change", renderAll);
+        elFilterSearch.addEventListener("input", renderAll);
+
+        document.getElementById("btnLoadDemo").addEventListener("click", () => {
+          projects = [
+            {
+              id: "pr1",
+              client: "Estúdio Harmonia",
+              title: "Redesign de Site & Identidade Visual",
+              value: 3600,
+              estHours: 30,
+              realHours: 24,
+              instTotal: 3,
+              instPaid: 2,
+              dueDate: todayISO(10),
+              status: "andamento",
+            },
+            {
+              id: "pr2",
+              client: "Consultoria Alfa",
+              title: "Diagnóstico de Processos & Planilhas",
+              value: 2200,
+              estHours: 16,
+              realHours: 18,
+              instTotal: 2,
+              instPaid: 2,
+              dueDate: todayISO(-3),
+              status: "concluido",
+            },
+            {
+              id: "pr3",
+              client: "Canal & Podcast Rota",
+              title: "Pacote Mensal de Edição & Capas",
+              value: 1800,
+              estHours: 20,
+              realHours: 9,
+              instTotal: 1,
+              instPaid: 0,
+              dueDate: todayISO(7),
+              status: "andamento",
+            },
+          ];
+          saveData();
+          renderAll();
+        });
+
+        document.getElementById("btnClearAll").addEventListener("click", () => {
+          if (confirm("Deseja apagar todos os projetos cadastrados?")) {
+            projects = [];
+            saveData();
+            renderAll();
+          }
+        });
+
+        document
+          .getElementById("btnExportJson")
+          .addEventListener("click", () => {
+            const blob = new Blob([JSON.stringify(projects, null, 2)], {
+              type: "application/json",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `projetos-horas-parcelas-${todayISO(0)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+
+        document
+          .getElementById("inputImportJson")
+          .addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              try {
+                const data = JSON.parse(ev.target.result);
+                if (Array.isArray(data)) {
+                  projects = data;
+                  saveData();
+                  renderAll();
+                } else {
+                  alert("Arquivo JSON inválido.");
+                }
+              } catch {
+                alert("Erro ao ler o arquivo JSON.");
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = "";
+          });
+
+        maskCurrency(elValue);
+        elDueDate.value = todayISO(15);
+        loadData();
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ordem de Serviço, Orçamento Rápido e Histórico Técnico</title>
+    <style>
+      :root {
+        --bg-page: #f1f5f9;
+        --bg-card: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #1e3a8a;
+        --primary-hover: #1d4ed8;
+        --green: #047857;
+        --green-bg: #ecfdf5;
+        --green-border: #a7f3d0;
+        --red: #b91c1c;
+        --red-bg: #fef2f2;
+        --red-border: #fecaca;
+        --amber: #b45309;
+        --amber-bg: #fffbeb;
+        --amber-border: #fde68a;
+        --blue: #0369a1;
+        --blue-bg: #e0f2fe;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        padding-bottom: 2.5rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 0.85rem;
+        min-width: 0;
+      }
+
+      /* Header */
+      header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        color: #ffffff;
+        padding: 1.15rem 0;
+        margin-bottom: 1.1rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+      }
+
+      .header-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        min-width: 0;
+      }
+
+      .header-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #e0f2fe;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        margin-bottom: 0.35rem;
+        max-width: 100%;
+      }
+
+      header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.25;
+        word-wrap: break-word;
+      }
+
+      header p {
+        font-size: 0.82rem;
+        color: #cbd5e1;
+        margin-top: 0.2rem;
+      }
+
+      .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .header-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+        header h1 {
+          font-size: 1.45rem;
+        }
+        .header-actions {
+          display: flex;
+          flex-wrap: wrap;
+          width: auto;
+          justify-content: flex-end;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.56rem 0.78rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.25;
+        min-width: 0;
+      }
+
+      .btn-header {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+
+      .btn-header:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .btn-header-accent {
+        background: #10b981;
+        color: #06281e;
+        border-color: #10b981;
+      }
+
+      .btn-header-accent:hover {
+        background: #34d399;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+        width: 100%;
+        padding: 0.72rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+
+      .btn-sm {
+        padding: 0.34rem 0.58rem;
+        font-size: 0.74rem;
+        border-radius: 6px;
+      }
+
+      .btn-danger-soft {
+        background: var(--red-bg);
+        color: var(--red);
+        border-color: var(--red-border);
+      }
+
+      .btn-success-soft {
+        background: var(--green-bg);
+        color: var(--green);
+        border-color: var(--green-border);
+      }
+
+      .btn-warn-soft {
+        background: var(--amber-bg);
+        color: var(--amber);
+        border-color: var(--amber-border);
+      }
+
+      /* Cards & Grids */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1rem;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .card-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        margin-bottom: 0.85rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      @media (min-width: 640px) {
+        .card-header {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .card-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .card-subtitle {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 960px) {
+        .grid-2 {
+          grid-template-columns: 410px 1fr;
+          align-items: start;
+        }
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 540px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.9rem;
+        box-shadow: var(--shadow);
+        border-left: 4px solid var(--primary);
+        min-width: 0;
+      }
+
+      .kpi-card.green {
+        border-left-color: var(--green);
+      }
+      .kpi-card.amber {
+        border-left-color: var(--amber);
+      }
+      .kpi-card.blue {
+        border-left-color: var(--blue);
+      }
+
+      .kpi-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--text-secondary);
+      }
+
+      .kpi-value {
+        font-size: 1.28rem;
+        font-weight: 800;
+        margin: 0.25rem 0;
+        word-break: break-word;
+      }
+
+      .kpi-foot {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      /* Form Controls */
+      .form-group {
+        margin-bottom: 0.72rem;
+        min-width: 0;
+      }
+
+      label {
+        display: block;
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.25rem;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        max-width: 100%;
+        padding: 0.54rem 0.68rem;
+        font-size: 0.88rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--text-primary);
+        min-width: 0;
+        font-family: inherit;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 64px;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+      }
+
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+
+      @media (min-width: 440px) {
+        .form-row-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      /* Live Budget Box */
+      .budget-box {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.75rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .budget-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        margin-bottom: 0.22rem;
+      }
+
+      .budget-total {
+        margin-top: 0.35rem;
+        padding-top: 0.35rem;
+        border-top: 1px dashed #cbd5e1;
+        display: flex;
+        justify-content: space-between;
+        font-weight: 800;
+        font-size: 0.9rem;
+      }
+
+      /* Filter Bar */
+      .filter-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        margin-bottom: 0.85rem;
+      }
+
+      @media (min-width: 640px) {
+        .filter-bar {
+          grid-template-columns: 1fr 1.4fr;
+        }
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-block;
+        padding: 0.16rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.71rem;
+        font-weight: 700;
+      }
+
+      .badge-quote {
+        background: var(--amber-bg);
+        color: var(--amber);
+      }
+      .badge-exec {
+        background: var(--blue-bg);
+        color: var(--blue);
+      }
+      .badge-done {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+
+      /* Responsive Table -> Mobile Cards (< 768px) */
+      .table-wrap {
+        width: 100%;
+        min-width: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      @media (max-width: 767px) {
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody tr {
+          background: var(--bg-subtle);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 0.7rem;
+          margin-bottom: 0.65rem;
+        }
+
+        tbody td {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.28rem 0;
+          border-bottom: 1px dashed #e2e8f0;
+          font-size: 0.82rem;
+          text-align: right;
+        }
+
+        tbody td:last-child {
+          border-bottom: none;
+          padding-top: 0.45rem;
+          justify-content: flex-end;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          font-weight: 600;
+          color: var(--text-muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+      }
+
+      @media (min-width: 768px) {
+        th {
+          text-align: left;
+          font-size: 0.72rem;
+          text-transform: uppercase;
+          color: var(--text-muted);
+          padding: 0.6rem 0.5rem;
+          border-bottom: 2px solid var(--border);
+        }
+
+        td {
+          padding: 0.6rem 0.5rem;
+          font-size: 0.82rem;
+          border-bottom: 1px solid var(--border);
+          vertical-align: middle;
+        }
+
+        tbody tr:hover {
+          background: var(--bg-subtle);
+        }
+      }
+
+      .text-green {
+        color: var(--green);
+        font-weight: 700;
+      }
+      .text-blue {
+        color: var(--blue);
+        font-weight: 700;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 1.5rem 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+        }
+        header {
+          background: #0f172a !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .card,
+        .kpi-card,
+        .budget-box {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-inner">
+        <div>
+          <span class="header-badge"
+            >Solução para Serviços Técnicos • Elétrica, Refrigeração, Mecânica &
+            TI</span
+          >
+          <h1>Ordem de Serviço, Orçamento Rápido & Histórico Técnico</h1>
+          <p>
+            Separação de Peças, Mão de Obra e Taxa de Visita, Garantia em Dias e
+            Histórico por Cliente/Equipamento
+          </p>
+        </div>
+        <div class="header-actions no-print">
+          <button type="button" class="btn btn-header-accent" id="btnLoadDemo">
+            Carregar Exemplo
+          </button>
+          <button type="button" class="btn btn-header" onclick="window.print()">
+            Imprimir / PDF
+          </button>
+          <button type="button" class="btn btn-header" id="btnExportJson">
+            Backup JSON
+          </button>
+          <label class="btn btn-header" style="margin: 0; cursor: pointer">
+            Restaurar JSON
+            <input
+              type="file"
+              id="inputImportJson"
+              accept=".json"
+              style="display: none"
+            />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="kpi-label">Faturado (OS Concluídas)</div>
+          <div class="kpi-value text-green" id="kpiDoneTotal">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiDoneCount">0 ordem(ns) concluída(s)</div>
+        </div>
+
+        <div class="kpi-card amber">
+          <div class="kpi-label">Orçamentos em Aberto</div>
+          <div class="kpi-value text-blue" id="kpiOpenTotal">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiOpenCount">
+            0 orçamento(s) aguardando aprovação
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Composição Mão de Obra vs. Peças</div>
+          <div class="kpi-value" id="kpiLaborShare">0,0%</div>
+          <div class="kpi-foot" id="kpiLaborSub">
+            Mão de obra + visita sobre concluídos
+          </div>
+        </div>
+
+        <div class="kpi-card blue">
+          <div class="kpi-label">Ticket Médio por OS</div>
+          <div class="kpi-value" id="kpiAvgTicket">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiHistoryCount">
+            0 registro(s) no histórico técnico
+          </div>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <!-- Formulário de OS / Orçamento -->
+        <section class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">1. Nova Ordem de Serviço / Orçamento</h2>
+              <p class="card-subtitle">
+                Calcule o orçamento na hora e registre o diagnóstico técnico
+              </p>
+            </div>
+          </div>
+
+          <form id="osForm">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="osClient">Cliente *</label>
+                <input
+                  type="text"
+                  id="osClient"
+                  required
+                  placeholder="Ex.: Padaria Central, João Silva..."
+                />
+              </div>
+              <div class="form-group">
+                <label for="osEquipment">Equipamento / Local *</label>
+                <input
+                  type="text"
+                  id="osEquipment"
+                  required
+                  placeholder="Ex.: Split 18.000 BTUs, Painel QDC..."
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="osProblem"
+                >Defeito Relatado / Serviço Solicitado *</label
+              >
+              <textarea
+                id="osProblem"
+                required
+                placeholder="Descreva o problema, revisão preventiva ou instalação..."
+              ></textarea>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="osParts">Peças / Materiais (R$)</label>
+                <input type="text" id="osParts" placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label for="osLabor">Mão de Obra / Serviço (R$)</label>
+                <input type="text" id="osLabor" placeholder="0,00" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="osVisitFee"
+                  >Taxa de Visita / Deslocamento (R$)</label
+                >
+                <input type="text" id="osVisitFee" placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label for="osDiscount">Desconto Comercial (R$)</label>
+                <input type="text" id="osDiscount" placeholder="0,00" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="osWarranty">Garantia do Serviço (dias)</label>
+                <select id="osWarranty">
+                  <option value="30">30 dias</option>
+                  <option value="90" selected>90 dias</option>
+                  <option value="180">180 dias</option>
+                  <option value="365">365 dias</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="osStatus">Situação Inicial</label>
+                <select id="osStatus">
+                  <option value="orcamento">Orçamento (Aguardando)</option>
+                  <option value="execucao">Em Execução</option>
+                  <option value="concluido">Concluído (Faturado)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="budget-box">
+              <div class="budget-line">
+                <span>Subtotal Peças + Mão de Obra + Visita:</span
+                ><strong id="prevSubtotal">R$ 0,00</strong>
+              </div>
+              <div class="budget-line">
+                <span>Desconto:</span
+                ><strong id="prevDiscount">− R$ 0,00</strong>
+              </div>
+              <div class="budget-total">
+                <span>Valor Total do Orçamento / OS:</span
+                ><span class="text-green" id="prevTotal">R$ 0,00</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              + Registrar OS / Orçamento
+            </button>
+          </form>
+        </section>
+
+        <!-- Coluna Direita: Histórico Técnico -->
+        <section class="card" style="min-width: 0">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                2. Histórico Técnico & Ordens de Serviço
+              </h2>
+              <p class="card-subtitle">
+                Consulte atendimentos anteriores por cliente ou equipamento e
+                atualize status
+              </p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-outline btn-sm no-print"
+              id="btnClearAll"
+            >
+              Limpar OS
+            </button>
+          </div>
+
+          <div class="filter-bar no-print">
+            <select id="filterStatus">
+              <option value="all">Todas as Situações</option>
+              <option value="orcamento">Somente Orçamentos</option>
+              <option value="execucao">Em Execução</option>
+              <option value="concluido">Concluídas</option>
+            </select>
+            <input
+              type="text"
+              id="filterSearch"
+              placeholder="Buscar por cliente, equipamento ou defeito..."
+            />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>OS / Data</th>
+                  <th>Cliente & Equipamento</th>
+                  <th>Serviço / Peças vs. Mão de Obra</th>
+                  <th>Total / Garantia</th>
+                  <th>Status</th>
+                  <th class="no-print">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="osTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = "freela_mvp_os_tecnica_v1";
+        let orders = [];
+
+        const elForm = document.getElementById("osForm");
+        const elClient = document.getElementById("osClient");
+        const elEquipment = document.getElementById("osEquipment");
+        const elProblem = document.getElementById("osProblem");
+        const elParts = document.getElementById("osParts");
+        const elLabor = document.getElementById("osLabor");
+        const elVisitFee = document.getElementById("osVisitFee");
+        const elDiscount = document.getElementById("osDiscount");
+        const elWarranty = document.getElementById("osWarranty");
+        const elStatus = document.getElementById("osStatus");
+
+        const elFilterStatus = document.getElementById("filterStatus");
+        const elFilterSearch = document.getElementById("filterSearch");
+
+        function formatBRL(v) {
+          return Number(v || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        }
+
+        function parseBRL(str) {
+          if (typeof str === "number") return str;
+          const clean = String(str || "")
+            .replace(/[^\d,-]/g, "")
+            .replace(/\./g, "")
+            .replace(",", ".");
+          const n = parseFloat(clean);
+          return isNaN(n) ? 0 : n;
+        }
+
+        function maskCurrency(input) {
+          input.addEventListener("input", () => {
+            const digits = input.value.replace(/\D/g, "");
+            if (!digits) {
+              input.value = "";
+              updateLiveBudget();
+              return;
+            }
+            const num = parseInt(digits, 10) / 100;
+            input.value = num.toLocaleString("pt-BR", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+            updateLiveBudget();
+          });
+        }
+
+        function todayISO() {
+          return new Date().toISOString().split("T")[0];
+        }
+
+        function formatDateBR(iso) {
+          if (!iso) return "-";
+          const [y, m, d] = iso.split("-");
+          return `${d}/${m}/${y}`;
+        }
+
+        function calcOrderTotal(parts, labor, visitFee, discount) {
+          const sub =
+            Math.max(0, Number(parts) || 0) +
+            Math.max(0, Number(labor) || 0) +
+            Math.max(0, Number(visitFee) || 0);
+          const total = Math.max(0, sub - Math.max(0, Number(discount) || 0));
+          return { sub, total };
+        }
+
+        function updateLiveBudget() {
+          const parts = parseBRL(elParts.value);
+          const labor = parseBRL(elLabor.value);
+          const visit = parseBRL(elVisitFee.value);
+          const disc = parseBRL(elDiscount.value);
+          const { sub, total } = calcOrderTotal(parts, labor, visit, disc);
+
+          document.getElementById("prevSubtotal").textContent = formatBRL(sub);
+          document.getElementById("prevDiscount").textContent =
+            `− ${formatBRL(disc)}`;
+          document.getElementById("prevTotal").textContent = formatBRL(total);
+        }
+
+        function saveData() {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+        }
+
+        function loadData() {
+          try {
+            const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (Array.isArray(raw)) orders = raw;
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+
+        function renderAll() {
+          const doneOrders = orders.filter((o) => o.status === "concluido");
+          const openOrders = orders.filter(
+            (o) => o.status === "orcamento" || o.status === "execucao",
+          );
+
+          const doneTotal = doneOrders.reduce(
+            (s, o) =>
+              s +
+              calcOrderTotal(o.parts, o.labor, o.visitFee, o.discount).total,
+            0,
+          );
+          const openTotal = openOrders.reduce(
+            (s, o) =>
+              s +
+              calcOrderTotal(o.parts, o.labor, o.visitFee, o.discount).total,
+            0,
+          );
+
+          const doneLaborAndVisit = doneOrders.reduce(
+            (s, o) => s + (Number(o.labor) || 0) + (Number(o.visitFee) || 0),
+            0,
+          );
+          const laborSharePct =
+            doneTotal > 0 ? (doneLaborAndVisit / doneTotal) * 100 : 0;
+          const avgTicket =
+            doneOrders.length > 0 ? doneTotal / doneOrders.length : 0;
+
+          document.getElementById("kpiDoneTotal").textContent =
+            formatBRL(doneTotal);
+          document.getElementById("kpiDoneCount").textContent =
+            `${doneOrders.length} ordem(ns) concluída(s)`;
+
+          document.getElementById("kpiOpenTotal").textContent =
+            formatBRL(openTotal);
+          document.getElementById("kpiOpenCount").textContent =
+            `${openOrders.length} em aberto / execução`;
+
+          document.getElementById("kpiLaborShare").textContent =
+            `${laborSharePct.toFixed(1)}%`;
+          document.getElementById("kpiLaborSub").textContent =
+            `Mão de obra + visita: ${formatBRL(doneLaborAndVisit)}`;
+
+          document.getElementById("kpiAvgTicket").textContent =
+            formatBRL(avgTicket);
+          document.getElementById("kpiHistoryCount").textContent =
+            `${orders.length} OS no histórico técnico`;
+
+          const fStatus = elFilterStatus.value;
+          const fQuery = elFilterSearch.value.trim().toLowerCase();
+
+          const filtered = orders
+            .filter((o) => fStatus === "all" || o.status === fStatus)
+            .filter(
+              (o) =>
+                !fQuery ||
+                o.client.toLowerCase().includes(fQuery) ||
+                o.equipment.toLowerCase().includes(fQuery) ||
+                o.problem.toLowerCase().includes(fQuery),
+            );
+
+          const tbody = document.getElementById("osTableBody");
+          if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhuma Ordem de Serviço encontrada.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = filtered
+            .map((o) => {
+              const { total } = calcOrderTotal(
+                o.parts,
+                o.labor,
+                o.visitFee,
+                o.discount,
+              );
+              const statusBadge =
+                o.status === "concluido"
+                  ? '<span class="badge badge-done">Concluída</span>'
+                  : o.status === "execucao"
+                    ? '<span class="badge badge-exec">Em Execução</span>'
+                    : '<span class="badge badge-quote">Orçamento</span>';
+
+              const nextBtn =
+                o.status === "orcamento"
+                  ? `<button type="button" class="btn btn-sm btn-warn-soft" onclick="window.__setOsStatus('${o.id}', 'execucao')">Iniciar</button>`
+                  : o.status === "execucao"
+                    ? `<button type="button" class="btn btn-sm btn-success-soft" onclick="window.__setOsStatus('${o.id}', 'concluido')">Concluir</button>`
+                    : "";
+
+              return `
+            <tr>
+              <td data-label="OS / Data">
+                <strong>#${o.code}</strong><br/>
+                <span style="font-size:0.75rem;color:var(--text-muted);">${formatDateBR(o.date)}</span>
+              </td>
+              <td data-label="Cliente & Equipamento">
+                <strong>${o.client}</strong><br/>
+                <span style="font-size:0.76rem;color:var(--text-secondary);">${o.equipment}</span>
+              </td>
+              <td data-label="Serviço & Composição">
+                <span style="font-size:0.79rem;">${o.problem}</span><br/>
+                <span style="font-size:0.73rem;color:var(--text-muted);">Peças: ${formatBRL(o.parts)} • M.O.: ${formatBRL(o.labor)} • Visita: ${formatBRL(o.visitFee)}</span>
+              </td>
+              <td data-label="Total / Garantia">
+                <strong class="text-green">${formatBRL(total)}</strong><br/>
+                <span style="font-size:0.74rem;color:var(--text-muted);">Garantia: ${o.warranty}d</span>
+              </td>
+              <td data-label="Status">${statusBadge}</td>
+              <td data-label="Ações" class="no-print">
+                <div style="display:flex;flex-wrap:wrap;gap:0.28rem;justify-content:flex-end;">
+                  ${nextBtn}
+                  <button type="button" class="btn btn-sm btn-danger-soft" onclick="window.__deleteOs('${o.id}')">Excluir</button>
+                </div>
+              </td>
+            </tr>
+          `;
+            })
+            .join("");
+        }
+
+        window.__setOsStatus = function (id, status) {
+          const item = orders.find((o) => o.id === id);
+          if (item) {
+            item.status = status;
+            saveData();
+            renderAll();
+          }
+        };
+
+        window.__deleteOs = function (id) {
+          orders = orders.filter((o) => o.id !== id);
+          saveData();
+          renderAll();
+        };
+
+        elForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (
+            !elClient.value.trim() ||
+            !elEquipment.value.trim() ||
+            !elProblem.value.trim()
+          ) {
+            alert("Preencha cliente, equipamento e descrição do serviço.");
+            return;
+          }
+
+          const nextCode = `OS-${String(orders.length + 101).padStart(4, "0")}`;
+          orders.unshift({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            code: nextCode,
+            date: todayISO(),
+            client: elClient.value.trim(),
+            equipment: elEquipment.value.trim(),
+            problem: elProblem.value.trim(),
+            parts: parseBRL(elParts.value),
+            labor: parseBRL(elLabor.value),
+            visitFee: parseBRL(elVisitFee.value),
+            discount: parseBRL(elDiscount.value),
+            warranty: parseInt(elWarranty.value, 10) || 90,
+            status: elStatus.value,
+          });
+
+          saveData();
+          renderAll();
+          elForm.reset();
+          updateLiveBudget();
+        });
+
+        elFilterStatus.addEventListener("change", renderAll);
+        elFilterSearch.addEventListener("input", renderAll);
+
+        document.getElementById("btnLoadDemo").addEventListener("click", () => {
+          orders = [
+            {
+              id: "os1",
+              code: "OS-0101",
+              date: todayISO(),
+              client: "Padaria Estrela",
+              equipment: "Câmara Fria & Compressor",
+              problem:
+                "Troca de relé de partida, limpeza de serpentina e carga de gás.",
+              parts: 290,
+              labor: 240,
+              visitFee: 60,
+              discount: 20,
+              warranty: 90,
+              status: "concluido",
+            },
+            {
+              id: "os2",
+              code: "OS-0102",
+              date: todayISO(),
+              client: "Escritório Contábil Ribeiro",
+              equipment: "Quadro de Distribuição Elétrica (QDC)",
+              problem:
+                "Balanceamento de circuitos, instalação de DPS e revisão de disjuntores.",
+              parts: 185,
+              labor: 320,
+              visitFee: 50,
+              discount: 0,
+              warranty: 180,
+              status: "concluido",
+            },
+            {
+              id: "os3",
+              code: "OS-0103",
+              date: todayISO(),
+              client: "Oficina & Auto Center Norte",
+              equipment: "Servidor Local & Rede Wi-Fi",
+              problem:
+                "Substituição de SSD, configuração de backup automático e cabeamento.",
+              parts: 420,
+              labor: 280,
+              visitFee: 40,
+              discount: 0,
+              warranty: 90,
+              status: "orcamento",
+            },
+          ];
+          saveData();
+          renderAll();
+        });
+
+        document.getElementById("btnClearAll").addEventListener("click", () => {
+          if (confirm("Deseja limpar todo o histórico de Ordens de Serviço?")) {
+            orders = [];
+            saveData();
+            renderAll();
+          }
+        });
+
+        document
+          .getElementById("btnExportJson")
+          .addEventListener("click", () => {
+            const blob = new Blob([JSON.stringify(orders, null, 2)], {
+              type: "application/json",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `ordens-servico-tecnico-${todayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+
+        document
+          .getElementById("inputImportJson")
+          .addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              try {
+                const data = JSON.parse(ev.target.result);
+                if (Array.isArray(data)) {
+                  orders = data;
+                  saveData();
+                  renderAll();
+                } else {
+                  alert("Arquivo JSON inválido.");
+                }
+              } catch {
+                alert("Erro ao ler o arquivo JSON.");
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = "";
+          });
+
+        [elParts, elLabor, elVisitFee, elDiscount].forEach(maskCurrency);
+        loadData();
+        updateLiveBudget();
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>

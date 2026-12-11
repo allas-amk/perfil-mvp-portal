@@ -1,0 +1,2983 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diagnóstico Rápido de Saúde Financeira e Mini-DRE Gerencial</title>
+    <style>
+      /* ==========================================================================
+       DESIGN TOKENS & VARIÁVEIS DE TEMA (100% OFFLINE / SEM DEPENDÊNCIAS)
+       ========================================================================== */
+      :root {
+        --bg-page: #f4f6f9;
+        --bg-card: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+
+        /* Paleta Contábil & Análise de Demonstrações */
+        --brand-primary: #1e3a8a;
+        --brand-hover: #1d4ed8;
+        --brand-accent: #0f766e;
+
+        --ok-bg: #dcfce7;
+        --ok-text: #166534;
+        --ok-border: #86efac;
+
+        --warn-bg: #fef3c7;
+        --warn-text: #92400e;
+        --warn-border: #fcd34d;
+
+        --danger-bg: #fee2e2;
+        --danger-text: #991b1b;
+        --danger-border: #fca5a5;
+
+        --neutral-bg: #f1f5f9;
+        --neutral-text: #475569;
+        --neutral-border: #cbd5e1;
+
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          Cantarell, sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        padding-bottom: 3rem;
+      }
+
+      /* Proteção absoluta contra estouro horizontal em telas de 320px a 410px */
+      .container,
+      .topbar-grid,
+      .toolbar,
+      .kpi-grid,
+      .kpi-card,
+      .inputs-grid,
+      .dre-analysis-grid,
+      .card,
+      .dre-row,
+      .dre-row-left,
+      .dre-row-right,
+      .form-grid-2,
+      .form-group,
+      .table-wrapper,
+      .canvas-container {
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      /* ==========================================================================
+       CABEÇALHO E BARRA DE AÇÕES (MOBILE-FIRST)
+       ========================================================================== */
+      .topbar {
+        background: linear-gradient(
+          135deg,
+          #0f172a 0%,
+          #1e3a8a 58%,
+          #312e81 100%
+        );
+        color: #ffffff;
+        padding: 1.15rem 0;
+        box-shadow: var(--shadow-md);
+        width: 100%;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1260px;
+        margin: 0 auto;
+        padding: 0 0.85rem;
+      }
+
+      @media (min-width: 640px) {
+        .container {
+          padding: 0 1.25rem;
+        }
+        .topbar {
+          padding: 1.5rem 0;
+        }
+      }
+
+      .topbar-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      @media (min-width: 880px) {
+        .topbar-grid {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+        }
+      }
+
+      .brand-title {
+        font-size: clamp(1.08rem, 4.3vw, 1.42rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        line-height: 1.25;
+      }
+
+      .brand-badge {
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.18rem 0.5rem;
+        border-radius: 999px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .brand-subtitle {
+        font-size: 0.83rem;
+        color: #cbd5e1;
+        margin-top: 0.25rem;
+      }
+
+      .business-box {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.35rem;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.55rem 0.75rem;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        width: 100%;
+      }
+
+      @media (min-width: 540px) {
+        .business-box {
+          flex-direction: row;
+          align-items: center;
+          width: auto;
+        }
+      }
+
+      .business-box label {
+        font-size: 0.78rem;
+        color: #cbd5e1;
+        white-space: nowrap;
+      }
+
+      .business-box input {
+        background: rgba(255, 255, 255, 0.96);
+        border: none;
+        border-radius: 6px;
+        padding: 0.45rem 0.65rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        width: 100%;
+        min-width: 0;
+      }
+
+      @media (min-width: 540px) {
+        .business-box input {
+          min-width: 220px;
+        }
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+        margin-top: 1rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+      }
+
+      @media (min-width: 768px) {
+        .toolbar {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+        }
+      }
+
+      /* ==========================================================================
+       BOTÕES E CONTROLES
+       ========================================================================== */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.32rem;
+        padding: 0.55rem 0.68rem;
+        border-radius: 8px;
+        font-size: 0.79rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.15s ease;
+        text-decoration: none;
+        text-align: center;
+        line-height: 1.25;
+        min-width: 0;
+        max-width: 100%;
+        word-break: break-word;
+      }
+
+      @media (min-width: 640px) {
+        .btn {
+          padding: 0.55rem 0.9rem;
+          font-size: 0.84rem;
+        }
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn-light {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+
+      .btn-light:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+
+      .btn-accent {
+        background: #0f766e;
+        color: #ffffff;
+        border-color: #14b8a6;
+      }
+
+      .btn-accent:hover {
+        background: #115e59;
+      }
+
+      .btn-primary {
+        background: var(--brand-primary);
+        color: #ffffff;
+        width: 100%;
+      }
+
+      .btn-primary:hover {
+        background: var(--brand-hover);
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border-color);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+
+      .btn-sm-load {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+        padding: 0.32rem 0.58rem;
+        font-size: 0.76rem;
+        border-radius: 6px;
+      }
+
+      .btn-sm-load:hover {
+        background: #dbeafe;
+      }
+
+      .btn-sm-del {
+        background: #fef2f2;
+        color: #dc2626;
+        border-color: #fecaca;
+        padding: 0.32rem 0.58rem;
+        font-size: 0.76rem;
+        border-radius: 6px;
+      }
+
+      .btn-sm-del:hover {
+        background: #fee2e2;
+      }
+
+      /* ==========================================================================
+       ESTRUTURA DE SEÇÕES E CARDS
+       ========================================================================== */
+      .section-gap {
+        margin-top: 1.15rem;
+      }
+
+      @media (min-width: 640px) {
+        .section-gap {
+          margin-top: 1.5rem;
+        }
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        box-shadow: var(--shadow-sm);
+        width: 100%;
+      }
+
+      @media (min-width: 640px) {
+        .card {
+          padding: 1.25rem;
+        }
+      }
+
+      .card-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.85rem;
+        gap: 0.45rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .card-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .step-badge {
+        background: var(--brand-primary);
+        color: #ffffff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.16rem 0.5rem;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      /* ==========================================================================
+       BLOCO 1: ENTRADA DE DADOS DO MÊS (RESULTADO + POSIÇÃO PATRIMONIAL)
+       ========================================================================== */
+      .ref-month-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 0.8rem 0.9rem;
+        margin-bottom: 1rem;
+      }
+
+      @media (min-width: 640px) {
+        .ref-month-bar {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+        }
+      }
+
+      .ref-month-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      @media (min-width: 480px) {
+        .ref-month-group {
+          flex-direction: row;
+          align-items: center;
+          gap: 0.6rem;
+        }
+      }
+
+      .ref-month-group label {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      .inputs-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      @media (min-width: 920px) {
+        .inputs-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 1.25rem;
+        }
+      }
+
+      .sub-panel {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: 0.9rem;
+      }
+
+      .sub-panel-title {
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--brand-primary);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.45rem;
+        border-bottom: 1px dashed #cbd5e1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.7rem;
+      }
+
+      @media (min-width: 520px) {
+        .form-grid-2 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .form-group {
+        margin-bottom: 0.72rem;
+        width: 100%;
+      }
+
+      .form-group:last-child {
+        margin-bottom: 0;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.25rem;
+      }
+
+      .form-hint {
+        display: block;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        margin-top: 0.16rem;
+      }
+
+      .form-control {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0.56rem 0.68rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 0.89rem;
+        color: var(--text-primary);
+        background: #ffffff;
+        transition: border-color 0.15s;
+      }
+
+      .form-control:focus {
+        outline: none;
+        border-color: var(--brand-primary);
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+      }
+
+      /* ==========================================================================
+       BLOCO 3: PAINEL DE 4 INDICADORES CONTÁBEIS E FINANCEIROS (KPIs)
+       ========================================================================== */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 500px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 0.9rem;
+        }
+      }
+
+      @media (min-width: 1040px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 1rem;
+        }
+      }
+
+      .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 0.95rem 1rem;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .kpi-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: #64748b;
+      }
+
+      .kpi-card.sem-ok::before {
+        background: #16a34a;
+      }
+      .kpi-card.sem-warn::before {
+        background: #d97706;
+      }
+      .kpi-card.sem-danger::before {
+        background: #dc2626;
+      }
+      .kpi-card.sem-neutral::before {
+        background: #64748b;
+      }
+
+      .kpi-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.4rem;
+      }
+
+      .kpi-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .kpi-value {
+        font-size: clamp(1.22rem, 4.5vw, 1.46rem);
+        font-weight: 800;
+        margin: 0.28rem 0 0.14rem;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+
+      .kpi-hint {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      /* ==========================================================================
+       BLOCO 2, 4 E 5: MINI-DRE GERENCIAL + GRÁFICO + PARECER TÉCNICO
+       ========================================================================== */
+      .dre-analysis-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        align-items: start;
+      }
+
+      @media (min-width: 980px) {
+        .dre-analysis-grid {
+          grid-template-columns: 1.15fr 1fr;
+          gap: 1.25rem;
+        }
+      }
+
+      /* Linhas Estruturadas da Mini-DRE (Zero overflow horizontal mesmo em 320px) */
+      .dre-list {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+      }
+
+      .dre-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.62rem 0.75rem;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 0.84rem;
+        background: #ffffff;
+      }
+
+      .dre-row:last-child {
+        border-bottom: none;
+      }
+
+      .dre-row.dre-subtotal {
+        background: #f8fafc;
+        font-weight: 700;
+      }
+
+      .dre-row.dre-final {
+        background: #eff6ff;
+        font-weight: 800;
+        font-size: 0.88rem;
+        border-top: 2px solid #93c5fd;
+      }
+
+      .dre-row.dre-final.loss {
+        background: #fef2f2;
+        border-top-color: #fca5a5;
+      }
+
+      .dre-row-left {
+        display: flex;
+        align-items: baseline;
+        gap: 0.35rem;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .dre-op {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-weight: 700;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        flex-shrink: 0;
+      }
+
+      .dre-account-name {
+        word-break: break-word;
+        line-height: 1.3;
+      }
+
+      .dre-row-right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.4rem;
+        flex-shrink: 0;
+        text-align: right;
+      }
+
+      .dre-val {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        white-space: nowrap;
+        font-size: 0.83rem;
+      }
+
+      .dre-val.neg {
+        color: #b45309;
+      }
+      .dre-val.pos {
+        color: #15803d;
+      }
+      .dre-val.danger {
+        color: #dc2626;
+      }
+
+      .av-pill {
+        display: inline-block;
+        min-width: 48px;
+        text-align: center;
+        padding: 0.14rem 0.38rem;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+      }
+
+      /* Resumo Patrimonial Curto Prazo abaixo da DRE */
+      .patrimonial-strip {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        margin-top: 0.85rem;
+      }
+
+      @media (min-width: 520px) {
+        .patrimonial-strip {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .pat-box {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.65rem 0.8rem;
+        font-size: 0.8rem;
+      }
+
+      .pat-box strong {
+        display: block;
+        font-size: 0.96rem;
+        margin-top: 0.12rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Canvas Responsivo */
+      .canvas-container {
+        width: 100%;
+        max-width: 100%;
+        position: relative;
+        height: 215px;
+      }
+
+      .canvas-container canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Parecer Técnico Contábil Automático */
+      .opinion-banner {
+        border-radius: var(--radius-md);
+        padding: 0.9rem 1rem;
+        border-left: 5px solid;
+        margin-bottom: 0.85rem;
+      }
+
+      .opinion-banner.status-ok {
+        background: #f0fdf4;
+        border-color: #16a34a;
+        color: #14532d;
+      }
+
+      .opinion-banner.status-warn {
+        background: #fffbeb;
+        border-color: #d97706;
+        color: #78350f;
+      }
+
+      .opinion-banner.status-danger {
+        background: #fef2f2;
+        border-color: #dc2626;
+        color: #7f1d1d;
+      }
+
+      .opinion-banner.status-neutral {
+        background: #f8fafc;
+        border-color: #64748b;
+        color: #334155;
+      }
+
+      .opinion-title {
+        font-size: 0.93rem;
+        font-weight: 700;
+        margin-bottom: 0.28rem;
+      }
+
+      .opinion-summary {
+        font-size: 0.83rem;
+        line-height: 1.5;
+      }
+
+      .opinion-items {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+
+      .opinion-item {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.68rem 0.8rem;
+        font-size: 0.82rem;
+        line-height: 1.48;
+      }
+
+      .opinion-item strong {
+        display: block;
+        color: var(--text-primary);
+        margin-bottom: 0.15rem;
+        font-size: 0.83rem;
+      }
+
+      /* ==========================================================================
+       BADGES SEMÂNTICOS
+       ========================================================================== */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.18rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        white-space: nowrap;
+        border: 1px solid transparent;
+      }
+
+      .badge-ok {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+        border-color: var(--ok-border);
+      }
+
+      .badge-warn {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+        border-color: var(--warn-border);
+      }
+
+      .badge-danger {
+        background: var(--danger-bg);
+        color: var(--danger-text);
+        border-color: var(--danger-border);
+      }
+
+      .badge-neutral {
+        background: var(--neutral-bg);
+        color: var(--neutral-text);
+        border-color: var(--neutral-border);
+      }
+
+      /* ==========================================================================
+       BLOCO 6: HISTÓRICO DE FECHAMENTOS MENSAIS (TABELA -> CARTÕES NO MOBILE)
+       ========================================================================== */
+      .table-wrapper {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.84rem;
+        text-align: left;
+      }
+
+      @media (max-width: 767px) {
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody {
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+
+        tbody tr {
+          background: #ffffff;
+          border: 1px solid var(--border-color);
+          border-radius: var(--radius-md);
+          padding: 0.82rem 0.85rem;
+          box-shadow: var(--shadow-sm);
+        }
+
+        tbody tr.empty-row {
+          padding: 0;
+          border: none;
+          box-shadow: none;
+        }
+
+        tbody td {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 0.75rem;
+          padding: 0.32rem 0;
+          border-bottom: 1px dashed #e2e8f0;
+          text-align: right;
+          word-break: break-word;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          font-size: 0.71rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.03em;
+          color: var(--text-muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+
+        tbody td:last-child {
+          border-bottom: none;
+          padding-top: 0.6rem;
+          padding-bottom: 0;
+          justify-content: flex-end;
+          gap: 0.45rem;
+        }
+
+        tbody td:last-child::before {
+          display: none;
+        }
+
+        tbody tr.empty-row td {
+          display: block;
+          text-align: center;
+          border: none;
+        }
+
+        tbody tr.empty-row td::before {
+          display: none;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .table-wrapper {
+          overflow-x: auto;
+          border: 1px solid var(--border-color);
+          border-radius: var(--radius-md);
+        }
+
+        thead {
+          background: var(--bg-subtle);
+          border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+          padding: 0.72rem 0.7rem;
+          font-size: 0.72rem;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: var(--text-muted);
+          font-weight: 700;
+          white-space: nowrap;
+        }
+
+        td {
+          padding: 0.7rem 0.7rem;
+          border-bottom: 1px solid var(--border-color);
+          vertical-align: middle;
+        }
+
+        tbody tr:hover {
+          background: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+          border-bottom: none;
+        }
+
+        .text-right {
+          text-align: right;
+        }
+      }
+
+      .font-mono {
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 1.8rem 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.88rem;
+      }
+
+      /* ==========================================================================
+       NOTIFICAÇÃO TOAST & MODAL DE CONFIRMAÇÃO CUSTOMIZADO
+       ========================================================================== */
+      .toast-container {
+        position: fixed;
+        bottom: 1rem;
+        left: 0.85rem;
+        right: 0.85rem;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.5rem;
+        pointer-events: none;
+      }
+
+      .toast {
+        background: #0f172a;
+        color: #ffffff;
+        padding: 0.72rem 0.95rem;
+        border-radius: 8px;
+        font-size: 0.84rem;
+        font-weight: 500;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+        border-left: 4px solid #38bdf8;
+        max-width: 100%;
+        pointer-events: auto;
+        animation: slideIn 0.2s ease;
+      }
+
+      .toast.error {
+        border-left-color: #ef4444;
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateY(12px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9998;
+        padding: 1rem;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-box {
+        background: #ffffff;
+        border-radius: var(--radius-lg);
+        max-width: 430px;
+        width: 100%;
+        padding: 1.4rem;
+        box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+      }
+
+      .modal-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+
+      .modal-text {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.2rem;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.6rem;
+      }
+
+      .print-only-header {
+        display: none;
+      }
+
+      /* ==========================================================================
+       IMPRESSÃO / RELATÓRIO CONTÁBIL GERENCIAL PDF (@media print)
+       ========================================================================== */
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+          font-size: 10pt;
+        }
+
+        .topbar,
+        .no-print,
+        .inputs-section,
+        .col-actions,
+        .toast-container,
+        .modal-backdrop {
+          display: none !important;
+        }
+
+        .print-only-header {
+          display: block;
+          border-bottom: 2px solid #0f172a;
+          padding-bottom: 0.7rem;
+          margin-bottom: 1.1rem;
+        }
+
+        .print-only-header h1 {
+          font-size: 15pt;
+          color: #0f172a;
+        }
+
+        .print-only-header p {
+          font-size: 9pt;
+          color: #475569;
+          margin-top: 0.2rem;
+        }
+
+        .container {
+          max-width: 100%;
+          padding: 0;
+        }
+
+        .dre-analysis-grid {
+          display: block;
+        }
+
+        .card,
+        .kpi-card {
+          box-shadow: none;
+          border: 1px solid #cbd5e1;
+          break-inside: avoid;
+          margin-bottom: 0.9rem;
+        }
+
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 0.5rem;
+        }
+
+        .kpi-value {
+          font-size: 11pt;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- CABEÇALHO EXCLUSIVO PARA IMPRESSÃO / RELATÓRIO PDF -->
+    <div class="container print-only-header">
+      <h1>Relatório Gerencial — Mini-DRE e Diagnóstico de Saúde Financeira</h1>
+      <p id="printMetaInfo">
+        Empreendimento: Não informado | Competência: --/---- | Emitido em:
+        --/--/----
+      </p>
+      <p>
+        <em
+          >Projeto de Extensão II — Ciências Contábeis (Programa de Inovação e
+          Empreendedorismo)</em
+        >
+      </p>
+    </div>
+
+    <!-- CABEÇALHO INTERATIVO -->
+    <header class="topbar">
+      <div class="container">
+        <div class="topbar-grid">
+          <div>
+            <div class="brand-title">
+              <span>Diagnóstico Rápido de Saúde Financeira</span>
+              <span class="brand-badge">Mini-DRE Gerencial</span>
+            </div>
+            <p class="brand-subtitle">
+              Mini-DRE Gerencial, Liquidez e Diagnóstico de Saúde Financeira •
+              Ciências Contábeis
+            </p>
+          </div>
+
+          <div class="business-box">
+            <label for="businessName">Negócio / MEI:</label>
+            <input
+              type="text"
+              id="businessName"
+              placeholder="Ex.: Oficina &amp; Autopeças São José MEI"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="toolbar no-print">
+          <button type="button" class="btn btn-light" id="btnLoadSample">
+            📊 Carregar Exemplo Realista
+          </button>
+          <button type="button" class="btn btn-accent" id="btnSaveMonth">
+            💾 Salvar Fechamento
+          </button>
+          <button type="button" class="btn btn-light" id="btnExportJson">
+            📤 Exportar JSON
+          </button>
+          <button type="button" class="btn btn-light" id="btnImportJson">
+            📥 Importar JSON
+          </button>
+          <input
+            type="file"
+            id="fileImportInput"
+            accept=".json,application/json"
+            hidden
+          />
+          <button type="button" class="btn btn-light" id="btnPrintReport">
+            🖨️ Imprimir / Salvar PDF
+          </button>
+          <button type="button" class="btn btn-light" id="btnClearForm">
+            🗑️ Limpar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ======================================================================
+         BLOCO 1: FORMULÁRIO DE ENTRADA DE DADOS DO MÊS (COMPETÊNCIA + PATRIMÔNIO)
+         ====================================================================== -->
+      <section
+        class="section-gap card inputs-section no-print"
+        aria-label="Entrada de Dados Contábeis do Mês"
+      >
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="step-badge">Bloco 1</span>
+            <span
+              >Levantamento Mensal (Resultado &amp; Posição de Curto
+              Prazo)</span
+            >
+          </h2>
+          <span style="font-size: 0.78rem; color: var(--text-muted)"
+            >Cálculo automático em tempo real</span
+          >
+        </div>
+
+        <div class="ref-month-bar">
+          <div class="ref-month-group">
+            <label for="refMonthInput">Mês / Competência de Referência:</label>
+            <input
+              type="month"
+              id="refMonthInput"
+              class="form-control"
+              style="max-width: 190px"
+            />
+          </div>
+          <span style="font-size: 0.78rem; color: var(--text-secondary)">
+            Preencha os totais apurados no mês para gerar a Mini-DRE, os Índices
+            de Liquidez e o Parecer Técnico.
+          </span>
+        </div>
+
+        <div class="inputs-grid">
+          <!-- SEÇÃO A: RESULTADO / COMPETÊNCIA (DRE) -->
+          <div class="sub-panel">
+            <div class="sub-panel-title">
+              <span>Seção A — Demonstração do Resultado (Competência)</span>
+              <span class="badge badge-neutral">Fluxo Econômico</span>
+            </div>
+
+            <div class="form-group">
+              <label for="inReceitaBruta"
+                >Receita Bruta de Vendas / Serviços (R$) *</label
+              >
+              <input
+                type="text"
+                id="inReceitaBruta"
+                class="form-control"
+                inputmode="numeric"
+                placeholder="R$ 0,00"
+              />
+              <span class="form-hint"
+                >Faturamento total antes de impostos e descontos</span
+              >
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="inDeducoes"
+                  >Deduções e Impostos s/ Vendas (R$)</label
+                >
+                <input
+                  type="text"
+                  id="inDeducoes"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00"
+                />
+                <span class="form-hint"
+                  >DAS MEI, Simples Nacional, devoluções</span
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="inCustosVariaveis"
+                  >Custos Variáveis (CMV / Insumos) (R$)</label
+                >
+                <input
+                  type="text"
+                  id="inCustosVariaveis"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00"
+                />
+                <span class="form-hint"
+                  >Mercadorias vendidas, insumos, comissões</span
+                >
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="inDespesasFixas"
+                  >Despesas Fixas Operacionais (R$)</label
+                >
+                <input
+                  type="text"
+                  id="inDespesasFixas"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00"
+                />
+                <span class="form-hint"
+                  >Aluguel, água, luz, internet, pró-labore</span
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="inDespesasFinanceiras"
+                  >Despesas Financeiras / Juros (R$)</label
+                >
+                <input
+                  type="text"
+                  id="inDespesasFinanceiras"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00"
+                />
+                <span class="form-hint"
+                  >Taxas bancárias, juros de cartão/empréstimo</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- SEÇÃO B: POSIÇÃO PATRIMONIAL / CURTO PRAZO -->
+          <div class="sub-panel">
+            <div class="sub-panel-title">
+              <span
+                >Seção B — Posição Patrimonial de Curto Prazo (Capital de
+                Giro)</span
+              >
+              <span class="badge badge-neutral">Ativo × Passivo CP</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="inCaixaBancos">Saldo em Caixa e Bancos (R$)</label>
+                <input
+                  type="text"
+                  id="inCaixaBancos"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00"
+                />
+                <span class="form-hint"
+                  >Disponibilidades imediatas da empresa</span
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="inContasReceber"
+                  >Contas a Receber de Clientes (R$)</label
+                >
+                <input
+                  type="text"
+                  id="inContasReceber"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00"
+                />
+                <span class="form-hint"
+                  >Vendas a prazo / cartão a receber (CP)</span
+                >
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inEstoqueAtual"
+                >Estoque Atual a Preço de Custo (R$)</label
+              >
+              <input
+                type="text"
+                id="inEstoqueAtual"
+                class="form-control"
+                inputmode="numeric"
+                placeholder="R$ 0,00"
+              />
+              <span class="form-hint"
+                >Valor de custo das mercadorias/insumos parados em estoque</span
+              >
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="inContasPagar"
+                  >Contas a Pagar / Fornecedores (R$)</label
+                >
+                <input
+                  type="text"
+                  id="inContasPagar"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00"
+                />
+                <span class="form-hint"
+                  >Fornecedores, impostos e contas do mês</span
+                >
+              </div>
+
+              <div class="form-group">
+                <label for="inEmprestimosCP"
+                  >Empréstimos / Dívidas Curto Prazo (R$)</label
+                >
+                <input
+                  type="text"
+                  id="inEmprestimosCP"
+                  class="form-control"
+                  inputmode="numeric"
+                  placeholder="R$ 0,00"
+                />
+                <span class="form-hint"
+                  >Parcelas vincendas nos próximos 12 meses</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         BLOCO 3: PAINEL DE 4 INDICADORES CONTÁBEIS E FINANCEIROS (KPIs)
+         ====================================================================== -->
+      <section
+        class="section-gap"
+        aria-label="Indicadores Contábeis e Financeiros"
+      >
+        <div class="kpi-grid">
+          <div class="kpi-card sem-neutral" id="kpiCardMargem">
+            <div class="kpi-top">
+              <span class="kpi-label">1. Margem Líquida (%)</span>
+              <span class="badge badge-neutral" id="badgeMargem"
+                >Aguardando</span
+              >
+            </div>
+            <div class="kpi-value" id="valMargemLiquida">0,0%</div>
+            <div class="kpi-hint" id="hintMargem">
+              Resultado Líquido ÷ Receita Bruta
+            </div>
+          </div>
+
+          <div class="kpi-card sem-neutral" id="kpiCardLiquidez">
+            <div class="kpi-top">
+              <span class="kpi-label">2. Liquidez Corrente</span>
+              <span class="badge badge-neutral" id="badgeLiquidez"
+                >Aguardando</span
+              >
+            </div>
+            <div class="kpi-value" id="valLiquidezCorrente">0,00</div>
+            <div class="kpi-hint" id="hintLiquidez">
+              Ativo Circulante ÷ Passivo Circulante
+            </div>
+          </div>
+
+          <div class="kpi-card sem-neutral" id="kpiCardCCL">
+            <div class="kpi-top">
+              <span class="kpi-label">3. Capital Circulante Líquido</span>
+              <span class="badge badge-neutral" id="badgeCCL">Aguardando</span>
+            </div>
+            <div class="kpi-value" id="valCCL">R$ 0,00</div>
+            <div class="kpi-hint" id="hintCCL">
+              Folga financeira de curto prazo (AC − PC)
+            </div>
+          </div>
+
+          <div class="kpi-card sem-neutral" id="kpiCardFixos">
+            <div class="kpi-top">
+              <span class="kpi-label">4. Peso dos Custos Fixos</span>
+              <span class="badge badge-neutral" id="badgeFixos"
+                >Aguardando</span
+              >
+            </div>
+            <div class="kpi-value" id="valComprometimentoFixos">0,0%</div>
+            <div class="kpi-hint" id="hintFixos">
+              Despesas Fixas ÷ Receita Líquida
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         BLOCO 2, 4 E 5: MINI-DRE GERENCIAL + GRÁFICO CANVAS + PARECER TÉCNICO
+         ====================================================================== -->
+      <section class="section-gap dre-analysis-grid">
+        <!-- BLOCO 2: MINI-DRE GERENCIAL ESTRUTURADA (ANÁLISE VERTICAL % AV) -->
+        <div class="card" aria-label="Mini-DRE Gerencial Estruturada">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="step-badge">Bloco 2</span>
+              <span>Mini-DRE Gerencial (Análise Vertical % AV)</span>
+            </h2>
+            <span class="badge badge-neutral" id="drePeriodTag"
+              >Competência atual</span
+            >
+          </div>
+
+          <div
+            class="dre-list"
+            role="table"
+            aria-label="Demonstração do Resultado do Exercício Gerencial"
+          >
+            <div class="dre-row dre-subtotal" role="row">
+              <div class="dre-row-left">
+                <span class="dre-op">(=)</span>
+                <span class="dre-account-name">Receita Operacional Bruta</span>
+              </div>
+              <div class="dre-row-right">
+                <span class="dre-val" id="dreReceitaBruta">R$ 0,00</span>
+                <span class="av-pill" id="avReceitaBruta">100,0%</span>
+              </div>
+            </div>
+
+            <div class="dre-row" role="row">
+              <div class="dre-row-left">
+                <span class="dre-op">(-)</span>
+                <span class="dre-account-name"
+                  >Deduções e Impostos s/ Vendas</span
+                >
+              </div>
+              <div class="dre-row-right">
+                <span class="dre-val neg" id="dreDeducoes">R$ 0,00</span>
+                <span class="av-pill" id="avDeducoes">0,0%</span>
+              </div>
+            </div>
+
+            <div class="dre-row dre-subtotal" role="row">
+              <div class="dre-row-left">
+                <span class="dre-op">(=)</span>
+                <span class="dre-account-name"
+                  >Receita Operacional Líquida</span
+                >
+              </div>
+              <div class="dre-row-right">
+                <span class="dre-val" id="dreReceitaLiquida">R$ 0,00</span>
+                <span class="av-pill" id="avReceitaLiquida">0,0%</span>
+              </div>
+            </div>
+
+            <div class="dre-row" role="row">
+              <div class="dre-row-left">
+                <span class="dre-op">(-)</span>
+                <span class="dre-account-name"
+                  >Custos Variáveis (CMV / CSP)</span
+                >
+              </div>
+              <div class="dre-row-right">
+                <span class="dre-val neg" id="dreCustosVariaveis">R$ 0,00</span>
+                <span class="av-pill" id="avCustosVariaveis">0,0%</span>
+              </div>
+            </div>
+
+            <div class="dre-row dre-subtotal" role="row">
+              <div class="dre-row-left">
+                <span class="dre-op">(=)</span>
+                <span class="dre-account-name">Margem de Contribuição</span>
+              </div>
+              <div class="dre-row-right">
+                <span class="dre-val" id="dreMargemContrib">R$ 0,00</span>
+                <span class="av-pill" id="avMargemContrib">0,0%</span>
+              </div>
+            </div>
+
+            <div class="dre-row" role="row">
+              <div class="dre-row-left">
+                <span class="dre-op">(-)</span>
+                <span class="dre-account-name"
+                  >Despesas Fixas Operacionais</span
+                >
+              </div>
+              <div class="dre-row-right">
+                <span class="dre-val neg" id="dreDespesasFixas">R$ 0,00</span>
+                <span class="av-pill" id="avDespesasFixas">0,0%</span>
+              </div>
+            </div>
+
+            <div class="dre-row dre-subtotal" role="row">
+              <div class="dre-row-left">
+                <span class="dre-op">(=)</span>
+                <span class="dre-account-name"
+                  >Resultado Operacional (LAJIR)</span
+                >
+              </div>
+              <div class="dre-row-right">
+                <span class="dre-val" id="dreResultadoOp">R$ 0,00</span>
+                <span class="av-pill" id="avResultadoOp">0,0%</span>
+              </div>
+            </div>
+
+            <div class="dre-row" role="row">
+              <div class="dre-row-left">
+                <span class="dre-op">(-)</span>
+                <span class="dre-account-name"
+                  >Despesas Financeiras / Juros</span
+                >
+              </div>
+              <div class="dre-row-right">
+                <span class="dre-val neg" id="dreDespesasFin">R$ 0,00</span>
+                <span class="av-pill" id="avDespesasFin">0,0%</span>
+              </div>
+            </div>
+
+            <div class="dre-row dre-final" id="dreFinalRow" role="row">
+              <div class="dre-row-left">
+                <span class="dre-op">(=)</span>
+                <span class="dre-account-name" id="dreFinalLabel"
+                  >Resultado Líquido do Período</span
+                >
+              </div>
+              <div class="dre-row-right">
+                <span class="dre-val pos" id="dreResultadoLiquido"
+                  >R$ 0,00</span
+                >
+                <span class="av-pill" id="avResultadoLiquido">0,0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Síntese Patrimonial de Curto Prazo -->
+          <div class="patrimonial-strip">
+            <div class="pat-box">
+              <span>Ativo Circulante Total (AC)</span>
+              <strong id="summaryAtivoCirculante">R$ 0,00</strong>
+            </div>
+            <div class="pat-box">
+              <span>Passivo Circulante Total (PC)</span>
+              <strong id="summaryPassivoCirculante">R$ 0,00</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: BLOCO 4 (GRÁFICO CANVAS) + BLOCO 5 (PARECER TÉCNICO) -->
+        <div
+          style="
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            min-width: 0;
+            max-width: 100%;
+          "
+        >
+          <!-- BLOCO 4: GRÁFICO CANVAS RESPONSIVO -->
+          <div class="card" aria-label="Composição da Receita Bruta">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="step-badge">Bloco 4</span>
+                <span>Destino de Cada Real Faturado (Composição)</span>
+              </h2>
+            </div>
+
+            <div class="canvas-container" id="chartContainer">
+              <canvas
+                id="dreCanvas"
+                aria-label="Gráfico de composição da Receita Bruta"
+              ></canvas>
+            </div>
+          </div>
+
+          <!-- BLOCO 5: PARECER TÉCNICO CONTÁBIL AUTOMÁTICO -->
+          <div class="card" aria-label="Parecer Técnico Contábil Automático">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="step-badge">Bloco 5</span>
+                <span>Parecer Técnico Contábil (Linguagem Acessível)</span>
+              </h2>
+              <span class="badge badge-neutral" id="overallHealthBadge"
+                >Sem dados</span
+              >
+            </div>
+
+            <div class="opinion-banner status-neutral" id="opinionBanner">
+              <div class="opinion-title" id="opinionTitle">
+                Aguardando lançamento dos valores do mês
+              </div>
+              <p class="opinion-summary" id="opinionSummary">
+                Preencha a Receita Bruta e os demais saldos no Bloco 1 (ou toque
+                em "Carregar Exemplo Realista") para receber a leitura gerencial
+                completa.
+              </p>
+            </div>
+
+            <div class="opinion-items" id="opinionItemsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+         BLOCO 6: HISTÓRICO DE FECHAMENTOS MENSAIS (EVOLUÇÃO COMPARATIVA)
+         ====================================================================== -->
+      <section
+        class="section-gap card"
+        aria-label="Histórico de Fechamentos Mensais"
+      >
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="step-badge">Bloco 6</span>
+            <span>Histórico de Fechamentos Mensais (Evolução Comparativa)</span>
+          </h2>
+          <span
+            style="font-size: 0.8rem; color: var(--text-muted)"
+            id="historyCountLabel"
+          >
+            0 fechamento(s) salvo(s)
+          </span>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Competência</th>
+                <th class="text-right">Receita Bruta</th>
+                <th class="text-right">Resultado Líquido</th>
+                <th class="text-right">Margem Líq.</th>
+                <th class="text-right">Liquidez Corr.</th>
+                <th class="text-right">Cap. Circ. Líq.</th>
+                <th>Diagnóstico</th>
+                <th class="text-right col-actions">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- NOTIFICAÇÕES TOAST -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO -->
+    <div
+      class="modal-backdrop"
+      id="confirmModal"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal-box">
+        <div class="modal-title" id="modalTitle">Confirmar ação</div>
+        <p class="modal-text" id="modalText">Deseja realmente continuar?</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="modalCancelBtn">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-primary" id="modalConfirmBtn">
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ========================================================================
+         CHAVES DE PERSISTÊNCIA LOCALSTORAGE
+         ======================================================================== */
+        const STORAGE_KEY_HISTORY = "extensao_contabil_mini_dre_historico_v1";
+        const STORAGE_KEY_BUSINESS = "extensao_contabil_mini_dre_negocio_v1";
+
+        /* ========================================================================
+         ESTADO DA APLICAÇÃO
+         ======================================================================== */
+        let savedClosings = [];
+        let pendingModalAction = null;
+
+        let lastChartData = {
+          receitaBruta: 0,
+          deducoes: 0,
+          custosVariaveis: 0,
+          despesasOperFin: 0,
+          resultadoLiquido: 0,
+        };
+
+        /* ========================================================================
+         REFERÊNCIAS DOM
+         ======================================================================== */
+        const elBusinessName = document.getElementById("businessName");
+        const elRefMonthInput = document.getElementById("refMonthInput");
+
+        // Inputs Monetários Seção A (DRE)
+        const elInReceitaBruta = document.getElementById("inReceitaBruta");
+        const elInDeducoes = document.getElementById("inDeducoes");
+        const elInCustosVariaveis =
+          document.getElementById("inCustosVariaveis");
+        const elInDespesasFixas = document.getElementById("inDespesasFixas");
+        const elInDespesasFinanceiras = document.getElementById(
+          "inDespesasFinanceiras",
+        );
+
+        // Inputs Monetários Seção B (Patrimonial Curto Prazo)
+        const elInCaixaBancos = document.getElementById("inCaixaBancos");
+        const elInContasReceber = document.getElementById("inContasReceber");
+        const elInEstoqueAtual = document.getElementById("inEstoqueAtual");
+        const elInContasPagar = document.getElementById("inContasPagar");
+        const elInEmprestimosCP = document.getElementById("inEmprestimosCP");
+
+        // Canvas & Histórico
+        const elChartContainer = document.getElementById("chartContainer");
+        const elDreCanvas = document.getElementById("dreCanvas");
+        const elHistoryTableBody = document.getElementById("historyTableBody");
+
+        // Modal
+        const elConfirmModal = document.getElementById("confirmModal");
+        const elModalTitle = document.getElementById("modalTitle");
+        const elModalText = document.getElementById("modalText");
+        const elModalConfirmBtn = document.getElementById("modalConfirmBtn");
+        const elModalCancelBtn = document.getElementById("modalCancelBtn");
+
+        const MONEY_INPUTS = [
+          elInReceitaBruta,
+          elInDeducoes,
+          elInCustosVariaveis,
+          elInDespesasFixas,
+          elInDespesasFinanceiras,
+          elInCaixaBancos,
+          elInContasReceber,
+          elInEstoqueAtual,
+          elInContasPagar,
+          elInEmprestimosCP,
+        ];
+
+        /* ========================================================================
+         UTILITÁRIOS DE FORMATAÇÃO, DATAS E UI
+         ======================================================================== */
+        function formatBRL(value) {
+          const num = Number(value) || 0;
+          return num.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        }
+
+        function parseBRLInput(raw) {
+          const digits = String(raw || "").replace(/\D/g, "");
+          if (!digits) return 0;
+          return parseInt(digits, 10) / 100;
+        }
+
+        function attachBRLMask(inputEl, onChange) {
+          inputEl.addEventListener("input", function () {
+            const val = parseBRLInput(this.value);
+            this.value = val === 0 ? "" : formatBRL(val);
+            if (typeof onChange === "function") onChange();
+          });
+        }
+
+        function getCurrentYearMonth() {
+          const now = new Date();
+          const offset = now.getTimezoneOffset() * 60000;
+          return new Date(now.getTime() - offset).toISOString().slice(0, 7);
+        }
+
+        function getTodayDateBR() {
+          const now = new Date();
+          const offset = now.getTimezoneOffset() * 60000;
+          const iso = new Date(now.getTime() - offset)
+            .toISOString()
+            .slice(0, 10);
+          const [y, m, d] = iso.split("-");
+          return `${d}/${m}/${y}`;
+        }
+
+        function formatYearMonthBR(ym) {
+          if (!ym || !ym.includes("-")) return ym || "Sem data";
+          const [y, m] = ym.split("-");
+          const names = [
+            "Jan",
+            "Fev",
+            "Mar",
+            "Abr",
+            "Mai",
+            "Jun",
+            "Jul",
+            "Ago",
+            "Set",
+            "Out",
+            "Nov",
+            "Dez",
+          ];
+          const idx = parseInt(m, 10) - 1;
+          return `${names[idx] || m}/${y}`;
+        }
+
+        function escapeHTML(str) {
+          return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function showToast(message, isError = false) {
+          const container = document.getElementById("toastContainer");
+          const toast = document.createElement("div");
+          toast.className = "toast" + (isError ? " error" : "");
+          toast.textContent = message;
+          container.appendChild(toast);
+          setTimeout(() => {
+            toast.style.opacity = "0";
+            toast.style.transition = "opacity 0.25s ease";
+            setTimeout(() => toast.remove(), 260);
+          }, 3200);
+        }
+
+        function openConfirmModal(title, text, onConfirm) {
+          elModalTitle.textContent = title;
+          elModalText.textContent = text;
+          pendingModalAction = onConfirm;
+          elConfirmModal.classList.add("open");
+        }
+
+        function closeConfirmModal() {
+          elConfirmModal.classList.remove("open");
+          pendingModalAction = null;
+        }
+
+        /* ========================================================================
+         PERSISTÊNCIA LOCALSTORAGE
+         ======================================================================== */
+        function loadState() {
+          try {
+            const biz = localStorage.getItem(STORAGE_KEY_BUSINESS);
+            if (biz) elBusinessName.value = biz;
+
+            const saved = localStorage.getItem(STORAGE_KEY_HISTORY);
+            savedClosings = saved ? JSON.parse(saved) : [];
+            if (!Array.isArray(savedClosings)) savedClosings = [];
+          } catch (err) {
+            savedClosings = [];
+            showToast(
+              "Não foi possível carregar o histórico salvo localmente.",
+              true,
+            );
+          }
+        }
+
+        function saveHistory() {
+          try {
+            localStorage.setItem(
+              STORAGE_KEY_HISTORY,
+              JSON.stringify(savedClosings),
+            );
+          } catch (err) {
+            showToast(
+              "Erro ao salvar no armazenamento local do navegador.",
+              true,
+            );
+          }
+        }
+
+        function saveBusinessName() {
+          try {
+            localStorage.setItem(
+              STORAGE_KEY_BUSINESS,
+              elBusinessName.value.trim(),
+            );
+          } catch (err) {
+            /* Ignora erro silencioso */
+          }
+        }
+
+        /* ========================================================================
+         LEITURA DE ENTRADAS E MOTOR DE CÁLCULO CONTÁBIL (DRE + INDICADORES)
+         ======================================================================== */
+        function getFormValues() {
+          return {
+            month: elRefMonthInput.value || getCurrentYearMonth(),
+            receitaBruta: parseBRLInput(elInReceitaBruta.value),
+            deducoes: parseBRLInput(elInDeducoes.value),
+            custosVariaveis: parseBRLInput(elInCustosVariaveis.value),
+            despesasFixas: parseBRLInput(elInDespesasFixas.value),
+            despesasFinanceiras: parseBRLInput(elInDespesasFinanceiras.value),
+            caixaBancos: parseBRLInput(elInCaixaBancos.value),
+            contasReceber: parseBRLInput(elInContasReceber.value),
+            estoqueAtual: parseBRLInput(elInEstoqueAtual.value),
+            contasPagar: parseBRLInput(elInContasPagar.value),
+            emprestimosCP: parseBRLInput(elInEmprestimosCP.value),
+          };
+        }
+
+        function setFormValues(data) {
+          elRefMonthInput.value = data.month || getCurrentYearMonth();
+          elInReceitaBruta.value =
+            data.receitaBruta > 0 ? formatBRL(data.receitaBruta) : "";
+          elInDeducoes.value =
+            data.deducoes > 0 ? formatBRL(data.deducoes) : "";
+          elInCustosVariaveis.value =
+            data.custosVariaveis > 0 ? formatBRL(data.custosVariaveis) : "";
+          elInDespesasFixas.value =
+            data.despesasFixas > 0 ? formatBRL(data.despesasFixas) : "";
+          elInDespesasFinanceiras.value =
+            data.despesasFinanceiras > 0
+              ? formatBRL(data.despesasFinanceiras)
+              : "";
+          elInCaixaBancos.value =
+            data.caixaBancos > 0 ? formatBRL(data.caixaBancos) : "";
+          elInContasReceber.value =
+            data.contasReceber > 0 ? formatBRL(data.contasReceber) : "";
+          elInEstoqueAtual.value =
+            data.estoqueAtual > 0 ? formatBRL(data.estoqueAtual) : "";
+          elInContasPagar.value =
+            data.contasPagar > 0 ? formatBRL(data.contasPagar) : "";
+          elInEmprestimosCP.value =
+            data.emprestimosCP > 0 ? formatBRL(data.emprestimosCP) : "";
+        }
+
+        function calculateFinancialDiagnosis(v) {
+          // 1. Estrutura da Mini-DRE Gerencial
+          const receitaBruta = Math.max(0, Number(v.receitaBruta) || 0);
+          const deducoes = Math.max(0, Number(v.deducoes) || 0);
+          const receitaLiquida = receitaBruta - deducoes;
+          const custosVariaveis = Math.max(0, Number(v.custosVariaveis) || 0);
+          const margemContribuicao = receitaLiquida - custosVariaveis;
+          const despesasFixas = Math.max(0, Number(v.despesasFixas) || 0);
+          const resultadoOperacional = margemContribuicao - despesasFixas; // LAJIR / EBIT
+          const despesasFinanceiras = Math.max(
+            0,
+            Number(v.despesasFinanceiras) || 0,
+          );
+          const resultadoLiquido = resultadoOperacional - despesasFinanceiras;
+
+          // Análise Vertical (% AV sobre Receita Bruta)
+          const av = (val) =>
+            receitaBruta > 0 ? (val / receitaBruta) * 100 : 0;
+
+          // 2. Estrutura Patrimonial de Curto Prazo
+          const caixaBancos = Math.max(0, Number(v.caixaBancos) || 0);
+          const contasReceber = Math.max(0, Number(v.contasReceber) || 0);
+          const estoqueAtual = Math.max(0, Number(v.estoqueAtual) || 0);
+          const ativoCirculante = caixaBancos + contasReceber + estoqueAtual;
+
+          const contasPagar = Math.max(0, Number(v.contasPagar) || 0);
+          const emprestimosCP = Math.max(0, Number(v.emprestimosCP) || 0);
+          const passivoCirculante = contasPagar + emprestimosCP;
+
+          // 3. Os 4 Indicadores Contábeis e Financeiros
+          // KPI 1: Margem Líquida (%) = (Resultado Líquido / Receita Bruta) * 100
+          const margemLiquidaPct =
+            receitaBruta > 0 ? (resultadoLiquido / receitaBruta) * 100 : 0;
+
+          // KPI 2: Liquidez Corrente = Ativo Circulante / Passivo Circulante
+          let liquidezCorrente = null;
+          if (passivoCirculante > 0) {
+            liquidezCorrente = ativoCirculante / passivoCirculante;
+          } else if (ativoCirculante > 0) {
+            liquidezCorrente = Infinity;
+          }
+
+          // KPI 3: Capital Circulante Líquido (CCL) = Ativo Circulante - Passivo Circulante
+          const ccl = ativoCirculante - passivoCirculante;
+
+          // KPI 4: Comprometimento com Custos e Despesas Fixas (%) = (Despesas Fixas / Receita Líquida) * 100
+          const comprometimentoFixosPct =
+            receitaLiquida > 0 ? (despesasFixas / receitaLiquida) * 100 : 0;
+
+          // Proporção do Estoque no Ativo Circulante (para diagnóstico de liquidez seca)
+          const estoqueShareAC =
+            ativoCirculante > 0 ? (estoqueAtual / ativoCirculante) * 100 : 0;
+          const liquidezSeca =
+            passivoCirculante > 0
+              ? (caixaBancos + contasReceber) / passivoCirculante
+              : null;
+
+          // Classificação Semafórica dos 4 KPIs
+          const hasAnyData =
+            receitaBruta > 0 || ativoCirculante > 0 || passivoCirculante > 0;
+
+          let semMargem = { level: "neutral", label: "Aguardando" };
+          if (receitaBruta > 0) {
+            if (margemLiquidaPct < 0)
+              semMargem = { level: "danger", label: "Prejuízo" };
+            else if (margemLiquidaPct < 10)
+              semMargem = { level: "warn", label: "Atenção" };
+            else semMargem = { level: "ok", label: "Saudável" };
+          }
+
+          let semLiquidez = { level: "neutral", label: "Aguardando" };
+          if (ativoCirculante > 0 || passivoCirculante > 0) {
+            if (liquidezCorrente === Infinity)
+              semLiquidez = { level: "ok", label: "Sem Dívida CP" };
+            else if (liquidezCorrente < 1.0)
+              semLiquidez = { level: "danger", label: "Crítico (< 1,0)" };
+            else if (liquidezCorrente < 1.3)
+              semLiquidez = { level: "warn", label: "Apertado" };
+            else semLiquidez = { level: "ok", label: "Saudável" };
+          }
+
+          let semCCL = { level: "neutral", label: "Aguardando" };
+          if (ativoCirculante > 0 || passivoCirculante > 0) {
+            if (ccl < 0) semCCL = { level: "danger", label: "Negativo" };
+            else if (ccl === 0) semCCL = { level: "warn", label: "Zerado" };
+            else semCCL = { level: "ok", label: "Positivo" };
+          }
+
+          let semFixos = { level: "neutral", label: "Aguardando" };
+          if (receitaLiquida > 0) {
+            if (comprometimentoFixosPct > 45)
+              semFixos = { level: "danger", label: "Elevado" };
+            else if (comprometimentoFixosPct > 30)
+              semFixos = { level: "warn", label: "Atenção" };
+            else semFixos = { level: "ok", label: "Controlado" };
+          }
+
+          // Diagnóstico Geral Consolidado
+          let overallLevel = "neutral";
+          let overallLabel = "Sem dados";
+          if (hasAnyData) {
+            const levels = [
+              semMargem.level,
+              semLiquidez.level,
+              semCCL.level,
+              semFixos.level,
+            ];
+            if (levels.includes("danger")) {
+              overallLevel = "danger";
+              overallLabel = "Risco Financeiro";
+            } else if (levels.includes("warn")) {
+              overallLevel = "warn";
+              overallLabel = "Ponto de Atenção";
+            } else {
+              overallLevel = "ok";
+              overallLabel = "Saúde Equilibrada";
+            }
+          }
+
+          return {
+            ...v,
+            receitaBruta,
+            deducoes,
+            receitaLiquida,
+            custosVariaveis,
+            margemContribuicao,
+            despesasFixas,
+            resultadoOperacional,
+            despesasFinanceiras,
+            resultadoLiquido,
+            avDeducoes: av(deducoes),
+            avReceitaLiquida: av(receitaLiquida),
+            avCustosVariaveis: av(custosVariaveis),
+            avMargemContrib: av(margemContribuicao),
+            avDespesasFixas: av(despesasFixas),
+            avResultadoOp: av(resultadoOperacional),
+            avDespesasFin: av(despesasFinanceiras),
+            avResultadoLiquido: av(resultadoLiquido),
+            ativoCirculante,
+            passivoCirculante,
+            margemLiquidaPct,
+            liquidezCorrente,
+            liquidezSeca,
+            estoqueShareAC,
+            ccl,
+            comprometimentoFixosPct,
+            semMargem,
+            semLiquidez,
+            semCCL,
+            semFixos,
+            overallLevel,
+            overallLabel,
+            hasAnyData,
+          };
+        }
+
+        /* ========================================================================
+         RENDERIZAÇÃO DOS BLOCOS (KPIs, MINI-DRE, CANVAS, PARECER E HISTÓRICO)
+         ======================================================================== */
+        function applyKpiCardStyle(cardId, badgeId, semObj) {
+          const card = document.getElementById(cardId);
+          const badge = document.getElementById(badgeId);
+          card.className = `kpi-card sem-${semObj.level}`;
+          badge.className = `badge badge-${semObj.level}`;
+          badge.textContent = semObj.label;
+        }
+
+        function renderAll() {
+          const inputs = getFormValues();
+          const d = calculateFinancialDiagnosis(inputs);
+
+          // Atualiza Tag de Competência na DRE
+          document.getElementById("drePeriodTag").textContent =
+            formatYearMonthBR(d.month);
+
+          // 1. Atualiza Bloco 3 (4 KPIs Contábeis e Financeiros)
+          document.getElementById("valMargemLiquida").textContent =
+            `${d.margemLiquidaPct.toFixed(1)}%`;
+          document.getElementById("hintMargem").textContent =
+            d.receitaBruta > 0
+              ? `Sobra líquida de ${formatBRL(d.resultadoLiquido)} no mês`
+              : "Resultado Líquido ÷ Receita Bruta";
+          applyKpiCardStyle("kpiCardMargem", "badgeMargem", d.semMargem);
+
+          const liqDisplay =
+            d.liquidezCorrente === null
+              ? "0,00"
+              : d.liquidezCorrente === Infinity
+                ? "∞ (Sem PC)"
+                : d.liquidezCorrente.toFixed(2).replace(".", ",");
+          document.getElementById("valLiquidezCorrente").textContent =
+            liqDisplay;
+          document.getElementById("hintLiquidez").textContent =
+            d.liquidezCorrente !== null && d.liquidezCorrente !== Infinity
+              ? `R$ ${d.liquidezCorrente.toFixed(2).replace(".", ",")} de ativo para cada R$ 1,00 de dívida CP`
+              : "Ativo Circulante ÷ Passivo Circulante";
+          applyKpiCardStyle("kpiCardLiquidez", "badgeLiquidez", d.semLiquidez);
+
+          const elValCCL = document.getElementById("valCCL");
+          elValCCL.textContent = formatBRL(d.ccl);
+          elValCCL.style.color = d.ccl < 0 ? "#dc2626" : "#0f172a";
+          document.getElementById("hintCCL").textContent =
+            d.ccl < 0
+              ? "Déficit de capital de giro no curto prazo"
+              : "Folga financeira de curto prazo (AC − PC)";
+          applyKpiCardStyle("kpiCardCCL", "badgeCCL", d.semCCL);
+
+          document.getElementById("valComprometimentoFixos").textContent =
+            `${d.comprometimentoFixosPct.toFixed(1)}%`;
+          document.getElementById("hintFixos").textContent =
+            d.receitaLiquida > 0
+              ? `${formatBRL(d.despesasFixas)} de fixos sobre ${formatBRL(d.receitaLiquida)} líq.`
+              : "Despesas Fixas ÷ Receita Líquida";
+          applyKpiCardStyle("kpiCardFixos", "badgeFixos", d.semFixos);
+
+          // 2. Atualiza Bloco 2 (Mini-DRE Gerencial Estruturada + Análise Vertical)
+          document.getElementById("dreReceitaBruta").textContent = formatBRL(
+            d.receitaBruta,
+          );
+          document.getElementById("avReceitaBruta").textContent =
+            d.receitaBruta > 0 ? "100,0%" : "0,0%";
+
+          document.getElementById("dreDeducoes").textContent =
+            d.deducoes > 0 ? `- ${formatBRL(d.deducoes)}` : formatBRL(0);
+          document.getElementById("avDeducoes").textContent =
+            `${d.avDeducoes.toFixed(1)}%`;
+
+          document.getElementById("dreReceitaLiquida").textContent = formatBRL(
+            d.receitaLiquida,
+          );
+          document.getElementById("avReceitaLiquida").textContent =
+            `${d.avReceitaLiquida.toFixed(1)}%`;
+
+          document.getElementById("dreCustosVariaveis").textContent =
+            d.custosVariaveis > 0
+              ? `- ${formatBRL(d.custosVariaveis)}`
+              : formatBRL(0);
+          document.getElementById("avCustosVariaveis").textContent =
+            `${d.avCustosVariaveis.toFixed(1)}%`;
+
+          const elMc = document.getElementById("dreMargemContrib");
+          elMc.textContent = formatBRL(d.margemContribuicao);
+          elMc.className =
+            "dre-val" + (d.margemContribuicao < 0 ? " danger" : "");
+          document.getElementById("avMargemContrib").textContent =
+            `${d.avMargemContrib.toFixed(1)}%`;
+
+          document.getElementById("dreDespesasFixas").textContent =
+            d.despesasFixas > 0
+              ? `- ${formatBRL(d.despesasFixas)}`
+              : formatBRL(0);
+          document.getElementById("avDespesasFixas").textContent =
+            `${d.avDespesasFixas.toFixed(1)}%`;
+
+          const elOp = document.getElementById("dreResultadoOp");
+          elOp.textContent = formatBRL(d.resultadoOperacional);
+          elOp.className =
+            "dre-val" + (d.resultadoOperacional < 0 ? " danger" : "");
+          document.getElementById("avResultadoOp").textContent =
+            `${d.avResultadoOp.toFixed(1)}%`;
+
+          document.getElementById("dreDespesasFin").textContent =
+            d.despesasFinanceiras > 0
+              ? `- ${formatBRL(d.despesasFinanceiras)}`
+              : formatBRL(0);
+          document.getElementById("avDespesasFin").textContent =
+            `${d.avDespesasFin.toFixed(1)}%`;
+
+          const elFinalRow = document.getElementById("dreFinalRow");
+          const elFinalLabel = document.getElementById("dreFinalLabel");
+          const elFinalVal = document.getElementById("dreResultadoLiquido");
+
+          if (d.resultadoLiquido < 0) {
+            elFinalRow.className = "dre-row dre-final loss";
+            elFinalLabel.textContent = "Prejuízo Líquido do Período";
+            elFinalVal.className = "dre-val danger";
+          } else {
+            elFinalRow.className = "dre-row dre-final";
+            elFinalLabel.textContent =
+              d.resultadoLiquido > 0
+                ? "Lucro Líquido do Período"
+                : "Resultado Líquido do Período";
+            elFinalVal.className = "dre-val pos";
+          }
+          elFinalVal.textContent = formatBRL(d.resultadoLiquido);
+          document.getElementById("avResultadoLiquido").textContent =
+            `${d.avResultadoLiquido.toFixed(1)}%`;
+
+          document.getElementById("summaryAtivoCirculante").textContent =
+            formatBRL(d.ativoCirculante);
+          document.getElementById("summaryPassivoCirculante").textContent =
+            formatBRL(d.passivoCirculante);
+
+          // 3. Atualiza Bloco 4 (Gráfico Canvas Responsivo)
+          lastChartData = {
+            receitaBruta: d.receitaBruta,
+            deducoes: d.deducoes,
+            custosVariaveis: d.custosVariaveis,
+            despesasOperFin: d.despesasFixas + d.despesasFinanceiras,
+            resultadoLiquido: d.resultadoLiquido,
+          };
+          drawDreChart();
+
+          // 4. Atualiza Bloco 5 (Parecer Técnico Contábil Automático)
+          renderTechnicalOpinion(d);
+
+          // 5. Atualiza Bloco 6 (Histórico de Fechamentos Mensais)
+          renderHistoryTable();
+        }
+
+        /* ========================================================================
+         BLOCO 5: GERADOR DE PARECER TÉCNICO CONTÁBIL EM LINGUAGEM ACESSÍVEL
+         ======================================================================== */
+        function renderTechnicalOpinion(d) {
+          const banner = document.getElementById("opinionBanner");
+          const badge = document.getElementById("overallHealthBadge");
+          const title = document.getElementById("opinionTitle");
+          const summary = document.getElementById("opinionSummary");
+          const list = document.getElementById("opinionItemsList");
+
+          banner.className = `opinion-banner status-${d.overallLevel}`;
+          badge.className = `badge badge-${d.overallLevel}`;
+          badge.textContent = d.overallLabel;
+
+          if (!d.hasAnyData) {
+            title.textContent = "Aguardando lançamento dos valores do mês";
+            summary.textContent =
+              'Preencha a Receita Bruta e os demais saldos no Bloco 1 (ou toque em "Carregar Exemplo Realista") para gerar o parecer técnico.';
+            list.innerHTML = "";
+            return;
+          }
+
+          if (d.overallLevel === "danger") {
+            title.textContent =
+              "🚨 Alerta Crítico: Risco de Rentabilidade ou Liquidez no Curto Prazo";
+            summary.textContent =
+              "Os indicadores apontam pressão imediata sobre o resultado econômico ou sobre a capacidade de pagar compromissos próximos. Veja os pontos prioritários abaixo:";
+          } else if (d.overallLevel === "warn") {
+            title.textContent =
+              "⚠️ Saúde Financeira em Atenção: Oportunidades de Ajuste";
+            summary.textContent =
+              "A operação se sustenta, mas há margens apertadas ou dependência elevada de estoque/custos fixos que merecem acompanhamento preventivo:";
+          } else {
+            title.textContent = "✅ Saúde Financeira Equilibrada e Sustentável";
+            summary.textContent =
+              "Os números demonstram geração de lucro operacional e folga de capital de giro adequada para honrar obrigações de curto prazo:";
+          }
+
+          const notes = [];
+
+          // Leitura 1: Resultado Econômico & Margem Líquida
+          if (d.receitaBruta > 0) {
+            if (d.resultadoLiquido < 0) {
+              const cause =
+                d.margemContribuicao <= 0
+                  ? "a própria venda não está cobrindo os custos variáveis e impostos (Margem de Contribuição negativa)"
+                  : "a Margem de Contribuição gerada não foi suficiente para absorver as Despesas Fixas e Financeiras";
+              notes.push({
+                heading: `1. Rentabilidade (Margem Líquida de ${d.margemLiquidaPct.toFixed(1)}%):`,
+                body: `O período fechou com prejuízo de ${formatBRL(Math.abs(d.resultadoLiquido))}, pois ${cause}. Ação recomendada: revisar precificação dos itens de menor margem e renegociar despesas fixas.`,
+              });
+            } else if (d.margemLiquidaPct < 10) {
+              notes.push({
+                heading: `1. Rentabilidade (Margem Líquida de ${d.margemLiquidaPct.toFixed(1)}%):`,
+                body: `O negócio deu lucro de ${formatBRL(d.resultadoLiquido)}, porém a margem está abaixo de 10%, deixando pouca folga para oscilações nas vendas. Pequenos reajustes de preço ou redução de perdas em CMV elevam rapidamente a sobra final.`,
+              });
+            } else {
+              notes.push({
+                heading: `1. Rentabilidade (Margem Líquida de ${d.margemLiquidaPct.toFixed(1)}%):`,
+                body: `Excelente desempenho econômico: sobrou ${formatBRL(d.resultadoLiquido)} livres após pagar impostos, fornecedores, estrutura fixa e juros (cada R$ 100,00 vendidos geraram R$ ${d.margemLiquidaPct.toFixed(2).replace(".", ",")} de lucro líquido).`,
+              });
+            }
+          }
+
+          // Leitura 2: Liquidez Corrente e Capital Circulante Líquido (CCL)
+          if (d.ativoCirculante > 0 || d.passivoCirculante > 0) {
+            if (
+              d.liquidezCorrente !== null &&
+              d.liquidezCorrente !== Infinity &&
+              d.liquidezCorrente < 1.0
+            ) {
+              notes.push({
+                heading: `2. Liquidez de Curto Prazo (Liquidez Corrente: ${d.liquidezCorrente.toFixed(2).replace(".", ",")} | CCL: ${formatBRL(d.ccl)}):`,
+                body: `Índice abaixo de 1,00 indica que o dinheiro em caixa, contas a receber e estoques (${formatBRL(d.ativoCirculante)}) não cobrem as dívidas de curto prazo (${formatBRL(d.passivoCirculante)}). Evite novas compras a prazo e priorize transformar estoque em caixa.`,
+              });
+            } else if (
+              d.estoqueShareAC > 55 &&
+              d.liquidezSeca !== null &&
+              d.liquidezSeca < 1.0
+            ) {
+              notes.push({
+                heading: `2. Dependência de Estoque no Giro (Liquidez Corrente: ${d.liquidezCorrente.toFixed(2).replace(".", ",")} | Liquidez Seca: ${d.liquidezSeca.toFixed(2).replace(".", ",")}):`,
+                body: `Embora a Liquidez Corrente seja positiva (CCL de ${formatBRL(d.ccl)}), ${d.estoqueShareAC.toFixed(0)}% do Ativo Circulante está preso em mercadorias. Sem vender o estoque, o caixa disponível não cobre as contas a pagar — promova giro rápido dos itens parados.`,
+              });
+            } else {
+              notes.push({
+                heading: `2. Liquidez e Folga de Giro (CCL de ${formatBRL(d.ccl)}):`,
+                body: `A empresa possui recursos de curto prazo suficientes para quitar seus fornecedores e parcelas do período com tranquilidade, mantendo reserva para operar sem depender de cheque especial ou empréstimos emergenciais.`,
+              });
+            }
+          }
+
+          // Leitura 3: Peso da Estrutura Fixa e Despesas Financeiras
+          if (d.receitaLiquida > 0) {
+            if (d.comprometimentoFixosPct > 45) {
+              notes.push({
+                heading: `3. Estrutura Fixa Pesada (${d.comprometimentoFixosPct.toFixed(1)}% da Receita Líquida):`,
+                body: `Quase metade da receita líquida está comprometida apenas para manter as portas abertas (${formatBRL(d.despesasFixas)}). Busque aumentar o faturamento sem elevar custos fixos ou corte gastos administrativos não essenciais.`,
+              });
+            } else {
+              notes.push({
+                heading: `3. Equilíbrio de Custos Fixos (${d.comprometimentoFixosPct.toFixed(1)}% da Receita Líquida):`,
+                body: `A estrutura fixa está bem dimensionada para o volume atual de faturamento, permitindo que o crescimento das vendas se converta diretamente em lucro líquido.`,
+              });
+            }
+          }
+
+          list.innerHTML = notes
+            .map(
+              (n) => `
+            <div class="opinion-item">
+              <strong>${escapeHTML(n.heading)}</strong>
+              <span>${escapeHTML(n.body)}</span>
+            </div>
+          `,
+            )
+            .join("");
+        }
+
+        /* ========================================================================
+         BLOCO 4: GRÁFICO CANVAS RESPONSIVO (HiDPI + ResizeObserver)
+         ======================================================================== */
+        function drawDreChart() {
+          if (!elDreCanvas || !elChartContainer) return;
+          const rect = elChartContainer.getBoundingClientRect();
+          const width = Math.max(220, Math.floor(rect.width));
+          const height = Math.max(200, Math.floor(rect.height));
+          const dpr = window.devicePixelRatio || 1;
+
+          elDreCanvas.width = width * dpr;
+          elDreCanvas.height = height * dpr;
+
+          const ctx = elDreCanvas.getContext("2d");
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, width, height);
+
+          const base = Math.max(
+            lastChartData.receitaBruta,
+            lastChartData.deducoes +
+              lastChartData.custosVariaveis +
+              lastChartData.despesasOperFin +
+              Math.max(0, lastChartData.resultadoLiquido),
+            1,
+          );
+
+          const isLoss = lastChartData.resultadoLiquido < 0;
+          const bars = [
+            {
+              label: "Deduções e Impostos s/ Vendas",
+              value: lastChartData.deducoes,
+              color: "#6366f1",
+            },
+            {
+              label: "Custos Variáveis (CMV / Insumos)",
+              value: lastChartData.custosVariaveis,
+              color: "#d97706",
+            },
+            {
+              label: "Despesas Fixas + Financeiras",
+              value: lastChartData.despesasOperFin,
+              color: "#7e22ce",
+            },
+            {
+              label: isLoss
+                ? "Prejuízo Líquido do Período"
+                : "Lucro Líquido Final",
+              value: Math.abs(lastChartData.resultadoLiquido),
+              signedValue: lastChartData.resultadoLiquido,
+              color: isLoss ? "#dc2626" : "#16a34a",
+            },
+          ];
+
+          const rowH = height / bars.length;
+          const barH = 13;
+
+          bars.forEach((b, idx) => {
+            const topY = idx * rowH + 5;
+            const displayVal =
+              b.signedValue !== undefined ? b.signedValue : b.value;
+            const pct =
+              lastChartData.receitaBruta > 0
+                ? (displayVal / lastChartData.receitaBruta) * 100
+                : 0;
+
+            ctx.fillStyle = "#334155";
+            ctx.font =
+              "600 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            ctx.fillText(b.label, 0, topY);
+
+            ctx.fillStyle = isLoss && idx === 3 ? "#dc2626" : "#0f172a";
+            ctx.font =
+              "700 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(
+              `${formatBRL(displayVal)} (${pct.toFixed(1)}%)`,
+              width,
+              topY,
+            );
+
+            const trackY = topY + 18;
+            ctx.fillStyle = "#e2e8f0";
+            drawRoundedRect(ctx, 0, trackY, width, barH, 6.5);
+            ctx.fill();
+
+            const fillW =
+              b.value > 0
+                ? Math.max(8, width * Math.min(1, b.value / base))
+                : 0;
+            if (fillW > 0) {
+              ctx.fillStyle = b.color;
+              drawRoundedRect(ctx, 0, trackY, fillW, barH, 6.5);
+              ctx.fill();
+            }
+          });
+        }
+
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+          const radius = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          ctx.moveTo(x + radius, y);
+          ctx.lineTo(x + w - radius, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+          ctx.lineTo(x + w, y + h - radius);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+          ctx.lineTo(x + radius, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+          ctx.lineTo(x, y + radius);
+          ctx.quadraticCurveTo(x, y, x + radius, y);
+          ctx.closePath();
+        }
+
+        /* ========================================================================
+         BLOCO 6: RENDERIZAÇÃO DO HISTÓRICO DE FECHAMENTOS MENSAIS
+         ======================================================================== */
+        function renderHistoryTable() {
+          document.getElementById("historyCountLabel").textContent =
+            `${savedClosings.length} fechamento(s) salvo(s)`;
+
+          if (savedClosings.length === 0) {
+            elHistoryTableBody.innerHTML = `
+            <tr class="empty-row">
+              <td colspan="8">
+                <div class="empty-state">
+                  <strong>Nenhum fechamento mensal salvo no histórico ainda.</strong><br />
+                  <span>Preencha os dados acima e clique em "Salvar Fechamento" ou carregue o exemplo realista.</span>
+                </div>
+              </td>
+            </tr>
+          `;
+            return;
+          }
+
+          const sorted = [...savedClosings].sort((a, b) =>
+            b.month.localeCompare(a.month),
+          );
+
+          elHistoryTableBody.innerHTML = sorted
+            .map((item) => {
+              const diag = calculateFinancialDiagnosis(item);
+              const liqStr =
+                diag.liquidezCorrente === null
+                  ? "—"
+                  : diag.liquidezCorrente === Infinity
+                    ? "Sem PC"
+                    : diag.liquidezCorrente.toFixed(2).replace(".", ",");
+
+              return `
+              <tr>
+                <td data-label="Competência">
+                  <strong>${escapeHTML(formatYearMonthBR(item.month))}</strong>
+                </td>
+                <td data-label="Receita Bruta" class="text-right font-mono">
+                  ${formatBRL(diag.receitaBruta)}
+                </td>
+                <td data-label="Resultado Líquido" class="text-right font-mono" style="color: ${diag.resultadoLiquido < 0 ? "#dc2626" : "#15803d"};">
+                  ${formatBRL(diag.resultadoLiquido)}
+                </td>
+                <td data-label="Margem Líquida" class="text-right font-mono">
+                  ${diag.margemLiquidaPct.toFixed(1)}%
+                </td>
+                <td data-label="Liquidez Corrente" class="text-right font-mono">
+                  ${liqStr}
+                </td>
+                <td data-label="Capital Circ. Líq." class="text-right font-mono" style="color: ${diag.ccl < 0 ? "#dc2626" : "#0f172a"};">
+                  ${formatBRL(diag.ccl)}
+                </td>
+                <td data-label="Diagnóstico">
+                  <span class="badge badge-${diag.overallLevel}">${escapeHTML(diag.overallLabel)}</span>
+                </td>
+                <td class="text-right col-actions">
+                  <button
+                    type="button"
+                    class="btn btn-sm-load"
+                    data-load-month="${escapeHTML(item.month)}"
+                    title="Abrir fechamento na tela"
+                  >
+                    Abrir
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm-del"
+                    data-del-month="${escapeHTML(item.month)}"
+                    title="Excluir fechamento"
+                  >
+                    Excluir
+                  </button>
+                </td>
+              </tr>
+            `;
+            })
+            .join("");
+        }
+
+        /* ========================================================================
+         EXEMPLO REALISTA (3 MESES DE EVOLUÇÃO DE UM PEQUENO NEGÓCIO / MEI)
+         ======================================================================== */
+        function loadRealisticSample() {
+          if (!elBusinessName.value.trim()) {
+            elBusinessName.value = "Oficina & Autopeças São José MEI";
+            saveBusinessName();
+          }
+
+          const baseDate = new Date();
+          const getOffsetYM = (monthsBack) => {
+            const d = new Date(
+              baseDate.getFullYear(),
+              baseDate.getMonth() - monthsBack,
+              1,
+            );
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            return `${y}-${m}`;
+          };
+
+          const mPrev2 = getOffsetYM(2); // 2 meses atrás (atenção / margem apertada)
+          const mPrev1 = getOffsetYM(1); // Mês passado (melhora gradual)
+          const mCurr = getOffsetYM(0); // Mês atual (saudável e equilibrado)
+
+          savedClosings = [
+            {
+              month: mPrev2,
+              receitaBruta: 14200.0,
+              deducoes: 420.0,
+              custosVariaveis: 7380.0,
+              despesasFixas: 5150.0,
+              despesasFinanceiras: 390.0,
+              caixaBancos: 1850.0,
+              contasReceber: 2400.0,
+              estoqueAtual: 6200.0,
+              contasPagar: 5900.0,
+              emprestimosCP: 2800.0,
+            },
+            {
+              month: mPrev1,
+              receitaBruta: 16800.0,
+              deducoes: 495.0,
+              custosVariaveis: 8120.0,
+              despesasFixas: 5150.0,
+              despesasFinanceiras: 310.0,
+              caixaBancos: 3400.0,
+              contasReceber: 2950.0,
+              estoqueAtual: 5600.0,
+              contasPagar: 5100.0,
+              emprestimosCP: 2400.0,
+            },
+            {
+              month: mCurr,
+              receitaBruta: 19500.0,
+              deducoes: 575.0,
+              custosVariaveis: 8970.0,
+              despesasFixas: 5250.0,
+              despesasFinanceiras: 240.0,
+              caixaBancos: 5800.0,
+              contasReceber: 3600.0,
+              estoqueAtual: 5100.0,
+              contasPagar: 4800.0,
+              emprestimosCP: 2100.0,
+            },
+          ];
+
+          saveHistory();
+          setFormValues(savedClosings[2]);
+          renderAll();
+          showToast(
+            "Exemplo realista carregado com 3 meses de evolução financeira!",
+          );
+        }
+
+        /* ========================================================================
+         EVENTOS E INTERAÇÕES
+         ======================================================================== */
+        MONEY_INPUTS.forEach((inp) => attachBRLMask(inp, renderAll));
+        elRefMonthInput.addEventListener("change", renderAll);
+        elBusinessName.addEventListener("input", saveBusinessName);
+
+        // Salvar Fechamento no Histórico
+        document
+          .getElementById("btnSaveMonth")
+          .addEventListener("click", function () {
+            const current = getFormValues();
+            if (!current.month) {
+              showToast("Selecione o Mês / Competência de Referência.", true);
+              elRefMonthInput.focus();
+              return;
+            }
+            if (
+              current.receitaBruta <= 0 &&
+              current.caixaBancos <= 0 &&
+              current.estoqueAtual <= 0
+            ) {
+              showToast(
+                "Informe ao menos a Receita Bruta ou os saldos patrimoniais antes de salvar.",
+                true,
+              );
+              elInReceitaBruta.focus();
+              return;
+            }
+
+            const idx = savedClosings.findIndex(
+              (item) => item.month === current.month,
+            );
+            if (idx >= 0) {
+              savedClosings[idx] = current;
+              showToast(
+                `Fechamento de ${formatYearMonthBR(current.month)} atualizado!`,
+              );
+            } else {
+              savedClosings.push(current);
+              showToast(
+                `Fechamento de ${formatYearMonthBR(current.month)} salvo no histórico!`,
+              );
+            }
+
+            saveHistory();
+            renderHistoryTable();
+          });
+
+        // Ações na Tabela/Cards de Histórico (Abrir ou Excluir)
+        elHistoryTableBody.addEventListener("click", function (e) {
+          const btnLoad = e.target.closest("[data-load-month]");
+          if (btnLoad) {
+            const ym = btnLoad.getAttribute("data-load-month");
+            const found = savedClosings.find((it) => it.month === ym);
+            if (!found) return;
+            setFormValues(found);
+            renderAll();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            showToast(
+              `Competência ${formatYearMonthBR(ym)} carregada para análise!`,
+            );
+            return;
+          }
+
+          const btnDel = e.target.closest("[data-del-month]");
+          if (btnDel) {
+            const ym = btnDel.getAttribute("data-del-month");
+            openConfirmModal(
+              "Excluir fechamento mensal",
+              `Deseja realmente remover o fechamento de ${formatYearMonthBR(ym)} do histórico?`,
+              () => {
+                savedClosings = savedClosings.filter((it) => it.month !== ym);
+                saveHistory();
+                renderHistoryTable();
+                showToast(`Fechamento de ${formatYearMonthBR(ym)} excluído.`);
+              },
+            );
+          }
+        });
+
+        // Carregar Exemplo Realista
+        document
+          .getElementById("btnLoadSample")
+          .addEventListener("click", function () {
+            if (savedClosings.length > 0) {
+              openConfirmModal(
+                "Substituir histórico atual?",
+                "Já existem fechamentos salvos. Deseja substituí-los pelo exemplo realista de 3 meses?",
+                loadRealisticSample,
+              );
+            } else {
+              loadRealisticSample();
+            }
+          });
+
+        // Exportar JSON
+        document
+          .getElementById("btnExportJson")
+          .addEventListener("click", function () {
+            const payload = {
+              app: "Diagnóstico Rápido de Saúde Financeira e Mini-DRE Gerencial",
+              exportedAt: new Date().toISOString(),
+              businessName: elBusinessName.value.trim(),
+              currentDraft: getFormValues(),
+              savedClosings,
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], {
+              type: "application/json",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `backup-mini-dre-diagnostico-${getCurrentYearMonth()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast("Backup (.json) exportado com sucesso!");
+          });
+
+        // Importar JSON
+        const elFileImport = document.getElementById("fileImportInput");
+        document
+          .getElementById("btnImportJson")
+          .addEventListener("click", () => elFileImport.click());
+
+        elFileImport.addEventListener("change", function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            try {
+              const parsed = JSON.parse(evt.target.result);
+              if (!parsed || !Array.isArray(parsed.savedClosings)) {
+                throw new Error("Formato inválido");
+              }
+              savedClosings = parsed.savedClosings;
+              if (typeof parsed.businessName === "string") {
+                elBusinessName.value = parsed.businessName;
+                saveBusinessName();
+              }
+              if (
+                parsed.currentDraft &&
+                typeof parsed.currentDraft === "object"
+              ) {
+                setFormValues(parsed.currentDraft);
+              } else if (savedClosings.length > 0) {
+                setFormValues(savedClosings[savedClosings.length - 1]);
+              }
+              saveHistory();
+              renderAll();
+              showToast(
+                `Dados importados (${savedClosings.length} fechamento(s))!`,
+              );
+            } catch (err) {
+              showToast("Arquivo JSON inválido ou incompatível.", true);
+            } finally {
+              elFileImport.value = "";
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Imprimir / Salvar PDF
+        document
+          .getElementById("btnPrintReport")
+          .addEventListener("click", function () {
+            const biz =
+              elBusinessName.value.trim() || "Empreendimento não identificado";
+            const comp = formatYearMonthBR(elRefMonthInput.value);
+            const today = getTodayDateBR();
+            document.getElementById("printMetaInfo").textContent =
+              `Empreendimento: ${biz} | Competência: ${comp} | Emitido em: ${today}`;
+            window.print();
+          });
+
+        // Limpar Formulário Atual
+        document
+          .getElementById("btnClearForm")
+          .addEventListener("click", function () {
+            openConfirmModal(
+              "Limpar campos atuais",
+              "Isso zerará os campos do formulário atual na tela (o histórico salvo será mantido). Deseja continuar?",
+              () => {
+                MONEY_INPUTS.forEach((inp) => {
+                  inp.value = "";
+                });
+                elRefMonthInput.value = getCurrentYearMonth();
+                renderAll();
+                showToast("Campos do formulário zerados.");
+              },
+            );
+          });
+
+        // Eventos do Modal
+        elModalCancelBtn.addEventListener("click", closeConfirmModal);
+        elConfirmModal.addEventListener("click", function (e) {
+          if (e.target === elConfirmModal) closeConfirmModal();
+        });
+        elModalConfirmBtn.addEventListener("click", function () {
+          if (typeof pendingModalAction === "function") {
+            pendingModalAction();
+          }
+          closeConfirmModal();
+        });
+
+        /* ========================================================================
+         INICIALIZAÇÃO E OBSERVADOR DE REDIMENSIONAMENTO DO CANVAS
+         ======================================================================== */
+        if (typeof ResizeObserver !== "undefined" && elChartContainer) {
+          const ro = new ResizeObserver(() => drawDreChart());
+          ro.observe(elChartContainer);
+        } else {
+          window.addEventListener("resize", drawDreChart);
+        }
+
+        elRefMonthInput.value = getCurrentYearMonth();
+        loadState();
+        if (savedClosings.length > 0) {
+          const latest = [...savedClosings].sort((a, b) =>
+            b.month.localeCompare(a.month),
+          )[0];
+          setFormValues(latest);
+        }
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>

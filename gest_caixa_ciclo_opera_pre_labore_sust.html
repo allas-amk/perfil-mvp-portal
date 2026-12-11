@@ -1,0 +1,1710 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestão de Caixa, Ciclo Operacional e Pró-Labore Sustentável</title>
+    <style>
+      :root {
+        --bg-page: #f1f5f9;
+        --bg-card: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #1e3a8a;
+        --primary-hover: #1d4ed8;
+        --primary-soft: #eff6ff;
+        --green: #047857;
+        --green-bg: #ecfdf5;
+        --green-border: #a7f3d0;
+        --red: #b91c1c;
+        --red-bg: #fef2f2;
+        --red-border: #fecaca;
+        --amber: #b45309;
+        --amber-bg: #fffbeb;
+        --amber-border: #fde68a;
+        --purple: #6d28d9;
+        --purple-bg: #f5f3ff;
+        --purple-border: #ddd6fe;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        padding-bottom: 2.5rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 0.85rem;
+        min-width: 0;
+      }
+
+      /* Header */
+      header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        color: #ffffff;
+        padding: 1.15rem 0;
+        margin-bottom: 1.1rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+      }
+
+      .header-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        min-width: 0;
+      }
+
+      .header-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #e0f2fe;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        margin-bottom: 0.35rem;
+        max-width: 100%;
+      }
+
+      header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.25;
+        word-wrap: break-word;
+      }
+
+      header p {
+        font-size: 0.82rem;
+        color: #cbd5e1;
+        margin-top: 0.2rem;
+      }
+
+      .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .header-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+        header h1 {
+          font-size: 1.45rem;
+        }
+        .header-actions {
+          display: flex;
+          flex-wrap: wrap;
+          width: auto;
+          justify-content: flex-end;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.58rem 0.8rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.25;
+        min-width: 0;
+      }
+
+      .btn-header {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+
+      .btn-header:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .btn-header-accent {
+        background: #10b981;
+        color: #06281e;
+        border-color: #10b981;
+      }
+
+      .btn-header-accent:hover {
+        background: #34d399;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+        width: 100%;
+        padding: 0.72rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+
+      .btn-sm {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.75rem;
+        border-radius: 6px;
+      }
+
+      .btn-danger-soft {
+        background: var(--red-bg);
+        color: var(--red);
+        border-color: var(--red-border);
+      }
+
+      .btn-success-soft {
+        background: var(--green-bg);
+        color: var(--green);
+        border-color: var(--green-border);
+      }
+
+      /* Cards & Layout */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1rem;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .card-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        margin-bottom: 0.85rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      @media (min-width: 640px) {
+        .card-header {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .card-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .card-subtitle {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      /* Config Bar */
+      .config-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 640px) {
+        .config-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      /* KPI Grid */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 540px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.9rem;
+        box-shadow: var(--shadow);
+        border-left: 4px solid var(--primary);
+        min-width: 0;
+      }
+
+      .kpi-card.green {
+        border-left-color: var(--green);
+      }
+      .kpi-card.amber {
+        border-left-color: var(--amber);
+      }
+      .kpi-card.purple {
+        border-left-color: var(--purple);
+      }
+      .kpi-card.red {
+        border-left-color: var(--red);
+      }
+
+      .kpi-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--text-secondary);
+      }
+
+      .kpi-value {
+        font-size: 1.32rem;
+        font-weight: 800;
+        margin: 0.25rem 0;
+        word-break: break-word;
+      }
+
+      .kpi-foot {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+      }
+
+      /* Alert Banner */
+      .alert-box {
+        border-radius: var(--radius);
+        padding: 0.9rem 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--green-border);
+        background: var(--green-bg);
+        color: #064e3b;
+        font-size: 0.86rem;
+        min-width: 0;
+      }
+
+      .alert-box.warn {
+        border-color: var(--amber-border);
+        background: var(--amber-bg);
+        color: #78350f;
+      }
+
+      .alert-box.danger {
+        border-color: var(--red-border);
+        background: var(--red-bg);
+        color: #7f1d1d;
+      }
+
+      .alert-title {
+        font-weight: 700;
+        font-size: 0.92rem;
+        margin-bottom: 0.25rem;
+      }
+
+      /* Main 2-col layout */
+      .main-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 960px) {
+        .main-grid {
+          grid-template-columns: 380px 1fr;
+          align-items: start;
+        }
+      }
+
+      /* Form Controls */
+      .form-group {
+        margin-bottom: 0.78rem;
+        min-width: 0;
+      }
+
+      label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.28rem;
+      }
+
+      input,
+      select {
+        width: 100%;
+        max-width: 100%;
+        padding: 0.56rem 0.7rem;
+        font-size: 0.88rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--text-primary);
+        min-width: 0;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+      }
+
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+
+      @media (min-width: 440px) {
+        .form-row-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      /* Type Selector Pills */
+      .type-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.45rem;
+      }
+
+      @media (min-width: 400px) {
+        .type-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .type-btn {
+        padding: 0.52rem 0.45rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.15s;
+      }
+
+      .type-btn.active[data-type="entrada_pj"] {
+        background: var(--green-bg);
+        color: var(--green);
+        border-color: var(--green);
+      }
+
+      .type-btn.active[data-type="saida_pj"] {
+        background: var(--red-bg);
+        color: var(--red);
+        border-color: var(--red);
+      }
+
+      .type-btn.active[data-type="saida_pf"] {
+        background: var(--purple-bg);
+        color: var(--purple);
+        border-color: var(--purple);
+      }
+
+      /* Projection 30/60/90 */
+      .proj-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+        margin-bottom: 0.9rem;
+      }
+
+      @media (min-width: 560px) {
+        .proj-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .proj-box {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.75rem;
+        min-width: 0;
+      }
+
+      .proj-box h4 {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        margin-bottom: 0.3rem;
+      }
+
+      .proj-line {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.79rem;
+        margin-bottom: 0.18rem;
+        gap: 0.4rem;
+      }
+
+      .proj-total {
+        margin-top: 0.35rem;
+        padding-top: 0.35rem;
+        border-top: 1px dashed #cbd5e1;
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+        font-size: 0.85rem;
+      }
+
+      /* Canvas Wrapper */
+      .canvas-wrap {
+        width: 100%;
+        height: 210px;
+        position: relative;
+        min-width: 0;
+      }
+
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* Filters */
+      .filter-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        margin-bottom: 0.85rem;
+      }
+
+      @media (min-width: 640px) {
+        .filter-bar {
+          grid-template-columns: 1fr 1fr 1.3fr;
+        }
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-block;
+        padding: 0.18rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      .badge-entrada {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+      .badge-saida-pj {
+        background: var(--red-bg);
+        color: var(--red);
+      }
+      .badge-saida-pf {
+        background: var(--purple-bg);
+        color: var(--purple);
+      }
+      .badge-liquidado {
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+      .badge-pendente {
+        background: var(--amber-bg);
+        color: var(--amber);
+      }
+
+      /* Responsive Table -> Mobile Cards (< 768px) */
+      .table-wrap {
+        width: 100%;
+        min-width: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      @media (max-width: 767px) {
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody tr {
+          background: var(--bg-subtle);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 0.7rem;
+          margin-bottom: 0.65rem;
+        }
+
+        tbody td {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.28rem 0;
+          border-bottom: 1px dashed #e2e8f0;
+          font-size: 0.82rem;
+          text-align: right;
+        }
+
+        tbody td:last-child {
+          border-bottom: none;
+          padding-top: 0.45rem;
+          justify-content: flex-end;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          font-weight: 600;
+          color: var(--text-muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+      }
+
+      @media (min-width: 768px) {
+        th {
+          text-align: left;
+          font-size: 0.74rem;
+          text-transform: uppercase;
+          color: var(--text-muted);
+          padding: 0.6rem 0.55rem;
+          border-bottom: 2px solid var(--border);
+        }
+
+        td {
+          padding: 0.62rem 0.55rem;
+          font-size: 0.83rem;
+          border-bottom: 1px solid var(--border);
+          vertical-align: middle;
+        }
+
+        tbody tr:hover {
+          background: var(--bg-subtle);
+        }
+      }
+
+      .text-green {
+        color: var(--green);
+        font-weight: 700;
+      }
+      .text-red {
+        color: var(--red);
+        font-weight: 700;
+      }
+      .text-purple {
+        color: var(--purple);
+        font-weight: 700;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 1.5rem 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.86rem;
+      }
+
+      /* Print Styles */
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+        }
+        header {
+          background: #0f172a !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .main-grid {
+          grid-template-columns: 1fr;
+        }
+        .card,
+        .kpi-card,
+        .alert-box {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-inner">
+        <div>
+          <span class="header-badge"
+            >Projeto de Extensão II • Ciências Contábeis (ODS 8)</span
+          >
+          <h1>Gestão de Caixa, Ciclo Operacional & Pró-Labore Sustentável</h1>
+          <p>
+            Separação Entidade (PF/PJ), Regime de Caixa vs. Recebíveis Futuros e
+            Limite Seguro de Retirada
+          </p>
+        </div>
+        <div class="header-actions no-print">
+          <button type="button" class="btn btn-header-accent" id="btnLoadDemo">
+            Carregar Exemplo
+          </button>
+          <button type="button" class="btn btn-header" onclick="window.print()">
+            Imprimir / PDF
+          </button>
+          <button type="button" class="btn btn-header" id="btnExportJson">
+            Backup JSON
+          </button>
+          <label class="btn btn-header" style="margin: 0; cursor: pointer">
+            Restaurar JSON
+            <input
+              type="file"
+              id="inputImportJson"
+              accept=".json"
+              style="display: none"
+            />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Parâmetros de Governança e Capital de Giro -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              1. Parâmetros de Governança & Reserva de Capital de Giro
+            </h2>
+            <p class="card-subtitle">
+              Defina o nome do empreendimento e a reserva mínima protegida antes
+              de calcular o Pró-Labore sustentável
+            </p>
+          </div>
+        </div>
+        <div class="config-grid">
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="cfgBusinessName">Empreendimento / Parceiro</label>
+            <input
+              type="text"
+              id="cfgBusinessName"
+              placeholder="Ex.: Padaria & Mercearia Modelo (MEI)"
+            />
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="cfgReservePct"
+              >Reserva Obrigatória de Capital de Giro (%)</label
+            >
+            <input
+              type="number"
+              id="cfgReservePct"
+              min="0"
+              max="90"
+              step="5"
+              value="30"
+            />
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="cfgTargetProLabore"
+              >Meta Mensal de Pró-Labore do Sócio (R$)</label
+            >
+            <input type="text" id="cfgTargetProLabore" value="2.500,00" />
+          </div>
+        </div>
+      </section>
+
+      <!-- KPIs Principais -->
+      <section class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="kpi-label">Caixa Real Disponível (PJ)</div>
+          <div class="kpi-value text-green" id="kpiCashReal">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiCashRealSub">
+            Entradas liquidadas − Saídas liquidadas
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Resultado Operacional PJ (Competência)</div>
+          <div class="kpi-value" id="kpiOpResult">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiOpResultSub">
+            Receitas totais PJ − Custos/Despesas PJ
+          </div>
+        </div>
+
+        <div class="kpi-card amber">
+          <div class="kpi-label">A Receber vs. A Pagar (Futuro)</div>
+          <div class="kpi-value" id="kpiFutureNet">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiFutureSub">
+            Recebíveis pendentes − Obrigações futuras
+          </div>
+        </div>
+
+        <div class="kpi-card purple">
+          <div class="kpi-label">Pró-Labore Sustentável Disponível</div>
+          <div class="kpi-value text-purple" id="kpiSafeProLabore">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiSafeProLaboreSub">
+            Já retirado (PF): R$ 0,00
+          </div>
+        </div>
+      </section>
+
+      <!-- Parecer Contábil Automático -->
+      <section class="alert-box" id="diagnosticBox">
+        <div class="alert-title" id="diagnosticTitle">
+          Diagnóstico de Entidade Contábil e Liquidez
+        </div>
+        <div id="diagnosticText">
+          Registre movimentações ou clique em "Carregar Exemplo" para visualizar
+          o parecer técnico de liquidez, ciclo operacional e limite seguro de
+          retirada do sócio.
+        </div>
+      </section>
+
+      <div class="main-grid">
+        <!-- Formulário de Lançamento -->
+        <section class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">2. Novo Lançamento Contábil</h2>
+              <p class="card-subtitle">
+                Separe entidade (PJ/PF) e condição (à vista vs. a prazo)
+              </p>
+            </div>
+          </div>
+
+          <form id="txForm">
+            <div class="form-group">
+              <label>Classificação da Entidade *</label>
+              <div class="type-grid">
+                <button
+                  type="button"
+                  class="type-btn active"
+                  data-type="entrada_pj"
+                >
+                  + Entrada PJ
+                </button>
+                <button type="button" class="type-btn" data-type="saida_pj">
+                  − Saída PJ
+                </button>
+                <button type="button" class="type-btn" data-type="saida_pf">
+                  Retirada PF
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="txDesc">Descrição da Operação *</label>
+              <input
+                type="text"
+                id="txDesc"
+                required
+                placeholder="Ex.: Venda cartão crédito, Fornecedor, Conta pessoal..."
+              />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="txCategory">Categoria *</label>
+                <select id="txCategory" required></select>
+              </div>
+              <div class="form-group">
+                <label for="txAmount">Valor Total (R$) *</label>
+                <input type="text" id="txAmount" required placeholder="0,00" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="txStatus">Regime / Situação *</label>
+                <select id="txStatus" required>
+                  <option value="liquidado">
+                    Liquidado (Dinheiro em Caixa)
+                  </option>
+                  <option value="pendente">
+                    A Prazo / Futuro (D+30 / Parcelado)
+                  </option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="txDate">Data Caixa / Vencimento *</label>
+                <input type="date" id="txDate" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="txPayment">Meio de Pagamento</label>
+                <select id="txPayment">
+                  <option value="Pix">Pix</option>
+                  <option value="Dinheiro">Dinheiro</option>
+                  <option value="Cartão Crédito">Cartão de Crédito</option>
+                  <option value="Cartão Débito">Cartão de Débito</option>
+                  <option value="Boleto / Transferência">
+                    Boleto / Transferência
+                  </option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="txInstallments">Parcelas (se a prazo)</label>
+                <select id="txInstallments">
+                  <option value="1">1x (Única)</option>
+                  <option value="2">2x mensais</option>
+                  <option value="3">3x mensais</option>
+                  <option value="4">4x mensais</option>
+                  <option value="6">6x mensais</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              + Registrar Movimentação
+            </button>
+          </form>
+        </section>
+
+        <!-- Coluna Direita: Projeção 30/60/90 + Gráfico + Histórico -->
+        <div style="min-width: 0">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">
+                  3. Projeção de Ciclo Operacional (30 / 60 / 90 dias)
+                </h2>
+                <p class="card-subtitle">
+                  Impacto dos recebíveis a prazo e contas futuras sobre o caixa
+                  atual
+                </p>
+              </div>
+            </div>
+
+            <div class="proj-grid" id="projectionGrid"></div>
+
+            <div class="canvas-wrap">
+              <canvas id="cashChart"></canvas>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">
+                  4. Razão Auxiliar & Agenda de Liquidação
+                </h2>
+                <p class="card-subtitle">
+                  Baixe lançamentos futuros quando entrarem/saírem efetivamente
+                  do caixa
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm no-print"
+                id="btnClearAll"
+              >
+                Limpar Tudo
+              </button>
+            </div>
+
+            <div class="filter-bar no-print">
+              <select id="filterType">
+                <option value="all">Todas as Entidades (PJ e PF)</option>
+                <option value="entrada_pj">Somente Entradas PJ</option>
+                <option value="saida_pj">Somente Saídas PJ</option>
+                <option value="saida_pf">Somente Retiradas PF</option>
+              </select>
+              <select id="filterStatus">
+                <option value="all">Liquidados e Pendentes</option>
+                <option value="liquidado">Somente Liquidados (Caixa)</option>
+                <option value="pendente">Somente Pendentes (Futuro)</option>
+              </select>
+              <input
+                type="text"
+                id="filterSearch"
+                placeholder="Buscar descrição ou categoria..."
+              />
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Entidade</th>
+                    <th>Descrição / Categoria</th>
+                    <th>Situação</th>
+                    <th>Valor</th>
+                    <th class="no-print">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="txTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = "extensao_contabeis_caixa_ciclo_v2";
+        const CFG_KEY = "extensao_contabeis_caixa_cfg_v2";
+
+        const CATEGORIES = {
+          entrada_pj: [
+            "Vendas à Vista / Balcão",
+            "Vendas Cartão / Recebíveis",
+            "Prestação de Serviços",
+            "Recebimento de Clientes a Prazo",
+            "Outras Receitas Operacionais",
+          ],
+          saida_pj: [
+            "Fornecedores / Mercadorias",
+            "Aluguel / Energia / Internet PJ",
+            "Impostos / Guia DAS MEI",
+            "Taxas de Maquininha / Bancárias",
+            "Manutenção / Insumos Operacionais",
+          ],
+          saida_pf: [
+            "Pró-Labore Oficial do Sócio",
+            "Retirada Informal / Gasto Pessoal",
+            "Conta Residencial paga pela Empresa",
+            "Distribuição de Lucros",
+          ],
+        };
+
+        let transactions = [];
+        let currentType = "entrada_pj";
+        let config = {
+          businessName: "Empreendimento Parceiro (MEI / Pequeno Negócio)",
+          reservePct: 30,
+          targetProLabore: 2500,
+        };
+
+        // DOM Elements
+        const elBusinessName = document.getElementById("cfgBusinessName");
+        const elReservePct = document.getElementById("cfgReservePct");
+        const elTargetProLabore = document.getElementById("cfgTargetProLabore");
+        const elTxForm = document.getElementById("txForm");
+        const elTxDesc = document.getElementById("txDesc");
+        const elTxCategory = document.getElementById("txCategory");
+        const elTxAmount = document.getElementById("txAmount");
+        const elTxStatus = document.getElementById("txStatus");
+        const elTxDate = document.getElementById("txDate");
+        const elTxPayment = document.getElementById("txPayment");
+        const elTxInstallments = document.getElementById("txInstallments");
+        const elTableBody = document.getElementById("txTableBody");
+        const elFilterType = document.getElementById("filterType");
+        const elFilterStatus = document.getElementById("filterStatus");
+        const elFilterSearch = document.getElementById("filterSearch");
+
+        // Helpers
+        function formatBRL(val) {
+          return Number(val || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        }
+
+        function parseBRL(str) {
+          if (typeof str === "number") return str;
+          const clean = String(str || "")
+            .replace(/[^\d,-]/g, "")
+            .replace(/\./g, "")
+            .replace(",", ".");
+          const num = parseFloat(clean);
+          return isNaN(num) ? 0 : num;
+        }
+
+        function maskCurrencyInput(input) {
+          input.addEventListener("input", () => {
+            let digits = input.value.replace(/\D/g, "");
+            if (!digits) {
+              input.value = "";
+              return;
+            }
+            const num = parseInt(digits, 10) / 100;
+            input.value = num.toLocaleString("pt-BR", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+          });
+        }
+
+        function todayISO(offsetDays = 0) {
+          const d = new Date();
+          d.setDate(d.getDate() + offsetDays);
+          return d.toISOString().split("T")[0];
+        }
+
+        function addMonthsISO(baseDateStr, monthsToAdd) {
+          const parts = baseDateStr.split("-").map(Number);
+          const d = new Date(parts[0], parts[1] - 1 + monthsToAdd, parts[2]);
+          return d.toISOString().split("T")[0];
+        }
+
+        function formatDateBR(iso) {
+          if (!iso) return "-";
+          const [y, m, d] = iso.split("-");
+          return `${d}/${m}/${y}`;
+        }
+
+        function populateCategories() {
+          elTxCategory.innerHTML = "";
+          CATEGORIES[currentType].forEach((cat) => {
+            const opt = document.createElement("option");
+            opt.value = cat;
+            opt.textContent = cat;
+            elTxCategory.appendChild(opt);
+          });
+        }
+
+        function saveState() {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+          localStorage.setItem(CFG_KEY, JSON.stringify(config));
+        }
+
+        function loadState() {
+          try {
+            const savedTx = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (Array.isArray(savedTx)) transactions = savedTx;
+            const savedCfg = JSON.parse(localStorage.getItem(CFG_KEY));
+            if (savedCfg && typeof savedCfg === "object") {
+              config = { ...config, ...savedCfg };
+            }
+          } catch (e) {
+            console.warn("Erro ao ler localStorage:", e);
+          }
+
+          elBusinessName.value = config.businessName;
+          elReservePct.value = config.reservePct;
+          elTargetProLabore.value = Number(
+            config.targetProLabore,
+          ).toLocaleString("pt-BR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+        }
+
+        // Calculations & Rendering
+        function calculateMetrics() {
+          let entLiquidado = 0;
+          let saiPjLiquidado = 0;
+          let saiPfLiquidado = 0;
+          let entPendente = 0;
+          let saiPjPendente = 0;
+          let saiPfPendente = 0;
+
+          transactions.forEach((t) => {
+            const v = Number(t.amount) || 0;
+            if (t.status === "liquidado") {
+              if (t.type === "entrada_pj") entLiquidado += v;
+              else if (t.type === "saida_pj") saiPjLiquidado += v;
+              else if (t.type === "saida_pf") saiPfLiquidado += v;
+            } else {
+              if (t.type === "entrada_pj") entPendente += v;
+              else if (t.type === "saida_pj") saiPjPendente += v;
+              else if (t.type === "saida_pf") saiPfPendente += v;
+            }
+          });
+
+          const caixaRealPJ = entLiquidado - saiPjLiquidado - saiPfLiquidado;
+          const resultadoOperacionalPJ =
+            entLiquidado + entPendente - (saiPjLiquidado + saiPjPendente);
+          const totalRetiradasPF = saiPfLiquidado + saiPfPendente;
+          const saldoFuturoLiquido =
+            entPendente - saiPjPendente - saiPfPendente;
+
+          // Cálculo de Pró-Labore Sustentável:
+          // Baseia-se no menor valor entre o Caixa Real e o Resultado Operacional PJ,
+          // descontando a reserva de capital de giro e compromissos futuros já agendados.
+          const reserveRate =
+            Math.min(Math.max(Number(config.reservePct) || 0, 0), 90) / 100;
+          const baseLucro = Math.max(0, resultadoOperacionalPJ);
+          const reservaObrigatoria = baseLucro * reserveRate;
+          const tetoRetiradaPeriodo = Math.max(
+            0,
+            baseLucro - reservaObrigatoria,
+          );
+          const saldoDisponivelParaRetirar = Math.max(
+            0,
+            Math.min(
+              caixaRealPJ - Math.max(0, saiPjPendente - entPendente),
+              tetoRetiradaPeriodo - totalRetiradasPF,
+            ),
+          );
+
+          return {
+            entLiquidado,
+            saiPjLiquidado,
+            saiPfLiquidado,
+            entPendente,
+            saiPjPendente,
+            saiPfPendente,
+            caixaRealPJ,
+            resultadoOperacionalPJ,
+            totalRetiradasPF,
+            saldoFuturoLiquido,
+            reservaObrigatoria,
+            tetoRetiradaPeriodo,
+            saldoDisponivelParaRetirar,
+          };
+        }
+
+        function renderKPIsAndDiagnostic(m) {
+          const elCash = document.getElementById("kpiCashReal");
+          elCash.textContent = formatBRL(m.caixaRealPJ);
+          elCash.className =
+            "kpi-value " + (m.caixaRealPJ >= 0 ? "text-green" : "text-red");
+          document.getElementById("kpiCashRealSub").textContent =
+            `Entradas: ${formatBRL(m.entLiquidado)} | Saídas: ${formatBRL(m.saiPjLiquidado + m.saiPfLiquidado)}`;
+
+          const elOp = document.getElementById("kpiOpResult");
+          elOp.textContent = formatBRL(m.resultadoOperacionalPJ);
+          elOp.className =
+            "kpi-value " +
+            (m.resultadoOperacionalPJ >= 0 ? "text-green" : "text-red");
+          document.getElementById("kpiOpResultSub").textContent =
+            `Reserva Giro (${config.reservePct}%): ${formatBRL(m.reservaObrigatoria)}`;
+
+          const elFut = document.getElementById("kpiFutureNet");
+          elFut.textContent = formatBRL(m.saldoFuturoLiquido);
+          document.getElementById("kpiFutureSub").textContent =
+            `A Receber: ${formatBRL(m.entPendente)} | A Pagar: ${formatBRL(m.saiPjPendente + m.saiPfPendente)}`;
+
+          const elSafe = document.getElementById("kpiSafeProLabore");
+          elSafe.textContent = formatBRL(m.saldoDisponivelParaRetirar);
+          document.getElementById("kpiSafeProLaboreSub").textContent =
+            `Retirado PF: ${formatBRL(m.totalRetiradasPF)} / Teto: ${formatBRL(m.tetoRetiradaPeriodo)}`;
+
+          // Parecer Técnico
+          const box = document.getElementById("diagnosticBox");
+          const title = document.getElementById("diagnosticTitle");
+          const text = document.getElementById("diagnosticText");
+
+          box.className = "alert-box";
+
+          if (transactions.length === 0) {
+            title.textContent = "Aguardando Lançamentos para Análise Contábil";
+            text.textContent =
+              'Cadastre entradas, despesas da empresa (PJ) e retiradas pessoais (PF) ou clique em "Carregar Exemplo" no topo para simular o ciclo operacional.';
+            return;
+          }
+
+          if (
+            m.caixaRealPJ < 0 ||
+            m.totalRetiradasPF > m.resultadoOperacionalPJ
+          ) {
+            box.classList.add("danger");
+            title.textContent =
+              "ALERTA CRÍTICO: Risco de Confusão Patrimonial e Descapitalização";
+            text.textContent = `As retiradas pessoais (${formatBRL(m.totalRetiradasPF)}) ultrapassaram a capacidade de geração de resultado operacional da empresa (${formatBRL(m.resultadoOperacionalPJ)}). Recomenda-se suspender retiradas extras imediatamente, separar contas pessoais das despesas do negócio e recompor o capital de giro.`;
+          } else if (
+            m.totalRetiradasPF > m.tetoRetiradaPeriodo ||
+            m.saldoFuturoLiquido < 0
+          ) {
+            box.classList.add("warn");
+            title.textContent =
+              "ATENÇÃO: Margem de Segurança de Capital de Giro Pressionada";
+            text.textContent = `Embora o resultado operacional seja positivo (${formatBRL(m.resultadoOperacionalPJ)}), as retiradas PF (${formatBRL(m.totalRetiradasPF)}) consumiram parte da reserva recomendada de ${config.reservePct}% (${formatBRL(m.reservaObrigatoria)}) ou há descasamento nos vencimentos futuros (${formatBRL(m.saldoFuturoLiquido)}). Limite novas retiradas a ${formatBRL(m.saldoDisponivelParaRetirar)}.`;
+          } else {
+            title.textContent =
+              "SAUDÁVEL: Princípio da Entidade Respeitado e Capital de Giro Protegido";
+            text.textContent = `O negócio apresenta Resultado Operacional de ${formatBRL(m.resultadoOperacionalPJ)}, mantém a reserva de ${config.reservePct}% (${formatBRL(m.reservaObrigatoria)}) e ainda dispõe de até ${formatBRL(m.saldoDisponivelParaRetirar)} para retirada sustentável de pró-labore/lucros sem comprometer os compromissos futuros.`;
+          }
+        }
+
+        function renderProjections(m) {
+          const grid = document.getElementById("projectionGrid");
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+
+          const buckets = [
+            { label: "Até 30 dias", days: 30, inFut: 0, outFut: 0 },
+            { label: "31 a 60 dias", days: 60, inFut: 0, outFut: 0 },
+            { label: "61 a 90 dias", days: 90, inFut: 0, outFut: 0 },
+          ];
+
+          transactions.forEach((t) => {
+            if (t.status !== "pendente") return;
+            const parts = t.date.split("-").map(Number);
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            const diffDays = Math.ceil((d - today) / (1000 * 60 * 60 * 24));
+            const val = Number(t.amount) || 0;
+
+            let idx = 0;
+            if (diffDays <= 30) idx = 0;
+            else if (diffDays <= 60) idx = 1;
+            else idx = 2;
+
+            if (t.type === "entrada_pj") buckets[idx].inFut += val;
+            else buckets[idx].outFut += val;
+          });
+
+          let runningCash = m.caixaRealPJ;
+          grid.innerHTML = buckets
+            .map((b) => {
+              runningCash += b.inFut - b.outFut;
+              const cls = runningCash >= 0 ? "text-green" : "text-red";
+              return `
+            <div class="proj-box">
+              <h4>${b.label}</h4>
+              <div class="proj-line"><span>A Receber:</span><span class="text-green">+ ${formatBRL(b.inFut)}</span></div>
+              <div class="proj-line"><span>A Pagar:</span><span class="text-red">− ${formatBRL(b.outFut)}</span></div>
+              <div class="proj-total"><span>Caixa Projetado:</span><span class="${cls}">${formatBRL(runningCash)}</span></div>
+            </div>
+          `;
+            })
+            .join("");
+        }
+
+        function renderChart(m) {
+          const canvas = document.getElementById("cashChart");
+          if (!canvas) return;
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.max(280, rect.width) * dpr;
+          canvas.height = 210 * dpr;
+
+          const ctx = canvas.getContext("2d");
+          ctx.scale(dpr, dpr);
+          const w = Math.max(280, rect.width);
+          const h = 210;
+
+          ctx.clearRect(0, 0, w, h);
+
+          const items = [
+            {
+              label: "Caixa Real",
+              value: Math.max(0, m.caixaRealPJ),
+              color: "#047857",
+            },
+            { label: "A Receber", value: m.entPendente, color: "#2563eb" },
+            { label: "A Pagar PJ", value: m.saiPjPendente, color: "#dc2626" },
+            {
+              label: "Retiradas PF",
+              value: m.totalRetiradasPF,
+              color: "#7c3aed",
+            },
+            {
+              label: "Pró-Lab. Livre",
+              value: m.saldoDisponivelParaRetirar,
+              color: "#0d9488",
+            },
+          ];
+
+          const maxVal = Math.max(100, ...items.map((i) => i.value));
+          const padLeft = 14;
+          const padRight = 14;
+          const padTop = 26;
+          const padBottom = 32;
+          const chartW = w - padLeft - padRight;
+          const chartH = h - padTop - padBottom;
+          const slotW = chartW / items.length;
+          const barW = Math.min(44, slotW * 0.56);
+
+          // Baseline
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, padTop + chartH);
+          ctx.lineTo(w - padRight, padTop + chartH);
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          items.forEach((item, idx) => {
+            const cx = padLeft + slotW * idx + slotW / 2;
+            const barH = (item.value / maxVal) * chartH;
+            const y = padTop + chartH - barH;
+
+            ctx.fillStyle = item.color;
+            ctx.beginPath();
+            ctx.roundRect
+              ? ctx.roundRect(cx - barW / 2, y, barW, barH, [6, 6, 0, 0])
+              : ctx.rect(cx - barW / 2, y, barW, barH);
+            ctx.fill();
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 10px sans-serif";
+            const shortVal =
+              item.value >= 1000
+                ? `R$${(item.value / 1000).toFixed(1)}k`
+                : `R$${item.value.toFixed(0)}`;
+            ctx.fillText(shortVal, cx, y - 6);
+
+            ctx.fillStyle = "#475569";
+            ctx.font = "10px sans-serif";
+            ctx.fillText(item.label, cx, padTop + chartH + 16);
+          });
+        }
+
+        function renderTable() {
+          const fType = elFilterType.value;
+          const fStatus = elFilterStatus.value;
+          const fQuery = elFilterSearch.value.trim().toLowerCase();
+
+          const filtered = transactions
+            .filter((t) => fType === "all" || t.type === fType)
+            .filter((t) => fStatus === "all" || t.status === fStatus)
+            .filter(
+              (t) =>
+                !fQuery ||
+                t.desc.toLowerCase().includes(fQuery) ||
+                t.category.toLowerCase().includes(fQuery),
+            )
+            .sort((a, b) => b.date.localeCompare(a.date));
+
+          if (filtered.length === 0) {
+            elTableBody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum lançamento encontrado para os filtros selecionados.</td></tr>`;
+            return;
+          }
+
+          elTableBody.innerHTML = filtered
+            .map((t) => {
+              const typeLabel =
+                t.type === "entrada_pj"
+                  ? '<span class="badge badge-entrada">Entrada PJ</span>'
+                  : t.type === "saida_pj"
+                    ? '<span class="badge badge-saida-pj">Saída PJ</span>'
+                    : '<span class="badge badge-saida-pf">Retirada PF</span>';
+
+              const statusLabel =
+                t.status === "liquidado"
+                  ? '<span class="badge badge-liquidado">Liquidado (Caixa)</span>'
+                  : '<span class="badge badge-pendente">Pendente (Futuro)</span>';
+
+              const valClass =
+                t.type === "entrada_pj"
+                  ? "text-green"
+                  : t.type === "saida_pf"
+                    ? "text-purple"
+                    : "text-red";
+              const sign = t.type === "entrada_pj" ? "+" : "−";
+
+              const settleBtn =
+                t.status === "pendente"
+                  ? `<button type="button" class="btn btn-sm btn-success-soft" onclick="window.__settleTx('${t.id}')">Baixar</button>`
+                  : "";
+
+              return `
+            <tr>
+              <td data-label="Data">${formatDateBR(t.date)}</td>
+              <td data-label="Entidade">${typeLabel}</td>
+              <td data-label="Descrição">
+                <strong>${t.desc}</strong><br/>
+                <span style="font-size:0.75rem;color:var(--text-muted);">${t.category} • ${t.payment}</span>
+              </td>
+              <td data-label="Situação">${statusLabel}</td>
+              <td data-label="Valor" class="${valClass}">${sign} ${formatBRL(t.amount)}</td>
+              <td data-label="Ações" class="no-print">
+                <div style="display:flex;gap:0.35rem;justify-content:flex-end;">
+                  ${settleBtn}
+                  <button type="button" class="btn btn-sm btn-danger-soft" onclick="window.__deleteTx('${t.id}')">Excluir</button>
+                </div>
+              </td>
+            </tr>
+          `;
+            })
+            .join("");
+        }
+
+        function refreshAll() {
+          const metrics = calculateMetrics();
+          renderKPIsAndDiagnostic(metrics);
+          renderProjections(metrics);
+          renderChart(metrics);
+          renderTable();
+        }
+
+        // Global actions for inline handlers
+        window.__settleTx = function (id) {
+          const item = transactions.find((t) => t.id === id);
+          if (item) {
+            item.status = "liquidado";
+            item.date = todayISO(0);
+            saveState();
+            refreshAll();
+          }
+        };
+
+        window.__deleteTx = function (id) {
+          transactions = transactions.filter((t) => t.id !== id);
+          saveState();
+          refreshAll();
+        };
+
+        // Event Listeners
+        document.querySelectorAll(".type-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document
+              .querySelectorAll(".type-btn")
+              .forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentType = btn.dataset.type;
+            populateCategories();
+          });
+        });
+
+        elTxForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const totalAmount = parseBRL(elTxAmount.value);
+          if (totalAmount <= 0) {
+            alert("Informe um valor válido maior que zero.");
+            return;
+          }
+
+          const installments = parseInt(elTxInstallments.value, 10) || 1;
+          const baseDate = elTxDate.value || todayISO(0);
+          const perInstallment =
+            Math.round((totalAmount / installments) * 100) / 100;
+
+          for (let i = 0; i < installments; i++) {
+            const isFirst = i === 0;
+            const status =
+              installments === 1
+                ? elTxStatus.value
+                : isFirst && elTxStatus.value === "liquidado"
+                  ? "liquidado"
+                  : "pendente";
+
+            const descLabel =
+              installments > 1
+                ? `${elTxDesc.value.trim()} (${i + 1}/${installments})`
+                : elTxDesc.value.trim();
+
+            transactions.push({
+              id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+              type: currentType,
+              desc: descLabel,
+              category: elTxCategory.value,
+              amount: perInstallment,
+              status,
+              date: addMonthsISO(baseDate, i),
+              payment: elTxPayment.value,
+            });
+          }
+
+          saveState();
+          refreshAll();
+          elTxDesc.value = "";
+          elTxAmount.value = "";
+          elTxInstallments.value = "1";
+        });
+
+        [elBusinessName, elReservePct, elTargetProLabore].forEach((el) => {
+          el.addEventListener("change", () => {
+            config.businessName =
+              elBusinessName.value.trim() || "Empreendimento Parceiro";
+            config.reservePct = Math.min(
+              Math.max(Number(elReservePct.value) || 0, 0),
+              90,
+            );
+            config.targetProLabore = parseBRL(elTargetProLabore.value);
+            saveState();
+            refreshAll();
+          });
+        });
+
+        [elFilterType, elFilterStatus].forEach((el) =>
+          el.addEventListener("change", renderTable),
+        );
+        elFilterSearch.addEventListener("input", renderTable);
+
+        document.getElementById("btnLoadDemo").addEventListener("click", () => {
+          transactions = [
+            {
+              id: "d1",
+              type: "entrada_pj",
+              desc: "Vendas Balcão Semana 1 (Pix/Dinheiro)",
+              category: "Vendas à Vista / Balcão",
+              amount: 4850.0,
+              status: "liquidado",
+              date: todayISO(-5),
+              payment: "Pix",
+            },
+            {
+              id: "d2",
+              type: "entrada_pj",
+              desc: "Vendas Cartão Crédito (D+30)",
+              category: "Vendas Cartão / Recebíveis",
+              amount: 3200.0,
+              status: "pendente",
+              date: todayISO(22),
+              payment: "Cartão Crédito",
+            },
+            {
+              id: "d3",
+              type: "entrada_pj",
+              desc: "Encomenda Corporativa (Parcela 2/2)",
+              category: "Recebimento de Clientes a Prazo",
+              amount: 1850.0,
+              status: "pendente",
+              date: todayISO(48),
+              payment: "Boleto / Transferência",
+            },
+            {
+              id: "d4",
+              type: "saida_pj",
+              desc: "Reposição de Mercadorias / Insumos",
+              category: "Fornecedores / Mercadorias",
+              amount: 2100.0,
+              status: "liquidado",
+              date: todayISO(-3),
+              payment: "Boleto / Transferência",
+            },
+            {
+              id: "d5",
+              type: "saida_pj",
+              desc: "Aluguel Comercial + Energia + Guia DAS",
+              category: "Aluguel / Energia / Internet PJ",
+              amount: 1180.0,
+              status: "liquidado",
+              date: todayISO(-1),
+              payment: "Pix",
+            },
+            {
+              id: "d6",
+              type: "saida_pj",
+              desc: "Boleto Fornecedor Agendado",
+              category: "Fornecedores / Mercadorias",
+              amount: 1450.0,
+              status: "pendente",
+              date: todayISO(18),
+              payment: "Boleto / Transferência",
+            },
+            {
+              id: "d7",
+              type: "saida_pf",
+              desc: "Pró-Labore Mensal Planejado",
+              category: "Pró-Labore Oficial do Sócio",
+              amount: 1500.0,
+              status: "liquidado",
+              date: todayISO(0),
+              payment: "Pix",
+            },
+          ];
+          saveState();
+          refreshAll();
+        });
+
+        document.getElementById("btnClearAll").addEventListener("click", () => {
+          if (confirm("Deseja apagar todos os lançamentos cadastrados?")) {
+            transactions = [];
+            saveState();
+            refreshAll();
+          }
+        });
+
+        document
+          .getElementById("btnExportJson")
+          .addEventListener("click", () => {
+            const payload = JSON.stringify({ config, transactions }, null, 2);
+            const blob = new Blob([payload], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `caixa-ciclo-pro-labore-${todayISO(0)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+
+        document
+          .getElementById("inputImportJson")
+          .addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              try {
+                const parsed = JSON.parse(ev.target.result);
+                if (Array.isArray(parsed.transactions))
+                  transactions = parsed.transactions;
+                if (parsed.config) config = { ...config, ...parsed.config };
+                saveState();
+                loadState();
+                refreshAll();
+              } catch (err) {
+                alert("Arquivo JSON inválido.");
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = "";
+          });
+
+        // Init
+        maskCurrencyInput(elTxAmount);
+        maskCurrencyInput(elTargetProLabore);
+        elTxDate.value = todayISO(0);
+        populateCategories();
+        loadState();
+        refreshAll();
+
+        window.addEventListener("resize", () => {
+          renderChart(calculateMetrics());
+        });
+      })();
+    </script>
+  </body>
+</html>

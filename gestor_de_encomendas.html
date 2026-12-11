@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestor de Encomendas, Produção e Entregas</title>
+    <style>
+      :root {
+        --bg-page: #f1f5f9;
+        --bg-card: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #b45309;
+        --primary-hover: #92400e;
+        --green: #047857;
+        --green-bg: #ecfdf5;
+        --green-border: #a7f3d0;
+        --red: #b91c1c;
+        --red-bg: #fef2f2;
+        --red-border: #fecaca;
+        --amber: #b45309;
+        --amber-bg: #fffbeb;
+        --amber-border: #fde68a;
+        --blue: #0369a1;
+        --blue-bg: #e0f2fe;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        padding-bottom: 2.5rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 0.85rem;
+        min-width: 0;
+      }
+
+      /* Header */
+      header {
+        background: linear-gradient(135deg, #451a03 0%, #b45309 100%);
+        color: #ffffff;
+        padding: 1.15rem 0;
+        margin-bottom: 1.1rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+      }
+
+      .header-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        min-width: 0;
+      }
+
+      .header-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: #fef3c7;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        margin-bottom: 0.35rem;
+        max-width: 100%;
+      }
+
+      header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.25;
+        word-wrap: break-word;
+      }
+
+      header p {
+        font-size: 0.82rem;
+        color: #fde68a;
+        margin-top: 0.2rem;
+      }
+
+      .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .header-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+        header h1 {
+          font-size: 1.45rem;
+        }
+        .header-actions {
+          display: flex;
+          flex-wrap: wrap;
+          width: auto;
+          justify-content: flex-end;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.56rem 0.78rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.25;
+        min-width: 0;
+      }
+
+      .btn-header {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.26);
+      }
+
+      .btn-header:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+
+      .btn-header-accent {
+        background: #10b981;
+        color: #06281e;
+        border-color: #10b981;
+      }
+
+      .btn-header-accent:hover {
+        background: #34d399;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+        width: 100%;
+        padding: 0.72rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+
+      .btn-sm {
+        padding: 0.34rem 0.56rem;
+        font-size: 0.73rem;
+        border-radius: 6px;
+      }
+
+      .btn-danger-soft {
+        background: var(--red-bg);
+        color: var(--red);
+        border-color: var(--red-border);
+      }
+
+      .btn-success-soft {
+        background: var(--green-bg);
+        color: var(--green);
+        border-color: var(--green-border);
+      }
+
+      .btn-warn-soft {
+        background: var(--amber-bg);
+        color: var(--amber);
+        border-color: var(--amber-border);
+      }
+
+      /* Cards & Grids */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1rem;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .card-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        margin-bottom: 0.85rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      @media (min-width: 640px) {
+        .card-header {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .card-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .card-subtitle {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 960px) {
+        .grid-2 {
+          grid-template-columns: 400px 1fr;
+          align-items: start;
+        }
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 540px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.9rem;
+        box-shadow: var(--shadow);
+        border-left: 4px solid var(--primary);
+        min-width: 0;
+      }
+
+      .kpi-card.green {
+        border-left-color: var(--green);
+      }
+      .kpi-card.amber {
+        border-left-color: var(--amber);
+      }
+      .kpi-card.blue {
+        border-left-color: var(--blue);
+      }
+
+      .kpi-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--text-secondary);
+      }
+
+      .kpi-value {
+        font-size: 1.28rem;
+        font-weight: 800;
+        margin: 0.25rem 0;
+        word-break: break-word;
+      }
+
+      .kpi-foot {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      /* Form Controls */
+      .form-group {
+        margin-bottom: 0.72rem;
+        min-width: 0;
+      }
+
+      label {
+        display: block;
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.25rem;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        max-width: 100%;
+        padding: 0.54rem 0.68rem;
+        font-size: 0.88rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--text-primary);
+        min-width: 0;
+        font-family: inherit;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 58px;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.14);
+      }
+
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+
+      @media (min-width: 440px) {
+        .form-row-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      /* Checklist de Insumos */
+      .checklist-box {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 640px) {
+        .checklist-box {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .check-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.6rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--bg-subtle);
+        font-size: 0.82rem;
+        min-width: 0;
+      }
+
+      .check-left {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+
+      .check-left input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--primary);
+        flex-shrink: 0;
+      }
+
+      .check-label.done {
+        text-decoration: line-through;
+        color: var(--text-muted);
+      }
+
+      /* Filter Bar */
+      .filter-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        margin-bottom: 0.85rem;
+      }
+
+      @media (min-width: 640px) {
+        .filter-bar {
+          grid-template-columns: 1fr 1.4fr;
+        }
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-block;
+        padding: 0.16rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.71rem;
+        font-weight: 700;
+      }
+
+      .badge-todo {
+        background: var(--amber-bg);
+        color: var(--amber);
+      }
+      .badge-prod {
+        background: var(--blue-bg);
+        color: var(--blue);
+      }
+      .badge-done {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+
+      /* Responsive Table -> Mobile Cards (< 768px) */
+      .table-wrap {
+        width: 100%;
+        min-width: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      @media (max-width: 767px) {
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody tr {
+          background: var(--bg-subtle);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 0.7rem;
+          margin-bottom: 0.65rem;
+        }
+
+        tbody td {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.28rem 0;
+          border-bottom: 1px dashed #e2e8f0;
+          font-size: 0.82rem;
+          text-align: right;
+        }
+
+        tbody td:last-child {
+          border-bottom: none;
+          padding-top: 0.45rem;
+          justify-content: flex-end;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          font-weight: 600;
+          color: var(--text-muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+      }
+
+      @media (min-width: 768px) {
+        th {
+          text-align: left;
+          font-size: 0.72rem;
+          text-transform: uppercase;
+          color: var(--text-muted);
+          padding: 0.6rem 0.5rem;
+          border-bottom: 2px solid var(--border);
+        }
+
+        td {
+          padding: 0.6rem 0.5rem;
+          font-size: 0.82rem;
+          border-bottom: 1px solid var(--border);
+          vertical-align: middle;
+        }
+
+        tbody tr:hover {
+          background: var(--bg-subtle);
+        }
+      }
+
+      .text-green {
+        color: var(--green);
+        font-weight: 700;
+      }
+      .text-amber {
+        color: var(--amber);
+        font-weight: 700;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 1.5rem 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+        }
+        header {
+          background: #451a03 !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .card,
+        .kpi-card,
+        .check-row {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-inner">
+        <div>
+          <span class="header-badge"
+            >Solução para Confeitaria, Marmitaria, Pet & Encomendas • 100%
+            Offline</span
+          >
+          <h1>Gestor de Encomendas, Produção & Entregas</h1>
+          <p>
+            Fila por Data e Hora de Entrega, Controle de Sinal vs. Saldo a
+            Receber e Checklist de Insumos
+          </p>
+        </div>
+        <div class="header-actions no-print">
+          <button type="button" class="btn btn-header-accent" id="btnLoadDemo">
+            Carregar Exemplo
+          </button>
+          <button type="button" class="btn btn-header" onclick="window.print()">
+            Imprimir / PDF
+          </button>
+          <button type="button" class="btn btn-header" id="btnExportJson">
+            Backup JSON
+          </button>
+          <label class="btn btn-header" style="margin: 0; cursor: pointer">
+            Restaurar JSON
+            <input
+              type="file"
+              id="inputImportJson"
+              accept=".json"
+              style="display: none"
+            />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi-card amber">
+          <div class="kpi-label">Encomendas Abertas / Produção</div>
+          <div class="kpi-value text-amber" id="kpiOpenCount">0 pedido(s)</div>
+          <div class="kpi-foot" id="kpiOpenValue">
+            Valor total em fila: R$ 0,00
+          </div>
+        </div>
+
+        <div class="kpi-card green">
+          <div class="kpi-label">Recebido (Sinais + Entregues)</div>
+          <div class="kpi-value text-green" id="kpiReceived">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiPendingBalance">
+            Saldo a receber na entrega: R$ 0,00
+          </div>
+        </div>
+
+        <div class="kpi-card blue">
+          <div class="kpi-label">Entregas Concluídas</div>
+          <div class="kpi-value" id="kpiDeliveredCount">0 pedido(s)</div>
+          <div class="kpi-foot" id="kpiDeliveredValue">
+            Faturado entregue: R$ 0,00
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Checklist de Insumos</div>
+          <div class="kpi-value" id="kpiSupplyPct">0%</div>
+          <div class="kpi-foot" id="kpiSupplySub">
+            0 de 0 item(ns) conferido(s)
+          </div>
+        </div>
+      </section>
+
+      <!-- Checklist Rápido de Insumos do Dia -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Checklist de Insumos & Preparo</h2>
+            <p class="card-subtitle">
+              Marque os insumos já separados ou comprados para evitar falta
+              durante a produção
+            </p>
+          </div>
+        </div>
+
+        <div class="form-row-2 no-print" style="margin-bottom: 0.75rem">
+          <div class="form-group" style="margin-bottom: 0">
+            <input
+              type="text"
+              id="supplyInput"
+              placeholder="Novo insumo (ex.: Embalagens, Chocolate, Proteína)..."
+            />
+          </div>
+          <div style="display: flex; gap: 0.4rem">
+            <button
+              type="button"
+              class="btn btn-outline"
+              style="width: 100%"
+              id="btnAddSupply"
+            >
+              + Adicionar Insumo
+            </button>
+          </div>
+        </div>
+
+        <div class="checklist-box" id="supplyChecklist"></div>
+      </section>
+
+      <div class="grid-2">
+        <!-- Formulário de Encomenda -->
+        <section class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">1. Nova Encomenda</h2>
+              <p class="card-subtitle">
+                Registre cliente, data/hora de entrega, sinal e saldo
+              </p>
+            </div>
+          </div>
+
+          <form id="orderForm">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="odClient">Cliente *</label>
+                <input
+                  type="text"
+                  id="odClient"
+                  required
+                  placeholder="Ex.: Ana Paula, Empresa Sul..."
+                />
+              </div>
+              <div class="form-group">
+                <label for="odMode">Retirada ou Entrega</label>
+                <select id="odMode">
+                  <option value="Entrega">Entrega</option>
+                  <option value="Retirada">Retirada no Local</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="odItems">Itens / Descrição da Encomenda *</label>
+              <textarea
+                id="odItems"
+                required
+                placeholder="Ex.: 2 bolos de 2kg, 80 docinhos, 15 marmitas fit..."
+              ></textarea>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="odDate">Data de Entrega *</label>
+                <input type="date" id="odDate" required />
+              </div>
+              <div class="form-group">
+                <label for="odTime">Horário *</label>
+                <input type="time" id="odTime" value="14:00" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="odTotal">Valor Total (R$) *</label>
+                <input type="text" id="odTotal" required placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label for="odDeposit">Sinal / Entrada Pago (R$)</label>
+                <input type="text" id="odDeposit" placeholder="0,00" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="odStage">Etapa Inicial</label>
+              <select id="odStage">
+                <option value="a_fazer">A Fazer</option>
+                <option value="producao">Em Produção</option>
+                <option value="entregue">Pronto / Entregue</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              + Registrar Encomenda
+            </button>
+          </form>
+        </section>
+
+        <!-- Coluna Direita: Fila de Encomendas -->
+        <section class="card" style="min-width: 0">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">
+                2. Fila de Produção & Entregas (Ordenada por Data/Hora)
+              </h2>
+              <p class="card-subtitle">
+                Avance etapas de produção ou quite o saldo na entrega com 1
+                clique
+              </p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-outline btn-sm no-print"
+              id="btnClearOrders"
+            >
+              Limpar Pedidos
+            </button>
+          </div>
+
+          <div class="filter-bar no-print">
+            <select id="filterStage">
+              <option value="all">Todas as Etapas</option>
+              <option value="a_fazer">A Fazer</option>
+              <option value="producao">Em Produção</option>
+              <option value="entregue">Pronto / Entregue</option>
+            </select>
+            <input
+              type="text"
+              id="filterSearch"
+              placeholder="Buscar cliente ou item..."
+            />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Entrega</th>
+                  <th>Cliente & Itens</th>
+                  <th>Total / Saldo</th>
+                  <th>Etapa</th>
+                  <th class="no-print">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const ORDERS_KEY = "freela_mvp_encomendas_pedidos_v1";
+        const SUPPLIES_KEY = "freela_mvp_encomendas_insumos_v1";
+
+        let orders = [];
+        let supplies = [];
+
+        const elForm = document.getElementById("orderForm");
+        const elClient = document.getElementById("odClient");
+        const elMode = document.getElementById("odMode");
+        const elItems = document.getElementById("odItems");
+        const elDate = document.getElementById("odDate");
+        const elTime = document.getElementById("odTime");
+        const elTotal = document.getElementById("odTotal");
+        const elDeposit = document.getElementById("odDeposit");
+        const elStage = document.getElementById("odStage");
+
+        const elSupplyInput = document.getElementById("supplyInput");
+        const elFilterStage = document.getElementById("filterStage");
+        const elFilterSearch = document.getElementById("filterSearch");
+
+        function formatBRL(v) {
+          return Number(v || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        }
+
+        function parseBRL(str) {
+          if (typeof str === "number") return str;
+          const clean = String(str || "")
+            .replace(/[^\d,-]/g, "")
+            .replace(/\./g, "")
+            .replace(",", ".");
+          const n = parseFloat(clean);
+          return isNaN(n) ? 0 : n;
+        }
+
+        function maskCurrency(input) {
+          input.addEventListener("input", () => {
+            const digits = input.value.replace(/\D/g, "");
+            if (!digits) {
+              input.value = "";
+              return;
+            }
+            const num = parseInt(digits, 10) / 100;
+            input.value = num.toLocaleString("pt-BR", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+          });
+        }
+
+        function todayISO(offsetDays = 0) {
+          const d = new Date();
+          d.setDate(d.getDate() + offsetDays);
+          return d.toISOString().split("T")[0];
+        }
+
+        function formatDateBR(iso) {
+          if (!iso) return "-";
+          const [y, m, d] = iso.split("-");
+          return `${d}/${m}/${y}`;
+        }
+
+        function saveData() {
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+          localStorage.setItem(SUPPLIES_KEY, JSON.stringify(supplies));
+        }
+
+        function loadData() {
+          try {
+            const rawOrders = JSON.parse(localStorage.getItem(ORDERS_KEY));
+            if (Array.isArray(rawOrders)) orders = rawOrders;
+            const rawSupplies = JSON.parse(localStorage.getItem(SUPPLIES_KEY));
+            if (Array.isArray(rawSupplies)) supplies = rawSupplies;
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+
+        function renderAll() {
+          const openList = orders.filter((o) => o.stage !== "entregue");
+          const doneList = orders.filter((o) => o.stage === "entregue");
+
+          const openValue = openList.reduce(
+            (s, o) => s + (Number(o.total) || 0),
+            0,
+          );
+          const doneValue = doneList.reduce(
+            (s, o) => s + (Number(o.total) || 0),
+            0,
+          );
+
+          let totalReceived = 0;
+          let totalBalance = 0;
+
+          orders.forEach((o) => {
+            const tot = Math.max(0, Number(o.total) || 0);
+            const dep = Math.min(Math.max(0, Number(o.deposit) || 0), tot);
+            const rec = o.stage === "entregue" ? tot : dep;
+            const bal = Math.max(0, tot - rec);
+            totalReceived += rec;
+            totalBalance += bal;
+          });
+
+          const supChecked = supplies.filter((s) => s.done).length;
+          const supPct =
+            supplies.length > 0
+              ? Math.round((supChecked / supplies.length) * 100)
+              : 0;
+
+          document.getElementById("kpiOpenCount").textContent =
+            `${openList.length} pedido(s)`;
+          document.getElementById("kpiOpenValue").textContent =
+            `Em produção/fila: ${formatBRL(openValue)}`;
+
+          document.getElementById("kpiReceived").textContent =
+            formatBRL(totalReceived);
+          document.getElementById("kpiPendingBalance").textContent =
+            `A receber: ${formatBRL(totalBalance)}`;
+
+          document.getElementById("kpiDeliveredCount").textContent =
+            `${doneList.length} pedido(s)`;
+          document.getElementById("kpiDeliveredValue").textContent =
+            `Entregue: ${formatBRL(doneValue)}`;
+
+          document.getElementById("kpiSupplyPct").textContent = `${supPct}%`;
+          document.getElementById("kpiSupplySub").textContent =
+            `${supChecked} de ${supplies.length} insumo(s) ok`;
+
+          // Checklist de Insumos
+          const supBox = document.getElementById("supplyChecklist");
+          if (supplies.length === 0) {
+            supBox.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:0.65rem;">Nenhum insumo cadastrado no checklist.</div>`;
+          } else {
+            supBox.innerHTML = supplies
+              .map(
+                (s) => `
+            <div class="check-row">
+              <label class="check-left" style="margin:0;cursor:pointer;">
+                <input type="checkbox" ${s.done ? "checked" : ""} onchange="window.__toggleSupply('${s.id}')" />
+                <span class="check-label ${s.done ? "done" : ""}">${s.name}</span>
+              </label>
+              <button type="button" class="btn btn-sm btn-danger-soft no-print" onclick="window.__deleteSupply('${s.id}')">×</button>
+            </div>
+          `,
+              )
+              .join("");
+          }
+
+          // Tabela ordenadapor data e hora de entrega
+          const fStage = elFilterStage.value;
+          const fQuery = elFilterSearch.value.trim().toLowerCase();
+
+          const filtered = orders
+            .filter((o) => fStage === "all" || o.stage === fStage)
+            .filter(
+              (o) =>
+                !fQuery ||
+                o.client.toLowerCase().includes(fQuery) ||
+                o.items.toLowerCase().includes(fQuery),
+            )
+            .sort((a, b) =>
+              `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`),
+            );
+
+          const tbody = document.getElementById("ordersTableBody");
+          if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Nenhuma encomenda encontrada.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = filtered
+            .map((o) => {
+              const tot = Math.max(0, Number(o.total) || 0);
+              const dep = Math.min(Math.max(0, Number(o.deposit) || 0), tot);
+              const rec = o.stage === "entregue" ? tot : dep;
+              const bal = Math.max(0, tot - rec);
+
+              const stageBadge =
+                o.stage === "entregue"
+                  ? '<span class="badge badge-done">Entregue</span>'
+                  : o.stage === "producao"
+                    ? '<span class="badge badge-prod">Em Produção</span>'
+                    : '<span class="badge badge-todo">A Fazer</span>';
+
+              const stageBtn =
+                o.stage === "a_fazer"
+                  ? `<button type="button" class="btn btn-sm btn-warn-soft" onclick="window.__setStage('${o.id}', 'producao')">Produzir</button>`
+                  : o.stage === "producao"
+                    ? `<button type="button" class="btn btn-sm btn-success-soft" onclick="window.__setStage('${o.id}', 'entregue')">Entregar</button>`
+                    : "";
+
+              return `
+            <tr>
+              <td data-label="Entrega">
+                <strong>${formatDateBR(o.date)}</strong><br/>
+                <span style="font-size:0.75rem;color:var(--text-muted);">${o.time} • ${o.mode}</span>
+              </td>
+              <td data-label="Cliente & Itens">
+                <strong>${o.client}</strong><br/>
+                <span style="font-size:0.78rem;color:var(--text-secondary);">${o.items}</span>
+              </td>
+              <td data-label="Total / Saldo">
+                <strong>${formatBRL(tot)}</strong><br/>
+                <span style="font-size:0.74rem;color:${bal > 0 ? "var(--amber)" : "var(--green)"};">
+                  ${bal > 0 ? "Saldo: " + formatBRL(bal) : "Quitado"}
+                </span>
+              </td>
+              <td data-label="Etapa">${stageBadge}</td>
+              <td data-label="Ações" class="no-print">
+                <div style="display:flex;flex-wrap:wrap;gap:0.28rem;justify-content:flex-end;">
+                  ${stageBtn}
+                  <button type="button" class="btn btn-sm btn-danger-soft" onclick="window.__deleteOrder('${o.id}')">Excluir</button>
+                </div>
+              </td>
+            </tr>
+          `;
+            })
+            .join("");
+        }
+
+        window.__setStage = function (id, stage) {
+          const ord = orders.find((o) => o.id === id);
+          if (ord) {
+            ord.stage = stage;
+            saveData();
+            renderAll();
+          }
+        };
+
+        window.__deleteOrder = function (id) {
+          orders = orders.filter((o) => o.id !== id);
+          saveData();
+          renderAll();
+        };
+
+        window.__toggleSupply = function (id) {
+          const item = supplies.find((s) => s.id === id);
+          if (item) {
+            item.done = !item.done;
+            saveData();
+            renderAll();
+          }
+        };
+
+        window.__deleteSupply = function (id) {
+          supplies = supplies.filter((s) => s.id !== id);
+          saveData();
+          renderAll();
+        };
+
+        document
+          .getElementById("btnAddSupply")
+          .addEventListener("click", () => {
+            const name = elSupplyInput.value.trim();
+            if (!name) return;
+            supplies.push({
+              id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              name,
+              done: false,
+            });
+            elSupplyInput.value = "";
+            saveData();
+            renderAll();
+          });
+
+        elSupplyInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            document.getElementById("btnAddSupply").click();
+          }
+        });
+
+        elForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const total = parseBRL(elTotal.value);
+          if (!elClient.value.trim() || !elItems.value.trim() || total <= 0) {
+            alert(
+              "Preencha cliente, itens da encomenda e valor total válidos.",
+            );
+            return;
+          }
+
+          orders.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            client: elClient.value.trim(),
+            mode: elMode.value,
+            items: elItems.value.trim(),
+            date: elDate.value || todayISO(0),
+            time: elTime.value || "14:00",
+            total,
+            deposit: Math.min(parseBRL(elDeposit.value), total),
+            stage: elStage.value,
+          });
+
+          saveData();
+          renderAll();
+          elForm.reset();
+          elDate.value = todayISO(1);
+          elTime.value = "14:00";
+        });
+
+        elFilterStage.addEventListener("change", renderAll);
+        elFilterSearch.addEventListener("input", renderAll);
+
+        document.getElementById("btnLoadDemo").addEventListener("click", () => {
+          orders = [
+            {
+              id: "od1",
+              client: "Ana Paula Ferreira",
+              mode: "Entrega",
+              items: "Bolo decorado 2,5kg + 60 brigadeiros gourmet",
+              date: todayISO(0),
+              time: "16:30",
+              total: 290,
+              deposit: 145,
+              stage: "producao",
+            },
+            {
+              id: "od2",
+              client: "Construtora Horizonte",
+              mode: "Entrega",
+              items: "25 marmitas executivas (frango grelhado + legumes)",
+              date: todayISO(1),
+              time: "11:45",
+              total: 550,
+              deposit: 200,
+              stage: "a_fazer",
+            },
+            {
+              id: "od3",
+              client: "Lucas Mendes",
+              mode: "Retirada",
+              items: "Kit festa aniversário (100 salgados + torta)",
+              date: todayISO(-1),
+              time: "15:00",
+              total: 380,
+              deposit: 190,
+              stage: "entregue",
+            },
+          ];
+          supplies = [
+            { id: "sp1", name: "Caixas e embalagens para entrega", done: true },
+            {
+              id: "sp2",
+              name: "Chocolate meio amargo e leite condensado",
+              done: true,
+            },
+            {
+              id: "sp3",
+              name: "Proteínas e embalagens térmicas marmita",
+              done: false,
+            },
+            {
+              id: "sp4",
+              name: "Etiquetas de identificação dos pedidos",
+              done: false,
+            },
+          ];
+          saveData();
+          renderAll();
+        });
+
+        document
+          .getElementById("btnClearOrders")
+          .addEventListener("click", () => {
+            if (confirm("Deseja apagar todas as encomendas?")) {
+              orders = [];
+              saveData();
+              renderAll();
+            }
+          });
+
+        document
+          .getElementById("btnExportJson")
+          .addEventListener("click", () => {
+            const blob = new Blob(
+              [JSON.stringify({ orders, supplies }, null, 2)],
+              { type: "application/json" },
+            );
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `encomendas-producao-${todayISO(0)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+
+        document
+          .getElementById("inputImportJson")
+          .addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              try {
+                const data = JSON.parse(ev.target.result);
+                if (Array.isArray(data.orders)) orders = data.orders;
+                if (Array.isArray(data.supplies)) supplies = data.supplies;
+                saveData();
+                renderAll();
+              } catch {
+                alert("Arquivo JSON inválido.");
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = "";
+          });
+
+        maskCurrency(elTotal);
+        maskCurrency(elDeposit);
+        elDate.value = todayISO(1);
+        loadData();
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>

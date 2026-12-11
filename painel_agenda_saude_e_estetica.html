@@ -1,0 +1,1435 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Painel de Agenda, Retornos, Pacotes e Comissões — Saúde & Estética
+    </title>
+    <style>
+      :root {
+        --bg-page: #f1f5f9;
+        --bg-card: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #0f766e;
+        --primary-hover: #0d9488;
+        --primary-soft: #f0fdfa;
+        --green: #047857;
+        --green-bg: #ecfdf5;
+        --green-border: #a7f3d0;
+        --red: #b91c1c;
+        --red-bg: #fef2f2;
+        --red-border: #fecaca;
+        --amber: #b45309;
+        --amber-bg: #fffbeb;
+        --amber-border: #fde68a;
+        --blue: #1d4ed8;
+        --blue-bg: #eff6ff;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        padding-bottom: 2.5rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 0.85rem;
+        min-width: 0;
+      }
+
+      /* Header */
+      header {
+        background: linear-gradient(135deg, #042f2e 0%, #0f766e 100%);
+        color: #ffffff;
+        padding: 1.15rem 0;
+        margin-bottom: 1.1rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+      }
+
+      .header-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        min-width: 0;
+      }
+
+      .header-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        color: #ccfbf1;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        margin-bottom: 0.35rem;
+        max-width: 100%;
+      }
+
+      header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.25;
+        word-wrap: break-word;
+      }
+
+      header p {
+        font-size: 0.82rem;
+        color: #ccfbf1;
+        margin-top: 0.2rem;
+      }
+
+      .header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .header-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+        header h1 {
+          font-size: 1.45rem;
+        }
+        .header-actions {
+          display: flex;
+          flex-wrap: wrap;
+          width: auto;
+          justify-content: flex-end;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.56rem 0.78rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.25;
+        min-width: 0;
+      }
+
+      .btn-header {
+        background: rgba(255, 255, 255, 0.13);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+
+      .btn-header:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .btn-header-accent {
+        background: #34d399;
+        color: #042f2e;
+        border-color: #34d399;
+      }
+
+      .btn-header-accent:hover {
+        background: #6ee7b7;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+        width: 100%;
+        padding: 0.72rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .btn-primary:hover {
+        background: var(--primary-hover);
+      }
+
+      .btn-outline {
+        background: #ffffff;
+        color: var(--text-primary);
+        border-color: var(--border);
+      }
+
+      .btn-outline:hover {
+        background: var(--bg-subtle);
+      }
+
+      .btn-sm {
+        padding: 0.34rem 0.55rem;
+        font-size: 0.73rem;
+        border-radius: 6px;
+      }
+
+      .btn-danger-soft {
+        background: var(--red-bg);
+        color: var(--red);
+        border-color: var(--red-border);
+      }
+
+      .btn-success-soft {
+        background: var(--green-bg);
+        color: var(--green);
+        border-color: var(--green-border);
+      }
+
+      .btn-warn-soft {
+        background: var(--amber-bg);
+        color: var(--amber);
+        border-color: var(--amber-border);
+      }
+
+      /* Cards & Grids */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem;
+        box-shadow: var(--shadow);
+        margin-bottom: 1rem;
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .card-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        margin-bottom: 0.85rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      @media (min-width: 640px) {
+        .card-header {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .card-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .card-subtitle {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 960px) {
+        .grid-2 {
+          grid-template-columns: 390px 1fr;
+          align-items: start;
+        }
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 540px) {
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .kpi-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.9rem;
+        box-shadow: var(--shadow);
+        border-left: 4px solid var(--primary);
+        min-width: 0;
+      }
+
+      .kpi-card.green {
+        border-left-color: var(--green);
+      }
+      .kpi-card.amber {
+        border-left-color: var(--amber);
+      }
+      .kpi-card.blue {
+        border-left-color: var(--blue);
+      }
+
+      .kpi-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: var(--text-secondary);
+      }
+
+      .kpi-value {
+        font-size: 1.28rem;
+        font-weight: 800;
+        margin: 0.25rem 0;
+        word-break: break-word;
+      }
+
+      .kpi-foot {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      /* Form Controls */
+      .form-group {
+        margin-bottom: 0.74rem;
+        min-width: 0;
+      }
+
+      label {
+        display: block;
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.25rem;
+      }
+
+      input,
+      select {
+        width: 100%;
+        max-width: 100%;
+        padding: 0.54rem 0.68rem;
+        font-size: 0.88rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--text-primary);
+        min-width: 0;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      }
+
+      .form-row-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+
+      @media (min-width: 440px) {
+        .form-row-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      /* Return Radar Cards */
+      .radar-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 640px) {
+        .radar-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .radar-item {
+        background: var(--amber-bg);
+        border: 1px solid var(--amber-border);
+        border-radius: 10px;
+        padding: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        min-width: 0;
+      }
+
+      .radar-item.due-now {
+        background: var(--red-bg);
+        border-color: var(--red-border);
+      }
+
+      .radar-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      /* Commission Pills */
+      .prof-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+        margin-bottom: 0.85rem;
+      }
+
+      @media (min-width: 640px) {
+        .prof-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .prof-box {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.75rem;
+        min-width: 0;
+      }
+
+      .prof-box h4 {
+        font-size: 0.84rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+      }
+
+      .prof-line {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.15rem;
+      }
+
+      /* Filter Bar */
+      .filter-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.55rem;
+        margin-bottom: 0.85rem;
+      }
+
+      @media (min-width: 640px) {
+        .filter-bar {
+          grid-template-columns: 1fr 1fr 1.3fr;
+        }
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-block;
+        padding: 0.16rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.71rem;
+        font-weight: 700;
+      }
+
+      .badge-sched {
+        background: var(--blue-bg);
+        color: var(--blue);
+      }
+      .badge-done {
+        background: var(--green-bg);
+        color: var(--green);
+      }
+      .badge-miss {
+        background: var(--red-bg);
+        color: var(--red);
+      }
+      .badge-ret {
+        background: var(--amber-bg);
+        color: var(--amber);
+      }
+
+      /* Responsive Table -> Mobile Cards (< 768px) */
+      .table-wrap {
+        width: 100%;
+        min-width: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      @media (max-width: 767px) {
+        table,
+        thead,
+        tbody,
+        th,
+        td,
+        tr {
+          display: block;
+          width: 100%;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tbody tr {
+          background: var(--bg-subtle);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 0.7rem;
+          margin-bottom: 0.65rem;
+        }
+
+        tbody td {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.28rem 0;
+          border-bottom: 1px dashed #e2e8f0;
+          font-size: 0.82rem;
+          text-align: right;
+        }
+
+        tbody td:last-child {
+          border-bottom: none;
+          padding-top: 0.45rem;
+          justify-content: flex-end;
+        }
+
+        tbody td::before {
+          content: attr(data-label);
+          font-weight: 600;
+          color: var(--text-muted);
+          text-align: left;
+          flex-shrink: 0;
+        }
+      }
+
+      @media (min-width: 768px) {
+        th {
+          text-align: left;
+          font-size: 0.72rem;
+          text-transform: uppercase;
+          color: var(--text-muted);
+          padding: 0.6rem 0.5rem;
+          border-bottom: 2px solid var(--border);
+        }
+
+        td {
+          padding: 0.6rem 0.5rem;
+          font-size: 0.82rem;
+          border-bottom: 1px solid var(--border);
+          vertical-align: middle;
+        }
+
+        tbody tr:hover {
+          background: var(--bg-subtle);
+        }
+      }
+
+      .text-green {
+        color: var(--green);
+        font-weight: 700;
+      }
+      .text-red {
+        color: var(--red);
+        font-weight: 700;
+      }
+      .text-amber {
+        color: var(--amber);
+        font-weight: 700;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 1.4rem 0.75rem;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+        }
+        header {
+          background: #042f2e !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .card,
+        .kpi-card,
+        .radar-item,
+        .prof-box {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container header-inner">
+        <div>
+          <span class="header-badge"
+            >Solução para Saúde, Estética, Terapia & Beleza • 100% Offline</span
+          >
+          <h1>Painel de Agenda, Retornos, Pacotes & Comissões</h1>
+          <p>
+            Controle de Atendimentos, Radar de Retorno de Pacientes/Clientes,
+            Saldo de Sessões e Repasse por Profissional
+          </p>
+        </div>
+        <div class="header-actions no-print">
+          <button type="button" class="btn btn-header-accent" id="btnLoadDemo">
+            Carregar Exemplo
+          </button>
+          <button type="button" class="btn btn-header" onclick="window.print()">
+            Imprimir / PDF
+          </button>
+          <button type="button" class="btn btn-header" id="btnExportJson">
+            Backup JSON
+          </button>
+          <label class="btn btn-header" style="margin: 0; cursor: pointer">
+            Restaurar JSON
+            <input
+              type="file"
+              id="inputImportJson"
+              accept=".json"
+              style="display: none"
+            />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Receita Realizada (Concluídos)</div>
+          <div class="kpi-value text-green" id="kpiDoneRev">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiDoneCount">
+            0 atendimento(s) concluído(s)
+          </div>
+        </div>
+
+        <div class="kpi-card blue">
+          <div class="kpi-label">Agenda Confirmada (A Realizar)</div>
+          <div class="kpi-value" id="kpiSchedRev">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiSchedCount">
+            0 horário(s) agendado(s)
+          </div>
+        </div>
+
+        <div class="kpi-card amber">
+          <div class="kpi-label">Retornos Previstos (Próximos 15d)</div>
+          <div class="kpi-value text-amber" id="kpiReturnCount">
+            0 cliente(s)
+          </div>
+          <div class="kpi-foot" id="kpiReturnSub">
+            Pacientes/clientes no prazo de manutenção
+          </div>
+        </div>
+
+        <div class="kpi-card green">
+          <div class="kpi-label">Líquido Clínica (Após Repasse/Insumos)</div>
+          <div class="kpi-value text-green" id="kpiClinicNet">R$ 0,00</div>
+          <div class="kpi-foot" id="kpiCommissionTotal">
+            Repasses/Comissões: R$ 0,00
+          </div>
+        </div>
+      </section>
+
+      <!-- Radar de Retornos e Manutenções -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              Radar de Retorno & Fidelização (Manutenção Preventiva / Estética)
+            </h2>
+            <p class="card-subtitle">
+              Clientes que atingiram ou estão próximos da data ideal de retorno
+              — clique em "Reagendar" para gerar novo horário
+            </p>
+          </div>
+        </div>
+        <div class="radar-grid" id="returnRadarGrid"></div>
+      </section>
+
+      <div class="grid-2">
+        <!-- Formulário de Agendamento -->
+        <section class="card no-print">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">1. Novo Agendamento / Atendimento</h2>
+              <p class="card-subtitle">
+                Registre horário, pacote de sessões, insumos e comissão
+              </p>
+            </div>
+          </div>
+
+          <form id="apptForm">
+            <div class="form-group">
+              <label for="apClient">Paciente / Cliente *</label>
+              <input
+                type="text"
+                id="apClient"
+                required
+                placeholder="Ex.: Mariana Souza, Carlos Lima..."
+              />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="apService">Procedimento / Consulta *</label>
+                <input
+                  type="text"
+                  id="apService"
+                  required
+                  placeholder="Ex.: Limpeza de Pele, Fisioterapia..."
+                />
+              </div>
+              <div class="form-group">
+                <label for="apProfessional">Profissional *</label>
+                <input
+                  type="text"
+                  id="apProfessional"
+                  required
+                  placeholder="Ex.: Dra. Beatriz, Camila..."
+                />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="apDate">Data *</label>
+                <input type="date" id="apDate" required />
+              </div>
+              <div class="form-group">
+                <label for="apTime">Horário *</label>
+                <input type="time" id="apTime" value="09:00" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="apPrice">Valor da Sessão (R$) *</label>
+                <input type="text" id="apPrice" required placeholder="0,00" />
+              </div>
+              <div class="form-group">
+                <label for="apMaterialCost">Custo Insumos/Material (R$)</label>
+                <input type="text" id="apMaterialCost" placeholder="0,00" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="apCommPct">Comissão Profissional (%)</label>
+                <input
+                  type="number"
+                  id="apCommPct"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="40"
+                />
+              </div>
+              <div class="form-group">
+                <label for="apReturnDays">Retorno Ideal em (dias)</label>
+                <select id="apReturnDays">
+                  <option value="0">Sem retorno programado</option>
+                  <option value="15">15 dias (Revisão)</option>
+                  <option value="30" selected>
+                    30 dias (Manutenção Mensal)
+                  </option>
+                  <option value="45">45 dias</option>
+                  <option value="60">60 dias</option>
+                  <option value="90">90 dias (Trimestral)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="apSessionInfo">Sessão / Pacote (opcional)</label>
+                <input
+                  type="text"
+                  id="apSessionInfo"
+                  placeholder="Ex.: Avulsa ou Sessão 2/6"
+                />
+              </div>
+              <div class="form-group">
+                <label for="apStatus">Status Inicial</label>
+                <select id="apStatus">
+                  <option value="agendado">Agendado (Confirmado)</option>
+                  <option value="concluido">Concluído (Realizado)</option>
+                  <option value="falta">Faltou / Cancelado</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+              + Salvar na Agenda
+            </button>
+          </form>
+        </section>
+
+        <!-- Coluna Direita: Fechamento de Comissões + Lista de Agenda -->
+        <div style="min-width: 0">
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">
+                  2. Fechamento de Repasses & Comissões por Profissional
+                </h2>
+                <p class="card-subtitle">
+                  Apurado automaticamente sobre os atendimentos marcados como
+                  "Concluído"
+                </p>
+              </div>
+            </div>
+            <div class="prof-grid" id="profSummaryGrid"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">
+                  3. Agenda Diária & Histórico de Atendimentos
+                </h2>
+                <p class="card-subtitle">
+                  Conclua atendimentos com 1 clique para atualizar faturamento,
+                  comissão e radar de retorno
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-outline btn-sm no-print"
+                id="btnClearAll"
+              >
+                Limpar Agenda
+              </button>
+            </div>
+
+            <div class="filter-bar no-print">
+              <select id="filterStatus">
+                <option value="all">Todos os Status</option>
+                <option value="agendado">Somente Agendados</option>
+                <option value="concluido">Somente Concluídos</option>
+                <option value="falta">Faltas / Cancelados</option>
+              </select>
+              <select id="filterProf">
+                <option value="all">Todos os Profissionais</option>
+              </select>
+              <input
+                type="text"
+                id="filterSearch"
+                placeholder="Buscar paciente ou procedimento..."
+              />
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data / Hora</th>
+                    <th>Paciente & Procedimento</th>
+                    <th>Profissional</th>
+                    <th>Valor / Líq. Clínica</th>
+                    <th>Status / Retorno</th>
+                    <th class="no-print">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="agendaTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = "freela_mvp_agenda_saude_v1";
+        let appointments = [];
+
+        const elForm = document.getElementById("apptForm");
+        const elClient = document.getElementById("apClient");
+        const elService = document.getElementById("apService");
+        const elProfessional = document.getElementById("apProfessional");
+        const elDate = document.getElementById("apDate");
+        const elTime = document.getElementById("apTime");
+        const elPrice = document.getElementById("apPrice");
+        const elMaterialCost = document.getElementById("apMaterialCost");
+        const elCommPct = document.getElementById("apCommPct");
+        const elReturnDays = document.getElementById("apReturnDays");
+        const elSessionInfo = document.getElementById("apSessionInfo");
+        const elStatus = document.getElementById("apStatus");
+
+        const elFilterStatus = document.getElementById("filterStatus");
+        const elFilterProf = document.getElementById("filterProf");
+        const elFilterSearch = document.getElementById("filterSearch");
+
+        function formatBRL(v) {
+          return Number(v || 0).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL",
+          });
+        }
+
+        function parseBRL(str) {
+          if (typeof str === "number") return str;
+          const clean = String(str || "")
+            .replace(/[^\d,-]/g, "")
+            .replace(/\./g, "")
+            .replace(",", ".");
+          const n = parseFloat(clean);
+          return isNaN(n) ? 0 : n;
+        }
+
+        function maskCurrency(input) {
+          input.addEventListener("input", () => {
+            const digits = input.value.replace(/\D/g, "");
+            if (!digits) {
+              input.value = "";
+              return;
+            }
+            const num = parseInt(digits, 10) / 100;
+            input.value = num.toLocaleString("pt-BR", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+          });
+        }
+
+        function todayISO(offsetDays = 0) {
+          const d = new Date();
+          d.setDate(d.getDate() + offsetDays);
+          return d.toISOString().split("T")[0];
+        }
+
+        function addDaysISO(baseISO, days) {
+          const parts = baseISO.split("-").map(Number);
+          const d = new Date(parts[0], parts[1] - 1, parts[2] + days);
+          return d.toISOString().split("T")[0];
+        }
+
+        function diffFromToday(isoDate) {
+          const parts = isoDate.split("-").map(Number);
+          const target = new Date(parts[0], parts[1] - 1, parts[2]);
+          const now = new Date();
+          now.setHours(0, 0, 0, 0);
+          return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+        }
+
+        function formatDateBR(iso) {
+          if (!iso) return "-";
+          const [y, m, d] = iso.split("-");
+          return `${d}/${m}/${y}`;
+        }
+
+        function saveData() {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
+        }
+
+        function loadData() {
+          try {
+            const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (Array.isArray(raw)) appointments = raw;
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+
+        function renderAll() {
+          const done = appointments.filter((a) => a.status === "concluido");
+          const sched = appointments.filter((a) => a.status === "agendado");
+
+          const doneRev = done.reduce((s, a) => s + (Number(a.price) || 0), 0);
+          const schedRev = sched.reduce(
+            (s, a) => s + (Number(a.price) || 0),
+            0,
+          );
+
+          let totalComm = 0;
+          let totalNet = 0;
+          const profMap = {};
+
+          done.forEach((a) => {
+            const price = Number(a.price) || 0;
+            const mat = Number(a.materialCost) || 0;
+            const pct =
+              Math.min(Math.max(Number(a.commPct) || 0, 0), 100) / 100;
+            const baseCalc = Math.max(0, price - mat);
+            const comm = baseCalc * pct;
+            const net = price - mat - comm;
+
+            totalComm += comm;
+            totalNet += net;
+
+            const profName = a.professional || "Profissional";
+            if (!profMap[profName]) {
+              profMap[profName] = {
+                name: profName,
+                count: 0,
+                gross: 0,
+                comm: 0,
+                clinicNet: 0,
+              };
+            }
+            profMap[profName].count += 1;
+            profMap[profName].gross += price;
+            profMap[profName].comm += comm;
+            profMap[profName].clinicNet += net;
+          });
+
+          // Radar de Retornos (atendimentos concluídos com returnDays > 0 e não reagendados)
+          const returnsDue = done
+            .filter((a) => Number(a.returnDays) > 0 && !a.returnScheduled)
+            .map((a) => {
+              const retDate = addDaysISO(a.date, Number(a.returnDays));
+              const daysLeft = diffFromToday(retDate);
+              return { ...a, retDate, daysLeft };
+            })
+            .filter((r) => r.daysLeft <= 15)
+            .sort((a, b) => a.daysLeft - b.daysLeft);
+
+          // KPIs
+          document.getElementById("kpiDoneRev").textContent =
+            formatBRL(doneRev);
+          document.getElementById("kpiDoneCount").textContent =
+            `${done.length} atendimento(s) concluído(s)`;
+
+          document.getElementById("kpiSchedRev").textContent =
+            formatBRL(schedRev);
+          document.getElementById("kpiSchedCount").textContent =
+            `${sched.length} horário(s) confirmado(s)`;
+
+          document.getElementById("kpiReturnCount").textContent =
+            `${returnsDue.length} cliente(s)`;
+          document.getElementById("kpiReturnSub").textContent =
+            returnsDue.length > 0
+              ? "Prontos para contato e reagendamento"
+              : "Nenhum retorno pendente nos próximos 15 dias";
+
+          document.getElementById("kpiClinicNet").textContent =
+            formatBRL(totalNet);
+          document.getElementById("kpiCommissionTotal").textContent =
+            `Repasses Profissionais: ${formatBRL(totalComm)}`;
+
+          // Render Radar
+          const radarEl = document.getElementById("returnRadarGrid");
+          if (returnsDue.length === 0) {
+            radarEl.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:0.75rem;">Nenhum paciente/cliente com retorno vencendo nos próximos 15 dias.</div>`;
+          } else {
+            radarEl.innerHTML = returnsDue
+              .map((r) => {
+                const isOverdue = r.daysLeft <= 0;
+                const badgeText = isOverdue
+                  ? r.daysLeft === 0
+                    ? "Vence Hoje!"
+                    : `Atrasado ${Math.abs(r.daysLeft)}d`
+                  : `Em ${r.daysLeft} dia(s)`;
+                return `
+              <div class="radar-item ${isOverdue ? "due-now" : ""}">
+                <div class="radar-top">
+                  <strong>${r.client}</strong>
+                  <span class="badge ${isOverdue ? "badge-miss" : "badge-ret"}">${badgeText}</span>
+                </div>
+                <div style="font-size:0.79rem;color:var(--text-secondary);">
+                  Último: <strong>${r.service}</strong> (${formatDateBR(r.date)}) • Retorno ideal: <strong>${formatDateBR(r.retDate)}</strong>
+                </div>
+                <div class="no-print" style="margin-top:0.2rem;display:flex;justify-content:flex-end;">
+                  <button type="button" class="btn btn-sm btn-success-soft" onclick="window.__rebookReturn('${r.id}')">+ Reagendar Retorno</button>
+                </div>
+              </div>
+            `;
+              })
+              .join("");
+          }
+
+          // Render Profissionais
+          const profList = Object.values(profMap);
+          const profGrid = document.getElementById("profSummaryGrid");
+          if (profList.length === 0) {
+            profGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:0.75rem;">Conclua atendimentos na agenda para visualizar o cálculo automático de comissões.</div>`;
+          } else {
+            profGrid.innerHTML = profList
+              .map(
+                (p) => `
+            <div class="prof-box">
+              <h4>${p.name} (${p.count} atend.)</h4>
+              <div class="prof-line"><span>Produção Bruta:</span><strong>${formatBRL(p.gross)}</strong></div>
+              <div class="prof-line"><span>Comissão a Pagar:</span><strong class="text-amber">${formatBRL(p.comm)}</strong></div>
+              <div class="prof-line"><span>Líquido Clínica:</span><strong class="text-green">${formatBRL(p.clinicNet)}</strong></div>
+            </div>
+          `,
+              )
+              .join("");
+          }
+
+          // Atualiza select de filtro de profissionais
+          const allProfs = [
+            ...new Set(appointments.map((a) => a.professional).filter(Boolean)),
+          ];
+          const currentProfFilter = elFilterProf.value;
+          elFilterProf.innerHTML =
+            `<option value="all">Todos os Profissionais</option>` +
+            allProfs
+              .map((pr) => `<option value="${pr}">${pr}</option>`)
+              .join("");
+          if (allProfs.includes(currentProfFilter))
+            elFilterProf.value = currentProfFilter;
+
+          // Tabela filtrada
+          const fStatus = elFilterStatus.value;
+          const fProf = elFilterProf.value;
+          const fQuery = elFilterSearch.value.trim().toLowerCase();
+
+          const filtered = appointments
+            .filter((a) => fStatus === "all" || a.status === fStatus)
+            .filter((a) => fProf === "all" || a.professional === fProf)
+            .filter(
+              (a) =>
+                !fQuery ||
+                a.client.toLowerCase().includes(fQuery) ||
+                a.service.toLowerCase().includes(fQuery),
+            )
+            .sort((a, b) =>
+              `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`),
+            );
+
+          const tbody = document.getElementById("agendaTableBody");
+          if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum agendamento encontrado.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = filtered
+            .map((a) => {
+              const price = Number(a.price) || 0;
+              const mat = Number(a.materialCost) || 0;
+              const pct = (Number(a.commPct) || 0) / 100;
+              const comm = Math.max(0, price - mat) * pct;
+              const net = price - mat - comm;
+
+              const statusBadge =
+                a.status === "concluido"
+                  ? '<span class="badge badge-done">Concluído</span>'
+                  : a.status === "falta"
+                    ? '<span class="badge badge-miss">Falta/Canc.</span>'
+                    : '<span class="badge badge-sched">Agendado</span>';
+
+              const retInfo =
+                Number(a.returnDays) > 0
+                  ? `<span style="font-size:0.74rem;color:var(--text-muted);">Retorno: ${a.returnDays}d (${formatDateBR(addDaysISO(a.date, Number(a.returnDays)))})</span>`
+                  : `<span style="font-size:0.74rem;color:var(--text-muted);">Sem retorno</span>`;
+
+              const doneBtn =
+                a.status === "agendado"
+                  ? `<button type="button" class="btn btn-sm btn-success-soft" onclick="window.__setApptStatus('${a.id}', 'concluido')">Concluir</button>
+               <button type="button" class="btn btn-sm btn-warn-soft" onclick="window.__setApptStatus('${a.id}', 'falta')">Falta</button>`
+                  : "";
+
+              return `
+            <tr>
+              <td data-label="Data / Hora">
+                <strong>${formatDateBR(a.date)}</strong><br/>
+                <span style="font-size:0.76rem;color:var(--text-muted);">${a.time}</span>
+              </td>
+              <td data-label="Paciente & Serviço">
+                <strong>${a.client}</strong><br/>
+                <span style="font-size:0.76rem;color:var(--text-secondary);">${a.service} ${a.sessionInfo ? "• " + a.sessionInfo : ""}</span>
+              </td>
+              <td data-label="Profissional">
+                ${a.professional}<br/>
+                <span style="font-size:0.74rem;color:var(--text-muted);">Comissão: ${a.commPct}%</span>
+              </td>
+              <td data-label="Valor / Líq.">
+                <strong>${formatBRL(price)}</strong><br/>
+                <span style="font-size:0.74rem;color:var(--green);">Líq.: ${formatBRL(net)}</span>
+              </td>
+              <td data-label="Status / Retorno">
+                ${statusBadge}<br/>
+                ${retInfo}
+              </td>
+              <td data-label="Ações" class="no-print">
+                <div style="display:flex;flex-wrap:wrap;gap:0.28rem;justify-content:flex-end;">
+                  ${doneBtn}
+                  <button type="button" class="btn btn-sm btn-danger-soft" onclick="window.__deleteAppt('${a.id}')">Excluir</button>
+                </div>
+              </td>
+            </tr>
+          `;
+            })
+            .join("");
+        }
+
+        window.__setApptStatus = function (id, newStatus) {
+          const item = appointments.find((a) => a.id === id);
+          if (item) {
+            item.status = newStatus;
+            saveData();
+            renderAll();
+          }
+        };
+
+        window.__deleteAppt = function (id) {
+          appointments = appointments.filter((a) => a.id !== id);
+          saveData();
+          renderAll();
+        };
+
+        window.__rebookReturn = function (id) {
+          const orig = appointments.find((a) => a.id === id);
+          if (!orig) return;
+          orig.returnScheduled = true;
+          appointments.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            client: orig.client,
+            service: `${orig.service} (Retorno)`,
+            professional: orig.professional,
+            date: todayISO(2),
+            time: orig.time || "10:00",
+            price: orig.price,
+            materialCost: orig.materialCost,
+            commPct: orig.commPct,
+            returnDays: orig.returnDays,
+            sessionInfo: orig.sessionInfo || "Retorno",
+            status: "agendado",
+            returnScheduled: false,
+          });
+          saveData();
+          renderAll();
+        };
+
+        elForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const price = parseBRL(elPrice.value);
+          if (!elClient.value.trim() || !elService.value.trim() || price <= 0) {
+            alert("Preencha paciente, procedimento e valor válidos.");
+            return;
+          }
+
+          appointments.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            client: elClient.value.trim(),
+            service: elService.value.trim(),
+            professional: elProfessional.value.trim() || "Profissional",
+            date: elDate.value || todayISO(0),
+            time: elTime.value || "09:00",
+            price,
+            materialCost: parseBRL(elMaterialCost.value),
+            commPct: Math.min(
+              Math.max(parseFloat(elCommPct.value) || 0, 0),
+              100,
+            ),
+            returnDays: parseInt(elReturnDays.value, 10) || 0,
+            sessionInfo: elSessionInfo.value.trim(),
+            status: elStatus.value,
+            returnScheduled: false,
+          });
+
+          saveData();
+          renderAll();
+          elClient.value = "";
+          elService.value = "";
+          elPrice.value = "";
+          elMaterialCost.value = "";
+          elSessionInfo.value = "";
+        });
+
+        [elFilterStatus, elFilterProf].forEach((el) =>
+          el.addEventListener("change", renderAll),
+        );
+        elFilterSearch.addEventListener("input", renderAll);
+
+        document.getElementById("btnLoadDemo").addEventListener("click", () => {
+          appointments = [
+            {
+              id: "a1",
+              client: "Mariana Soares",
+              service: "Limpeza de Pele Profunda",
+              professional: "Dra. Beatriz",
+              date: todayISO(-28),
+              time: "14:00",
+              price: 180,
+              materialCost: 22,
+              commPct: 40,
+              returnDays: 30,
+              sessionInfo: "Sessão 2/4",
+              status: "concluido",
+              returnScheduled: false,
+            },
+            {
+              id: "a2",
+              client: "Carlos Eduardo",
+              service: "Sessão Fisioterapia Motora",
+              professional: "Dr. Rafael",
+              date: todayISO(-16),
+              time: "10:30",
+              price: 150,
+              materialCost: 8,
+              commPct: 50,
+              returnDays: 15,
+              sessionInfo: "Pacote 5/10",
+              status: "concluido",
+              returnScheduled: false,
+            },
+            {
+              id: "a3",
+              client: "Camila Ribeiro",
+              service: "Drenagem Linfática",
+              professional: "Camila Estética",
+              date: todayISO(-2),
+              time: "16:00",
+              price: 140,
+              materialCost: 12,
+              commPct: 45,
+              returnDays: 15,
+              sessionInfo: "Avulsa",
+              status: "concluido",
+              returnScheduled: false,
+            },
+            {
+              id: "a4",
+              client: "Júlia Pacheco",
+              service: "Peeling Facial",
+              professional: "Dra. Beatriz",
+              date: todayISO(0),
+              time: "15:30",
+              price: 240,
+              materialCost: 35,
+              commPct: 40,
+              returnDays: 30,
+              sessionInfo: "Sessão 1/3",
+              status: "agendado",
+              returnScheduled: false,
+            },
+            {
+              id: "a5",
+              client: "Fernanda Alves",
+              service: "Avaliação & Protocolo Corporal",
+              professional: "Camila Estética",
+              date: todayISO(1),
+              time: "09:30",
+              price: 190,
+              materialCost: 18,
+              commPct: 45,
+              returnDays: 30,
+              sessionInfo: "Sessão 3/6",
+              status: "agendado",
+              returnScheduled: false,
+            },
+          ];
+          saveData();
+          renderAll();
+        });
+
+        document.getElementById("btnClearAll").addEventListener("click", () => {
+          if (confirm("Deseja apagar todos os registros da agenda?")) {
+            appointments = [];
+            saveData();
+            renderAll();
+          }
+        });
+
+        document
+          .getElementById("btnExportJson")
+          .addEventListener("click", () => {
+            const blob = new Blob([JSON.stringify(appointments, null, 2)], {
+              type: "application/json",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `agenda-saude-estetica-${todayISO(0)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+
+        document
+          .getElementById("inputImportJson")
+          .addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              try {
+                const data = JSON.parse(ev.target.result);
+                if (Array.isArray(data)) {
+                  appointments = data;
+                  saveData();
+                  renderAll();
+                } else {
+                  alert("Arquivo JSON inválido.");
+                }
+              } catch {
+                alert("Erro ao ler arquivo JSON.");
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = "";
+          });
+
+        maskCurrency(elPrice);
+        maskCurrency(elMaterialCost);
+        elDate.value = todayISO(0);
+        loadData();
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>
